@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, QrCode, Wallet } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { SocialLinks } from "@/components/social-links";
 import { Button } from "@/components/ui/button";
 import { COMPANY, TAGLINE } from "@/lib/site";
 
@@ -68,6 +69,7 @@ export function SiteFooter({ showCta = true }: { showCta?: boolean }) {
             <p className="mt-2 text-sm leading-relaxed text-slate-400">
               Verified tickets for university society events across Pakistan. One QR per ticket, one entry per QR.
             </p>
+            <SocialLinks tone="dark" className="mt-5" />
           </div>
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>

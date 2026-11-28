@@ -27,6 +27,15 @@ export const CONTACT = {
   mapEmbed: "https://maps.google.com/maps?q=Bahria%20University%20H-11%20Campus%20Islamabad&z=15&output=embed",
 } as const;
 
+/** TickLO's own social pages (footer, Contact, About, emails, Organization structured data). */
+export const SOCIAL = [
+  { name: "Instagram", label: "@tickloapp", href: "https://www.instagram.com/tickloapp" },
+  { name: "Facebook", label: "TickLO", href: "https://www.facebook.com/share/154DZyTkr1n/" },
+  { name: "LinkedIn", label: "TickLO", href: "https://www.linkedin.com/company/ticklo-app/" },
+] as const;
+
+export type SocialName = (typeof SOCIAL)[number]["name"];
+
 /** Date shown as "Last updated" on the Privacy policy and Terms. Change it whenever they change. */
 export const LEGAL_UPDATED = "28 November 2026";
 

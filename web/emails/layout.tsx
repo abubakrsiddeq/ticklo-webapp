@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Body, Button, Container, Head, Hr, Html, Img, Preview, Section, Text } from "@react-email/components";
-import { absoluteUrl } from "@/lib/site";
+import { Body, Button, Container, Head, Hr, Html, Img, Link, Preview, Section, Text } from "@react-email/components";
+import { absoluteUrl, SOCIAL } from "@/lib/site";
 
 // TickLO brand colours (NFR-12). Green text/buttons use the darker shade for contrast.
 export const NAVY = "#0B1F3A";
@@ -31,6 +31,17 @@ export function EmailLayout({ preview, children }: { preview: string; children: 
           <Section style={{ padding: "16px 28px" }}>
             <Text style={{ color: "#6B7280", fontSize: 12, margin: 0 }}>
               TickLO se ticket lo, befikar raho! · You get this email because of your activity on TickLO.
+            </Text>
+            <Text style={{ color: "#6B7280", fontSize: 12, margin: "8px 0 0" }}>
+              Follow TickLO:{" "}
+              {SOCIAL.map((s, i) => (
+                <span key={s.name}>
+                  {i ? " · " : ""}
+                  <Link href={s.href} style={{ color: GREEN_DARK, textDecoration: "none" }}>
+                    {s.name}
+                  </Link>
+                </span>
+              ))}
             </Text>
           </Section>
         </Container>

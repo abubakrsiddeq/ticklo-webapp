@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Briefcase, ChevronDown, Clock, ExternalLink, LifeBuoy, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import { AtSign, Briefcase, ChevronDown, Clock, ExternalLink, LifeBuoy, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 import { formatPhone } from "@/lib/phone";
 import { COMPANY, CONTACT } from "@/lib/site";
 import { ContactForm } from "./contact-form";
+import { SocialLinks } from "@/components/social-links";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -151,6 +152,9 @@ export default async function ContactPage() {
             <a href={CONTACT.mapUrl} target="_blank" rel="noopener noreferrer" className={`${linkCls} inline-flex items-center gap-1`}>
               Open in Google Maps <ExternalLink className="size-3.5" aria-hidden />
             </a>
+          </ChannelCard>
+          <ChannelCard icon={AtSign} title="Follow TickLO" text="New events and updates from campuses across Pakistan.">
+            <SocialLinks />
           </ChannelCard>
         </ul>
 

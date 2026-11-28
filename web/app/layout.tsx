@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { isSupabaseConfigured, publicEnv } from "@/lib/env";
-import { SITE_NAME, TAGLINE } from "@/lib/site";
+import { COMPANY, CONTACT, SITE_NAME, SOCIAL, TAGLINE } from "@/lib/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -27,10 +27,23 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Organization structured data: lets search engines link the site to TickLO's social pages.
+const ORG_JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: publicEnv.siteUrl,
+  logo: `${publicEnv.siteUrl}/icon.png`,
+  email: CONTACT.supportEmail,
+  sameAs: SOCIAL.map((s) => s.href),
+  parentOrganization: { "@type": "Organization", name: COMPANY.legalName, url: COMPANY.website },
+}).replace(/</g, "\\u003c");
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ORG_JSON_LD }} />
         <TooltipProvider>{isSupabaseConfigured ? children : <SetupNotice />}</TooltipProvider>
         <Toaster />
         <ServiceWorkerRegister />

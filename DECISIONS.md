@@ -1399,3 +1399,8 @@ Owner: "Privacy policy aur terms professional bana do, … About Us and Contact 
 - Header (owner follow-up): "About" and "Contact" after the main links. Always in the mobile menu; in the
   desktop pill from 1024 px when there are up to 6 links, from 1280 px when there are 7 (a signed-in
   organizer who also scans), so the pill never pushes the account button off the row.
+- Social pages (owner follow-up): Instagram @tickloapp, Facebook and LinkedIn (`SOCIAL` in `lib/site.ts`)
+  as round icon links in the footer, a "Follow TickLO" card on Contact, the About page call-to-action,
+  text links in every email footer, and Organization structured data (`sameAs`) in the root layout.
+  lucide 1.x has no brand icons, so `components/social-links.tsx` draws them in the same stroke style.
+  The Instagram link is stored without its `?dmpr=` share-tracking part.

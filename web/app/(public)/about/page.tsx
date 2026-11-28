@@ -21,6 +21,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { SocialLinks } from "@/components/social-links";
 import { COMPANY, CONTACT, TAGLINE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -285,6 +286,10 @@ export default function AboutPage() {
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-navy sm:text-3xl">Want TickLO at your university?</h2>
           <p className="mt-2 max-w-xl text-slate-700">Tell us about your society or your next event. We will help you get started, for free.</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <span className="text-sm font-medium text-navy">Follow TickLO</span>
+            <SocialLinks />
+          </div>
         </div>
         <Button asChild variant="default" size="lg" className="rounded-full bg-navy px-7 hover:bg-navy-soft">
           <Link href="/contact">
