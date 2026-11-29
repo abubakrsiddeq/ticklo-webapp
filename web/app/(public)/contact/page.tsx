@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { AtSign, Briefcase, ChevronDown, Clock, ExternalLink, LifeBuoy, Mail, MapPin, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,10 +9,11 @@ import { COMPANY, CONTACT } from "@/lib/site";
 import { ContactForm } from "./contact-form";
 import { SocialLinks } from "@/components/social-links";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact us",
   description: "Get help with a booking, your society or a partnership. Email, call or WhatsApp the TickLO team in Islamabad.",
-};
+  path: "/contact",
+});
 
 const FAQ = [
   {

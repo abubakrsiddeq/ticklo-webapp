@@ -177,8 +177,10 @@ Never commit real values.
 | `QR_SIGNING_SECRET` | server only | signs ticket QR codes – same value as the Edge Function secret |
 | `CRON_SECRET` | server only | long random string for `/api/cron/*` |
 | `PROOF_RETENTION_DAYS` | server only (optional) | delete payment screenshots N days after the event; unset = keep |
+| `GOOGLE_SITE_VERIFICATION` | server only (optional) | Google Search Console "HTML tag" code (just the `content` value); adds the verification meta tag |
 
 `NEXT_PUBLIC_*` values are baked in at build time, so they must be set **before** `npm run build`.
+`robots.txt` is also made at build time from `NEXT_PUBLIC_SITE_URL`: a localhost URL blocks all search engines.
 
 ---
 

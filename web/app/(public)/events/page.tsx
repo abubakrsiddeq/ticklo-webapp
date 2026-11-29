@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CalendarSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,12 @@ import { listPublicEvents, listPublicSessions, listUniversities } from "@/lib/qu
 import { SessionGrid } from "@/components/session-card";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Events", description: "Find university society events across Pakistan." };
+export const metadata: Metadata = pageMetadata({
+  title: "University Events in Pakistan",
+  description:
+    "Browse upcoming concerts, qawwali nights, sports, festivals and competitions by verified university societies across Pakistan, and book your tickets online.",
+  path: "/events",
+});
 
 const PAGE_SIZE = 24;
 

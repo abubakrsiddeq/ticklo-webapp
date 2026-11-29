@@ -317,6 +317,23 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-11-29: basic SEO (D-092)
+- Every public page has a title ("About us | TickLO"), a meta description, a canonical link, Open
+  Graph and Twitter tags (`lib/seo.ts` `pageMetadata`). Home: "TickLO | University Event Tickets in
+  Pakistan". Event pages: "<event> Tickets" (competitions: "Registration") with date, venue, society
+  and university in the description. Society pages: name, university and their about text.
+- `robots.txt` (`app/robots.ts`): public pages allowed; dashboards, checkout, scanner, sell, invites,
+  auth, API and team registration forms blocked; a localhost build blocks everything.
+- `sitemap.xml` (`app/sitemap.ts`, built per request): static pages, approved societies, public
+  events (upcoming and the last year) and listed session pages of upcoming public events.
+- Structured data: Organization + WebSite with a search box (opens Events) on every page; schema.org
+  Event on public event pages (date, place, organizer, poster, price range in PKR, availability).
+- Private areas (organizer, My tickets, checkout, scanner, sell, event day, invites, login, password
+  pages) are marked noindex.
+- Optional `GOOGLE_SITE_VERIFICATION` env var adds the Search Console verification tag.
+- Checked on a local production build: titles, descriptions, canonical, OG tags, robots.txt,
+  sitemap.xml and the Event JSON-LD. Unit tests: `tests/unit/seo.test.ts`. No migration.
+
 ## Change 2026-11-29: Share event button for organizers (D-091)
 - Event dashboard header (every tab) and the Overview "Share" card: **Share event**. Live events open
   the share box; events waiting for approval show it greyed out; cancelled or finished events hide it.
@@ -659,6 +676,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Basic SEO (D-092):** deploy the new web build (no migration). Make sure `NEXT_PUBLIC_SITE_URL` on
+  Hostinger is the live address (`https://ticklo.bkrtechsolutions.com`) before building, otherwise
+  robots.txt blocks Google. Then in Google Search Console: add the site, choose "HTML tag", put the
+  code in `GOOGLE_SITE_VERIFICATION` on Hostinger, redeploy, verify, and submit
+  `https://ticklo.bkrtechsolutions.com/sitemap.xml`. Test an event page in Google's Rich Results Test.
 - **Share event (D-091):** deploy the new web build (no migration). Then on a live event open
   Share event on your phone: send it to yourself on WhatsApp (check the preview and message), scan
   the QR with the phone camera, download the PNG and SVG, and try Full screen on a laptop.

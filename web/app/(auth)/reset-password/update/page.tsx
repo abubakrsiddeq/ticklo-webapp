@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth";
 import { NewPasswordForm } from "../reset-form";
 
-export const metadata: Metadata = { title: "Set a new password" };
+export const metadata: Metadata = { title: "Set a new password", robots: NO_INDEX };
 
 export default async function UpdatePasswordPage() {
   const user = await getCurrentUser();

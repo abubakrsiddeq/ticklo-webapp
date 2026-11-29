@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Users } from "lucide-react";
@@ -10,7 +11,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { acceptInvite } from "@/app/org/_actions/invite";
 
-export const metadata: Metadata = { title: "Team invite", robots: { index: false } };
+export const metadata: Metadata = { title: "Team invite", robots: NO_INDEX };
 
 interface Invite {
   org_name: string;

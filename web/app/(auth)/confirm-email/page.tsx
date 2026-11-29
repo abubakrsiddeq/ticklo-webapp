@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import { MailCheck, KeyRound } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,7 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { safeNext } from "@/lib/site";
 import { confirmEmailLinkAction } from "../actions";
 
-export const metadata: Metadata = { title: "Confirm your email", robots: { index: false } };
+export const metadata: Metadata = { title: "Confirm your email", robots: NO_INDEX };
 
 // D-052: landing page for email links. Opening it does not use the one-time token –
 // only pressing the button does – so mail scanners that open links can't expire it.

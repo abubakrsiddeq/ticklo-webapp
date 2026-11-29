@@ -5,20 +5,27 @@ import { Briefcase, Camera, Globe } from "lucide-react";
 import { EventGrid } from "@/components/event-card";
 import { EmptyState } from "@/components/empty-state";
 import { getSocietyPage } from "@/lib/queries/public";
-import { absoluteUrl, orgPath } from "@/lib/site";
+import { orgPath } from "@/lib/site";
 import { universityLabel } from "@/lib/university-label";
+import { pageMetadata } from "@/lib/seo";
 
 type Params = { society: string };
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const data = await getSocietyPage((await params).society);
   if (!data) return { title: "Society not found" };
-  return {
-    title: data.org.name,
-    description: data.org.about?.slice(0, 160) ?? `Events by ${data.org.name} on TickLO`,
-    alternates: { canonical: absoluteUrl(orgPath(data.org.slug)) },
-    openGraph: { title: data.org.name, images: [{ url: data.org.logo_url ?? "/brand/ticklo-og.png" }] },
-  };
+  const { org } = data;
+  const uni = org.universities;
+  const at = uni ? ` at ${universityLabel(uni)}` : "";
+  const about = org.about?.trim() ?? "";
+  // D-092: say where the society is, unless the society's own text already starts with its name
+  const lead = about.toLowerCase().startsWith(org.name.trim().toLowerCase()) ? "" : `${org.name}${at}. `;
+  return pageMetadata({
+    title: `${org.name}${uni?.short_name ? ` (${uni.short_name})` : ""}`,
+    description: about ? `${lead}${about}` : `${org.name}${at} on TickLO. See upcoming events and book tickets online.`,
+    path: orgPath(org.slug),
+    image: org.logo_url ? { url: org.logo_url, alt: `${org.name} logo` } : null,
+  });
 }
 
 const ICONS = { linkedin: Briefcase, instagram: Camera, website: Globe } as const;

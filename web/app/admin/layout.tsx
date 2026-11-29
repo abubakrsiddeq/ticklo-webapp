@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { NavTabs } from "@/components/nav-tabs";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin · TickLO" }, robots: { index: false } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin | TickLO" }, robots: NO_INDEX };
 
 // Admin panel: TickLO team accounts only (profiles.is_admin)
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

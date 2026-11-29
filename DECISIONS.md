@@ -1436,3 +1436,40 @@ no editable message box, no tracking of where bookings came from), plus a good E
 - Small cleanup: `lib/clipboard.ts` `copyText` is now shared by CopyButton, the ambassador screen and
   the share box.
 
+## D-092 Basic SEO (owner request, 2026-11-29)
+Owner: "ticklo ki basic seo kr do, meta title, meta description etc basic kr do".
+- **Titles:** root template `%s | TickLO` (was `%s · TickLO`), default and home title "TickLO |
+  University Event Tickets in Pakistan" (under 60 characters). Events page "University Events in
+  Pakistan", Societies "University Societies". Event pages "<event> Tickets", competitions
+  "<event> Registration". Society pages add the university short name: "Music Society (NUST)".
+- **Descriptions:** home "Book tickets for concerts, qawwali nights, festivals and competitions by
+  university societies across Pakistan. Free for societies, QR tickets that work offline." (TickLO is
+  free for societies). Event descriptions lead with date, venue, society and university, then the
+  event's own text; society descriptions lead with name and university unless their about text
+  already starts with the name. Everything is clipped to 160 characters on a word boundary.
+- **One helper** (`lib/seo.ts` `pageMetadata`) gives a page its title, description, canonical link,
+  Open Graph (site name, en_PK, url, image) and Twitter card, because Next replaces the whole
+  `openGraph` object of the layout when a page sets its own. Default share image
+  `/brand/ticklo-og.png`; society pages use their logo, events and sessions their poster.
+- **No canonical in the root layout:** it would be inherited by pages without their own and point
+  them at the home page. Each indexable page sets its own.
+- **Indexing:** private areas get `noindex, nofollow` in their layouts (org, me, checkout, scan, sell,
+  event-day; admin and manage already had it; invite, not-allowed, offline pages). Login and the
+  password pages are noindex (login keeps `follow`). Sign up stays indexable (societies search for it).
+  Link-only events stay noindex (unchanged).
+- **robots.txt:** allow `/`, disallow the private prefixes and `/e/*/*/register`; points to the
+  sitemap. A localhost `NEXT_PUBLIC_SITE_URL` blocks everything, so a local or misconfigured build is
+  never indexed. It is generated at build time.
+- **sitemap.xml:** force-dynamic (fresh on every request, no database call during the build). Static
+  pages, approved and not deleted societies, published public events of approved societies ending in
+  the last 365 days or later, listed sessions of upcoming public events. Cancelled, draft and
+  link-only events are left out. If the database fails, the static pages are still listed.
+- **Structured data:** the root JSON-LD is now a graph of Organization and WebSite (with SearchAction
+  to `/events?q=`). Public event pages (not previews, not link-only) get a schema.org Event: start
+  and end, Scheduled or Cancelled, offline, Place with venue + university + city + PK, poster,
+  organizer (society page), AggregateOffer in PKR (lowest and highest current price, InStock /
+  SoldOut / PreSale / Discontinued, earliest sale start). Session pages keep only meta tags.
+- **Keywords meta:** a short list (university events Pakistan, concert tickets, qawwali night
+  tickets, city names). Search engines mostly ignore it; it is harmless.
+- **Search Console:** optional `GOOGLE_SITE_VERIFICATION` env var renders the verification meta tag.
+

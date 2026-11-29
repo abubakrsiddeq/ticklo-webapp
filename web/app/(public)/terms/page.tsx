@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { FileText } from "lucide-react";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { COMPANY, CONTACT } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of use",
   description: "The rules for using TickLO as a student, a society or a gate volunteer.",
-};
+  path: "/terms",
+});
 
 // NFR-07.
 const SUMMARY = [

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -24,10 +25,11 @@ import { Button } from "@/components/ui/button";
 import { SocialLinks } from "@/components/social-links";
 import { COMPANY, CONTACT, TAGLINE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About us",
-  description: "TickLO is the free, verified ticketing platform for university society events in Pakistan, built by BKR Tech Solutions.",
-};
+  description: "TickLO is the free, verified ticketing platform for university society events in Pakistan, built by BKR Tech Solutions in Islamabad.",
+  path: "/about",
+});
 
 const BEFORE = [
   "Payment screenshots lost in WhatsApp groups",

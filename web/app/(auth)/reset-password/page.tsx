@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ResetRequestForm } from "./reset-form";
 
-export const metadata: Metadata = { title: "Reset password" };
+export const metadata: Metadata = { title: "Reset password", robots: NO_INDEX };
 
 const ERRORS: Record<string, string> = {
   expired: "That reset link has expired or was already used. Enter your email to get a new one.",

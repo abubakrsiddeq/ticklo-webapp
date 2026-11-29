@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import Link from "next/link";
 import { ShieldX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
 
-export const metadata: Metadata = { title: "Not allowed" };
+export const metadata: Metadata = { title: "Not allowed", robots: NO_INDEX };
 
 export default function NotAllowedPage() {
   return (

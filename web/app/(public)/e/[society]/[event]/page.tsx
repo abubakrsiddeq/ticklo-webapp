@@ -11,6 +11,7 @@ import { getEventPage } from "@/lib/queries/public";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDate, formatEventRange, formatPKR, formatTime } from "@/lib/format";
 import { absoluteUrl, eventPath, orgPath } from "@/lib/site";
+import { clip, eventJsonLd, jsonLd, type EventSeo } from "@/lib/seo";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { serverNow } from "@/lib/time";
 import { formatPhone } from "@/lib/phone";
@@ -35,10 +36,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!data) return { title: "Event not found" };
   const { event, org } = data;
   const when = `${formatDate(event.starts_at)} · ${formatTime(event.starts_at)} PKT`;
-  const description = `${when} · ${event.venue} · by ${org.name}`;
+  const uni = org.universities;
+  // D-092: date, place and society first (what people search for), then the event's own words
+  const description = clip(
+    `${when} at ${event.venue}. By ${org.name}${uni ? `, ${uni.name}` : ""}. Book your tickets online on TickLO.${event.description ? ` ${event.description}` : ""}`,
+  );
   const url = absoluteUrl(eventPath(org.slug, event.slug));
+  const image = event.poster_url
+    ? { url: event.poster_url, alt: `${event.name} poster` }
+    : { url: "/brand/ticklo-og.png", width: 1200, height: 630, alt: "TickLO" };
   return {
-    title: event.name,
+    title: `${event.name} ${event.format === "competition" ? "Registration" : "Tickets"}`,
     description,
     alternates: { canonical: url },
     robots: event.visibility === "link_only" ? { index: false, follow: false } : undefined,
@@ -47,15 +55,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       description,
       url,
       type: "website",
-      images: event.poster_url
-        ? [{ url: event.poster_url, alt: `${event.name} poster` }]
-        : [{ url: "/brand/ticklo-og.png", width: 1200, height: 630, alt: "TickLO" }],
+      siteName: "TickLO",
+      locale: "en_PK",
+      images: [image],
     },
     twitter: {
-      card: event.poster_url ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title: event.name,
       description,
-      images: [event.poster_url ?? "/brand/ticklo-og.png"],
+      images: [image.url],
     },
   };
 }
@@ -172,9 +180,34 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const ambassadorPerk = info ? rewardLabel(info.reward_type, info.reward_value) ?? (info.has_milestones ? "earn rewards" : null) : null;
   const showAmbassador = Boolean(info && !cancelled && !ended && (info.applications_open || info.my_status === "ambassador" || info.my_status === "pending"));
 
+  const seo: EventSeo = {
+    name: event.name,
+    description: event.description,
+    url: absoluteUrl(pagePath),
+    startsAt: event.starts_at,
+    endsAt: event.ends_at,
+    cancelled,
+    venue: event.venue,
+    university: uni ? { name: uni.name, city: uni.city } : null,
+    image: event.poster_url,
+    orgName: org.name,
+    orgUrl: absoluteUrl(orgPath(org.slug)),
+    offers: types.length
+      ? {
+          prices: types.map((t) => priceNow(t.price_paisa, t.early_price_paisa, t.early_until, now)),
+          availability: onSale ? "on_sale" : types.every((t) => t.remaining <= 0) ? "sold_out" : types.some((t) => t.saleState === "not_started") ? "not_started" : "closed",
+          validFrom: types.map((t) => t.saleStartsAt).filter((d): d is string => Boolean(d)).sort()[0] ?? null,
+        }
+      : null,
+  };
+
   return (
     <article className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:pt-10 lg:pb-10">
       {fromUrl && referral ? <RefCapture eventId={event.id} code={referral.code} /> : null}
+      {/* D-092: Event rich result (public events only, not previews or link-only) */}
+      {event.visibility === "public" && !isPreview ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(eventJsonLd(seo)) }} />
+      ) : null}
       {cancelled ? (
         <Alert variant="destructive" className="mb-6">
           <Ban />

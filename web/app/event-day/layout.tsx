@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+
+// D-092: private area, never in search results
+export const metadata: Metadata = { robots: NO_INDEX };
 
 export default function EventDayLayout({ children }: { children: React.ReactNode }) {
   return (

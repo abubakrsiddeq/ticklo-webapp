@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,7 +8,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { safeNext } from "@/lib/site";
 import { SignupForm } from "./signup-form";
 
-export const metadata: Metadata = { title: "Sign up" };
+export const metadata: Metadata = pageMetadata({
+  title: "Sign up",
+  description: "Create your free TickLO account to book university event tickets, or register your society and sell tickets for free.",
+  path: "/signup",
+});
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;

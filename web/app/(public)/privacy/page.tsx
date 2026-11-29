@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { LegalPage, type LegalSection } from "@/components/legal/legal-page";
 import { COMPANY, CONTACT } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy policy",
   description: "What TickLO collects, why, who can see it, how long we keep it and the choices you have.",
-};
+  path: "/privacy",
+});
 
 // NFR-07. Retention promise (90 days after the event) needs PROOF_RETENTION_DAYS=90 on the server.
 const SUMMARY = [

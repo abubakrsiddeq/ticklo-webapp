@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { NO_INDEX } from "@/lib/seo";
 import { WifiOff } from "lucide-react";
 import { Logo } from "@/components/logo";
 
-export const metadata: Metadata = { title: "Offline" };
+export const metadata: Metadata = { title: "Offline", robots: NO_INDEX };
 
 // Static page cached by the service worker.
 export default function OfflinePage() {

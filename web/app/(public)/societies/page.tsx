@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,11 @@ import { SocietyCard } from "@/components/society-card";
 import { listPublicSocieties, listUniversities } from "@/lib/queries/public";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Societies", description: "Verified university societies on TickLO – find their events." };
+export const metadata: Metadata = pageMetadata({
+  title: "University Societies",
+  description: "Find verified university societies across Pakistan on TickLO, see their upcoming events and book tickets online.",
+  path: "/societies",
+});
 
 const PAGE_SIZE = 24;
 

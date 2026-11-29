@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SellerBanner } from "@/components/print/seller-banner";
 import {
@@ -21,6 +22,10 @@ import { listPublicEvents, listPublicSessions, listUniversities } from "@/lib/qu
 import { SessionGrid } from "@/components/session-card";
 import { TAGLINE } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, pageMetadata } from "@/lib/seo";
+
+// D-092
+export const metadata: Metadata = pageMetadata({ title: DEFAULT_TITLE, absolute: true, description: DEFAULT_DESCRIPTION, path: "/" });
 
 /** A QR-looking glyph for the illustration (not a real code). */
 function QrGlyph({ className }: { className?: string }) {

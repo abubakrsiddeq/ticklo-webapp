@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getEventPage } from "@/lib/queries/public";
 import { formatDate, formatEventRange, formatPKR, formatTime } from "@/lib/format";
 import { absoluteUrl, eventPath } from "@/lib/site";
+import { clip } from "@/lib/seo";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { serverNow } from "@/lib/time";
 import { competitionCta, competitionState, kindEmoji, kindLabel, seatsLabel, teamSizeLabel, ticketSaleEnd, competitionFeeText } from "@/lib/sessions";
@@ -26,7 +27,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!d) return { title: "Not found" };
   const { s, event, org } = d;
   const when = `${formatDate(s.starts_at)} · ${formatTime(s.starts_at)} PKT`;
-  const description = `${when} · ${s.venue ?? event.venue} · part of ${event.name} by ${org.name}`;
+  // D-092
+  const description = clip(
+    `${when} at ${s.venue ?? event.venue}. Part of ${event.name} by ${org.name}. ${s.kind === "competition" ? "Register" : "Book your ticket"} online on TickLO.${s.description ? ` ${s.description}` : ""}`,
+  );
   const url = absoluteUrl(`${eventPath(org.slug, event.slug)}/s/${s.slug}`);
   const image = s.poster_url ?? event.poster_url;
   return {
@@ -39,9 +43,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       description,
       url,
       type: "website",
+      siteName: "TickLO",
+      locale: "en_PK",
       images: image ? [{ url: image, alt: `${s.name} poster` }] : [{ url: "/brand/ticklo-og.png", width: 1200, height: 630, alt: "TickLO" }],
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title: s.name, description, images: [image ?? "/brand/ticklo-og.png"] },
+    twitter: { card: "summary_large_image", title: s.name, description, images: [image ?? "/brand/ticklo-og.png"] },
   };
 }
 

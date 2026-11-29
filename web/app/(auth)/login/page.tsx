@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,12 @@ import { getCurrentUser } from "@/lib/auth";
 import { safeNext, SUPPORT_EMAIL } from "@/lib/site";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Log in" };
+export const metadata: Metadata = pageMetadata({
+  title: "Log in",
+  description: "Log in to TickLO to see your tickets or manage your society's events.",
+  path: "/login",
+  noindex: true,
+});
 
 const ERRORS: Record<string, string> = {
   suspended: `Your account is suspended. Contact TickLO support (${SUPPORT_EMAIL}) if you think this is a mistake.`,
