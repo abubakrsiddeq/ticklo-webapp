@@ -1521,11 +1521,13 @@ transferred; after the suggestion they said "kar do" (build all of it).
 ## D-094 Event poster frame follows the poster's shape (owner request, 2026-11-30)
 
 - The event page hero used a fixed 4:5 frame, so a square poster (e.g. Mushkpuri Snow Trip) showed
-  empty navy bands above and below it. The poster image now sizes itself from the file: full width
-  of the column on a phone, height from its own aspect ratio, capped at 75vh and the column width.
-  The navy frame wraps the poster exactly (`w-fit`), so when the height cap kicks in on desktop the
-  frame gets narrower too: no empty strips on any side. The blurred backdrop is gone, it is no
-  longer needed. The frame lines up with the left edge of the title below it.
+  empty navy bands above and below it. The poster now always fills the full width of the left
+  column (same width as the old frame) and its height comes from its own aspect ratio: a square
+  poster is a square, 4:5 is 4:5. Nothing is cropped and there are no empty strips.
+- No height cap on purpose: any cap (we tried 75vh) leaves strips on the sides of a square poster
+  on desktop, and wrapping the frame to the poster (`w-fit`) made it shrink, because the browser
+  sizes the image from the srcset and a 1080px file came out about 430px wide. A very tall poster
+  (9:16 story) is simply taller and the page scrolls.
 - We do not store poster dimensions; `width`/`height` on the image (1080x1350) only reserve space
   until the file loads, then the real ratio takes over.
 - Same fix on the session page and the competition registration page: the poster shrinks to its

@@ -227,11 +227,11 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px] lg:gap-10">
         <div className="min-w-0">
-          <div className={`relative overflow-hidden rounded-3xl bg-navy shadow-lift ${event.poster_url ? "w-fit max-w-full" : ""}`}>
+          <div className="relative overflow-hidden rounded-3xl bg-navy shadow-lift">
             {event.poster_url ? (
-              // The frame wraps the poster exactly (square, 4:5, landscape...): no empty bands on
-              // any side. Width comes from `sizes` (full width on phones), capped by the column
-              // and by 75vh of height. width/height only give the ratio until the file loads.
+              // Full column width, height from the poster's own ratio (square, 4:5, landscape...):
+              // never cropped, never letterboxed. No height cap on purpose, a cap brings the
+              // empty strips back (D-094). width/height only give the ratio until the file loads.
               <Image
                 src={event.poster_url}
                 alt={`${event.name} poster`}
@@ -239,7 +239,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
                 height={1350}
                 priority
                 sizes="(max-width: 1024px) 100vw, 760px"
-                className="block h-auto max-h-[75vh] w-auto max-w-full"
+                className="block h-auto w-full"
               />
             ) : (
               <Poster src={null} name={event.name} className="aspect-[16/9] w-full" />
