@@ -3,13 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { IScannerControls } from "@zxing/browser";
-import { Camera, CameraOff, CheckCircle2, IdCard, ListChecks, Loader2, WifiOff, XCircle } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, IdCard, ListChecks, Loader2, Undo2, WifiOff, XCircle } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { describeScan, type ScanResponse, type ScanView } from "@/lib/scan/results";
 import { failureFeedback, successFeedback, unlockAudio } from "@/lib/scan/feedback";
 import { deviceLabel } from "@/lib/scan/device";
 import { formatPKR } from "@/lib/format";
+import { friendlyError } from "@/lib/errors";
 import { ModeStrip } from "@/components/event-day/mode-strip";
 import { RememberMode } from "@/components/event-day/remember-mode";
 import { FirstTimeGuide } from "@/components/event-day/first-time-guide";
@@ -20,6 +22,16 @@ type CameraState = "idle" | "starting" | "on" | "denied" | "no_camera" | "unsupp
 
 const RESULT_MS = 2000; // SCN-07: result closes after 2 seconds
 const SAME_CODE_COOLDOWN_MS = 5000;
+const UNDO_MS = 2 * 60 * 1000; // D-093: gate volunteers undo their own check-in within 2 minutes
+const RECENT_MAX = 5;
+
+/** A ticket this phone just let in (D-093: "Just let in" with Undo). */
+export interface RecentEntry {
+  ticketId: string;
+  name: string;
+  type?: string;
+  at: number;
+}
 
 const GATE_METHODS = [
   { key: "cash", label: "Cash" },
@@ -34,6 +46,7 @@ export function Scanner({
   hasPrinted = false,
   session = null,
   canSwitch = false,
+  canUndoAnytime = false,
 }: {
   eventId: string;
   eventName: string;
@@ -42,6 +55,8 @@ export function Scanner({
   /** D-044: scanning one festival session instead of main entry */
   session?: { id: string; name: string } | null;
   canSwitch?: boolean;
+  /** D-093: owner / members / admins undo any check-in; gate volunteers only their own within 2 minutes */
+  canUndoAnytime?: boolean;
 }) {
   const sessionId = session?.id ?? null;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -56,6 +71,20 @@ export function Scanner({
   const [online, setOnline] = useState(true);
   const [count, setCount] = useState<{ checked_in: number; total_tickets: number } | null>(null);
   const [showList, setShowList] = useState(false);
+  const [recent, setRecent] = useState<RecentEntry[]>([]);
+  const [undoing, setUndoing] = useState<string | null>(null);
+  const [clock, setClock] = useState(0);
+  useEffect(() => {
+    const first = setTimeout(() => setClock(Date.now()), 0);
+    const tick = setInterval(() => setClock(Date.now()), 5000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(tick);
+    };
+  }, []);
+  const remember = useCallback((r: RecentEntry) => {
+    setRecent((all) => [r, ...all.filter((x) => x.ticketId !== r.ticketId)].slice(0, RECENT_MAX));
+  }, []);
   // D-042: paper tickets sold at the gate – how they are paid (null = off)
   const [gateSale, setGateSale] = useState<string | null>(null);
   const gateSaleRef = useRef<string | null>(null);
@@ -166,6 +195,9 @@ export function Scanner({
             view.subtitle = `Paper ticket was not marked sold – counted as sold (${price}).`;
           }
         }
+        if (data.result === "ok" && data.ticket_id) {
+          remember({ ticketId: data.ticket_id, name: data.holder_name ?? "Ticket", type: data.ticket_type, at: Date.now() });
+        }
         showResult(view);
         void refreshCount();
       } catch {
@@ -181,8 +213,34 @@ export function Scanner({
         setChecking(false);
       }
     },
-    [eventId, sessionId, refreshCount, showResult],
+    [eventId, sessionId, refreshCount, showResult, remember],
   );
+
+  // D-093: take back a check-in made by mistake; the ticket can be scanned again
+  const undo = useCallback(
+    async (ticketId: string, name: string): Promise<boolean> => {
+      if (!window.confirm(`Undo the check-in for ${name}? Their ticket can be scanned again.`)) return false;
+      setUndoing(ticketId);
+      const { data, error } = await createClient().rpc("undo_check_in", {
+        p_ticket_id: ticketId,
+        p_session_id: sessionId,
+        p_device: `${deviceLabel()} (undo)`,
+      });
+      setUndoing(null);
+      if (error) {
+        toast.error(friendlyError(error, "Could not undo. Check your internet."));
+        return false;
+      }
+      setRecent((all) => all.filter((x) => x.ticketId !== ticketId));
+      recentRef.current.clear(); // the same QR can be scanned again straight away
+      const stillSold = (data as { still_sold?: boolean } | null)?.still_sold;
+      toast.success(`Undone: ${name} can be scanned again.${stillSold ? " The paper ticket stays marked sold." : ""}`);
+      void refreshCount();
+      return true;
+    },
+    [sessionId, refreshCount],
+  );
+  const undoable = recent.filter((r) => canUndoAnytime || clock - r.at < UNDO_MS);
 
   useEffect(() => {
     handleRef.current = (text: string) => void handleDecoded(text);
@@ -332,6 +390,27 @@ export function Scanner({
         </div>
       ) : null}
 
+      {undoable.length ? (
+        <div className="mx-auto mt-4 w-full max-w-md px-4">
+          <p className="mb-2 text-sm text-slate-300">
+            Just let in on this phone{canUndoAnytime ? "" : " · let someone in by mistake? Undo within 2 minutes"}
+          </p>
+          <ul className="grid gap-2">
+            {undoable.map((r) => (
+              <li key={r.ticketId} className="flex items-center justify-between gap-3 rounded-xl bg-white/10 px-3 py-2">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{r.name}</p>
+                  {r.type ? <p className="truncate text-xs text-slate-300">{r.type}</p> : null}
+                </div>
+                <Button size="sm" variant="secondary" disabled={undoing === r.ticketId} onClick={() => void undo(r.ticketId, r.name)}>
+                  {undoing === r.ticketId ? <Loader2 className="animate-spin" aria-hidden /> : <Undo2 aria-hidden />} Undo
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <div className="mx-auto mt-4 flex w-full max-w-md flex-wrap justify-center gap-2 px-4 pb-6">
         <Button variant="secondary" onClick={() => setShowList(true)}>
           <ListChecks /> QR not working? Find by name
@@ -370,7 +449,18 @@ export function Scanner({
         </button>
       ) : null}
 
-      <ManualList sessionId={sessionId} eventId={eventId} open={showList} onOpenChange={setShowList} online={online} onCheckedIn={refreshCount} />
+      <ManualList
+        sessionId={sessionId}
+        eventId={eventId}
+        open={showList}
+        onOpenChange={setShowList}
+        online={online}
+        onCheckedIn={(r) => {
+          void refreshCount();
+          if (r) remember({ ...r, at: Date.now() });
+        }}
+        onUndo={canUndoAnytime ? undo : undefined}
+      />
     </div>
   );
 }

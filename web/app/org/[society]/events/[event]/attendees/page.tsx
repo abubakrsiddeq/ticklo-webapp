@@ -42,6 +42,7 @@ export default async function AttendeesPage({ params }: { params: Promise<{ soci
             email: a.email,
             status: a.status,
             checkedInAt: a.checked_in_at ? formatTime(a.checked_in_at) : null,
+            atGate: Boolean(a.entry_at),
             checkedInBy: a.checked_in_by_name,
             method: a.checkin_method,
           }))}

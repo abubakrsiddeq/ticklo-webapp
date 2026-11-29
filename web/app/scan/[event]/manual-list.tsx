@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { IdCard, Loader2, Search, UserCheck } from "lucide-react";
+import { IdCard, Loader2, Search, Undo2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,9 @@ interface Row {
   status: "valid" | "checked_in" | "cancelled";
   checked_in_at: string | null;
   serial: string | null;
+  /** D-093: last 4 digits of the phone and the university, to tell two people with the same name apart */
+  phone_last4?: string | null;
+  university?: string | null;
 }
 
 const cacheKey = (eventId: string, sessionId?: string | null) => `ticklo-attendees-${eventId}${sessionId ? `-${sessionId}` : ""}`;
@@ -35,13 +38,16 @@ export function ManualList({
   onOpenChange,
   online,
   onCheckedIn,
+  onUndo,
 }: {
   eventId: string;
   sessionId?: string | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   online: boolean;
-  onCheckedIn: () => void;
+  onCheckedIn: (r?: { ticketId: string; name: string; type?: string }) => void;
+  /** D-093: organizers can undo any check-in from the list */
+  onUndo?: (ticketId: string, name: string) => Promise<boolean>;
 }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -89,7 +95,8 @@ export function ManualList({
         (r) =>
           r.holder_name.toLowerCase().includes(needle) ||
           r.code.toLowerCase().includes(needle) ||
-          (r.serial ?? "").toLowerCase().includes(needle),
+          (r.serial ?? "").toLowerCase().includes(needle) ||
+          (r.phone_last4 ?? "") === needle,
       )
       .slice(0, 100);
   }, [rows, q]);
@@ -109,13 +116,21 @@ export function ManualList({
     if (res.result === "ok") {
       toast.success(`${r.holder_name} checked in`);
       setRows((all) => (all ?? []).map((x) => (x.ticket_id === r.ticket_id ? { ...x, status: "checked_in", checked_in_at: res.checked_in_at ?? new Date().toISOString() } : x)));
-      onCheckedIn();
+      onCheckedIn({ ticketId: r.ticket_id, name: r.holder_name, type: r.ticket_type });
     } else if (res.result === "already_used") {
       toast.error(`Already used${res.checked_in_at ? ` at ${formatTime(res.checked_in_at)}` : ""}`);
       void load();
     } else {
       toast.error(res.result === "not_allowed" ? "You can't check in for this event." : "This ticket can't be checked in.");
     }
+  }
+
+  async function undo(r: Row) {
+    if (!onUndo) return;
+    setBusy(r.ticket_id);
+    const done = await onUndo(r.ticket_id, r.holder_name);
+    setBusy(null);
+    if (done) setRows((all) => (all ?? []).map((x) => (x.ticket_id === r.ticket_id ? { ...x, status: "valid", checked_in_at: null } : x)));
   }
 
   return (
@@ -129,7 +144,7 @@ export function ManualList({
           <label className="relative mt-2">
             <span className="sr-only">Search</span>
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, code or paper serial (QWL-0042)" className="pl-9" autoFocus />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, code, paper serial or last 4 digits of phone" className="pl-9" autoFocus />
           </label>
         </SheetHeader>
         <div className="overflow-y-auto p-2">
@@ -146,6 +161,13 @@ export function ManualList({
                     <p className="text-sm text-muted-foreground">
                       {r.ticket_type} · <span className="font-mono">{r.serial ? `Printed ${r.serial}` : r.code}</span>
                     </p>
+                    {r.phone_last4 || r.university ? (
+                      <p className="truncate text-xs text-muted-foreground">
+                        {r.phone_last4 ? <span className="font-mono">Phone ···{r.phone_last4}</span> : null}
+                        {r.phone_last4 && r.university ? " · " : null}
+                        {r.university}
+                      </p>
+                    ) : null}
                     {r.requires_student_card ? (
                       <p className="flex items-center gap-1 text-xs text-warning">
                         <IdCard className="size-3.5" aria-hidden /> Student card
@@ -157,8 +179,13 @@ export function ManualList({
                       {busy === r.ticket_id ? <Loader2 className="animate-spin" /> : <UserCheck />} Check in
                     </Button>
                   ) : (
-                    <span className="shrink-0 text-sm text-muted-foreground">
+                    <span className="flex shrink-0 flex-col items-end gap-1 text-sm text-muted-foreground">
                       Used{r.checked_in_at ? ` ${formatTime(r.checked_in_at)}` : ""}
+                      {onUndo ? (
+                        <Button size="sm" variant="ghost" className="h-8" disabled={!online || busy === r.ticket_id} onClick={() => void undo(r)}>
+                          <Undo2 aria-hidden /> Undo
+                        </Button>
+                      ) : null}
                     </span>
                   )}
                 </li>

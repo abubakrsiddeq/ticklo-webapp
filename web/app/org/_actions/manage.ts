@@ -94,6 +94,17 @@ export async function manualCheckIn(orgSlug: string, ticketId: string): Promise<
     : { ok: false, error: messages[r.result] ?? "Could not check in." };
 }
 
+/** D-093: organizers undo a gate check-in from the attendee list. */
+export async function undoCheckIn(orgSlug: string, ticketId: string): Promise<ActionResult> {
+  if (!(await staff(orgSlug)) || !uuid.safeParse(ticketId).success) return { ok: false, error: "Not allowed." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("undo_check_in", { p_ticket_id: ticketId, p_device: "attendee list (undo)" });
+  if (error) return fail(error);
+  const r = data as { holder_name: string; still_sold?: boolean };
+  revalidatePath(`/org/${orgSlug}`, "layout");
+  return { ok: true, message: `Undone: ${r.holder_name} can be scanned again.${r.still_sold ? " The paper ticket stays marked sold." : ""}` };
+}
+
 // ---------------------------------------------------------------------------
 // Scanners (ORG-10)
 // ---------------------------------------------------------------------------

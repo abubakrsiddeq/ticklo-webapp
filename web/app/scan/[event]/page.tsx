@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight, DoorOpen } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { getOrgAccess, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatShortDateTime, formatTime } from "@/lib/format";
 import { kindEmoji } from "@/lib/sessions";
@@ -27,7 +27,7 @@ export default async function ScanEventPage({ params, searchParams }: { params: 
   const a = (access as unknown as ScanSessions | null) ?? { event_entry: false, sessions: [] };
   if (!a.event_entry && !a.sessions.length) redirect("/not-allowed");
   const [{ data: event }, { data: hasPrinted }] = await Promise.all([
-    supabase.from("events").select("id, name, venue, starts_at, ends_at").eq("id", eventId).maybeSingle(),
+    supabase.from("events").select("id, name, venue, starts_at, ends_at, organizations!inner ( slug )").eq("id", eventId).maybeSingle(),
     supabase.rpc("event_has_printed", { p_event_id: eventId }),
   ]);
   if (!event) redirect("/event-day");
@@ -105,6 +105,8 @@ export default async function ScanEventPage({ params, searchParams }: { params: 
     );
   }
 
+  // D-093: owner / members / admins can undo any check-in; gate volunteers only their own, within 2 minutes
+  const role = (await getOrgAccess(event.organizations.slug))?.role;
   return (
     <Scanner
       key={session?.id ?? "entry"}
@@ -114,6 +116,7 @@ export default async function ScanEventPage({ params, searchParams }: { params: 
       hasPrinted={Boolean(hasPrinted)}
       session={session ? { id: session.id, name: session.name } : null}
       canSwitch={options > 1}
+      canUndoAnytime={role === "owner" || role === "member"}
     />
   );
 }

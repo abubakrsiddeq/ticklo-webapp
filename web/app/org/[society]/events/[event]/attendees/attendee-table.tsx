@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, UserCheck } from "lucide-react";
+import { Search, Undo2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { formatPhone } from "@/lib/phone";
-import { manualCheckIn } from "@/app/org/_actions/manage";
+import { manualCheckIn, undoCheckIn } from "@/app/org/_actions/manage";
 import { useActionTransition } from "@/lib/use-action-transition";
 
 export interface AttendeeRow {
@@ -23,6 +23,8 @@ export interface AttendeeRow {
   email: string | null;
   status: string;
   checkedInAt: string | null;
+  /** D-093: let in at the main gate (entry_at), so the gate check-in can be undone */
+  atGate?: boolean;
   checkedInBy: string | null;
   method: string | null;
 }
@@ -46,6 +48,31 @@ function CheckInButton({ orgSlug, row }: { orgSlug: string; row: AttendeeRow }) 
       }}
     >
       <UserCheck /> {pending ? "…" : "Check in"}
+    </Button>
+  );
+}
+
+// D-093: take back a gate check-in made by mistake
+function UndoButton({ orgSlug, row }: { orgSlug: string; row: AttendeeRow }) {
+  const router = useRouter();
+  const [pending, start] = useActionTransition();
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="mt-1 h-8 px-2"
+      disabled={pending}
+      onClick={() => {
+        if (!window.confirm(`Undo the gate check-in for ${row.name}? Their ticket can be scanned again.`)) return;
+        start(async () => {
+          const res = await undoCheckIn(orgSlug, row.id);
+          if (res.ok) toast.success(res.message ?? "Undone");
+          else toast.error(res.error);
+          router.refresh();
+        });
+      }}
+    >
+      <Undo2 /> {pending ? "…" : "Undo"}
     </Button>
   );
 }
@@ -114,6 +141,7 @@ export function AttendeeTable({ orgSlug, rows, canCheckIn }: { orgSlug: string; 
                           {r.method === "manual" ? " (manual)" : ""}
                         </div>
                       ) : null}
+                      {canCheckIn && r.atGate && r.status === "checked_in" ? <UndoButton orgSlug={orgSlug} row={r} /> : null}
                     </div>
                   )}
                 </td>
