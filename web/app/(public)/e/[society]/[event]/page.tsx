@@ -7,6 +7,7 @@ import { Ban, CalendarDays, CalendarPlus, Clock, MapPin } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Poster } from "@/components/poster";
+import { PosterHero } from "@/components/poster-hero";
 import { getEventPage } from "@/lib/queries/public";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDate, formatEventRange, formatPKR, formatTime } from "@/lib/format";
@@ -227,24 +228,13 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px] lg:gap-10">
         <div className="min-w-0">
-          <div className="relative overflow-hidden rounded-3xl bg-navy shadow-lift">
-            {event.poster_url ? (
-              // Full column width, height from the poster's own ratio (square, 4:5, landscape...):
-              // never cropped, never letterboxed. No height cap on purpose, a cap brings the
-              // empty strips back (D-094). width/height only give the ratio until the file loads.
-              <Image
-                src={event.poster_url}
-                alt={`${event.name} poster`}
-                width={1080}
-                height={1350}
-                priority
-                sizes="(max-width: 1024px) 100vw, 760px"
-                className="block h-auto w-full"
-              />
-            ) : (
+          {event.poster_url ? (
+            <PosterHero src={event.poster_url} name={event.name} />
+          ) : (
+            <div className="relative overflow-hidden rounded-3xl bg-navy shadow-lift">
               <Poster src={null} name={event.name} className="aspect-[16/9] w-full" />
-            )}
-          </div>
+            </div>
+          )}
 
           <header className="mt-6">
             <Link href={orgPath(org.slug)} className="flex items-center gap-2 text-sm font-medium text-brand-strong hover:underline">
