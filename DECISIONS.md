@@ -1473,3 +1473,47 @@ Owner: "ticklo ki basic seo kr do, meta title, meta description etc basic kr do"
   tickets, city names). Search engines mostly ignore it; it is harmless.
 - **Search Console:** optional `GOOGLE_SITE_VERIFICATION` env var renders the verification meta tag.
 
+
+## D-093 Team roles: hand-over, leaving, Members invite gate volunteers, undo at the gate (owner request, 2026-11-29)
+Owner asked what each society role should be allowed to do and whether the owner ("admin") can be
+transferred; after the suggestion they said "kar do" (build all of it).
+- **Roles stay three:** Owner, Member (core team), Gate volunteer (database value `scanner`). No
+  "co-owner" role; letting Members invite gate volunteers covers the event-day need.
+- **Owner hand-over:** Team page → "Hand over the society" (real owner only; a TickLO admin keeps the
+  instant path in Admin → Users → Roles, D-037). Only a **Member** can be picked (a gate volunteer is
+  made Member first); the owner types the society name to confirm. The Member gets an email and an
+  amber banner on every dashboard page with **Accept and become owner** / **Decline**. Nothing
+  changes until they accept; on accept the old owner becomes a Member in the same transaction, both
+  are emailed, it is in the audit log, and the new owner lands on Society profile to update "Who
+  leads the society?". One open request per society, it ends after 7 days, a new request replaces
+  the old one, the owner can cancel it, and it closes by itself when the team changes (owner
+  changed, the Member left, was removed or became a gate volunteer). Table `org_owner_transfers`;
+  functions `request_owner_transfer`, `respond_owner_transfer`, `cancel_owner_transfer`,
+  `org_owner_transfer`.
+- **Leaving:** Members and gate volunteers leave from the Team page (Members) or Profile → "Your
+  society teams" (everyone; gate volunteers have no dashboard). The owner sees "Hand over to leave"
+  instead. Leaving removes their gate assignments and session-manager places for that society's
+  events (`leave_org`). `remove_member` now also removes session-manager places (before, a removed
+  person kept scanning the sessions they managed).
+- **Members:** keep everything they had (events, payments, printed tickets, desk selling, scanning,
+  ambassadors, history, society profile) and now see the **Team** tab: the team list (read only)
+  and the invite form with **Gate volunteer** only; they can revoke gate volunteer invites. They
+  cannot see or replace the owner's Member invites (`ALREADY_INVITED`). Adding Members, changing
+  roles, removing people, payment accounts, the society head and the hand-over stay owner-only.
+- **Cancelling a published event is owner-only** (and TickLO admins): it hits every buyer and the
+  society has to return money itself. Members see "Only the society owner can do that". Deleting a
+  draft stays with Members.
+- **Gate volunteers:** unchanged access (only events they are added to, until 6 h after the event;
+  no dashboard, no payments, no full phone or email). The live count was already on the gate screen.
+  New: **Undo** for a check-in made by mistake. The gate screen lists the last 5 people this phone
+  let in ("Just let in on this phone"); a gate volunteer can undo **their own** check-in for
+  **2 minutes**, the owner, Members, admins and that session's managers can undo any check-in any
+  time while the event is on (also from Find by name and the dashboard Attendees list). An undo is
+  logged in `checkins` with the new result `undone` and in the audit log; the ticket can be scanned
+  again. Undoing a festival door only removes that door's check-in; the ticket stays "checked in"
+  if it was used at the main gate or another door. A paper ticket that the scan counted as sold
+  stays sold (undo the sale on the Printed tickets page if it was not paid).
+- **Find by name** shows the last 4 digits of the phone and the university next to each name (and
+  searches by those 4 digits) so two people with the same name can be told apart. The full number
+  is never sent to the gate phone (`phone_last4`, NFR-07).
+- Migration `20261129000100_team_roles.sql`; DB tests `tests/db/team-roles.test.ts`.

@@ -317,6 +317,22 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-11-29: team roles, owner hand-over, undo at the gate (D-093)
+- **Hand over the society:** Team page → pick a Member → type the society name → they get an email
+  and a banner on the dashboard → Accept → they are the owner, the old owner is a Member. Ends after
+  7 days; cancel any time.
+- **Leave:** Members (Team page) and gate volunteers (Profile → Your society teams) can leave. The
+  owner hands over first.
+- **Members** now see the Team tab and can invite (and revoke) gate volunteers. Only the owner adds
+  Members, changes payment accounts, hands over and **cancels a published event** (Members could
+  before).
+- **Gate:** "Just let in on this phone" with **Undo**: gate volunteers 2 minutes for their own
+  scans, organizers any time (also in Find by name and Attendees). Find by name shows phone ···1234
+  and the university.
+- Migration `20261129000100_team_roles.sql` (not applied to production yet). DB tests:
+  `tests/db/team-roles.test.ts` (12). All 176 DB tests, 163 unit tests, lint, typecheck and the
+  production build pass.
+
 ## Change 2026-11-29: basic SEO (D-092)
 - Every public page has a title ("About us | TickLO"), a meta description, a canonical link, Open
   Graph and Twitter tags (`lib/seo.ts` `pageMetadata`). Home: "TickLO | University Event Tickets in
@@ -673,9 +689,15 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 | 19 | Session scanning | Scanner → choose AI Workshop → scan the workshop ticket (OK), again (Already checked in), scan the pass (Not for this session) → choose Main entry → the workshop ticket still gets in once |
 | 20 | Competition | Schedule → add "Speed Coding" (competition, 10 teams, 2–3 members, Rs 1,500 per team, shortlisting on) → event page → Apply → organizer: /manage/<id> → Accept → team lead: My tickets → Pay now → approve payment → ticket "Team …"; publish results → event page shows 🏆 |
 | 17 | Campus ambassador | Admin → Ambassadors → add a user's email + code → register a new society with that code → admin page shows 1 society |
+| 23 | Owner hand-over (D-093) | As owner: Team → Hand over the society → pick a Member → type the society name → Send. Log in as that Member: banner on the dashboard → Accept → you land on Society profile as owner; the old owner is now a Member and got an email. Try again and Decline: nothing changes |
+| 24 | Member limits + leave | As a Member: Team tab shows the team, invite only offers Gate volunteer; a published event shows "Only the society owner can cancel". Profile → Your society teams → Leave → the dashboard is gone |
+| 25 | Undo at the gate | As a gate volunteer scan a ticket → "Just let in on this phone" → Undo → scan the same QR again (green). Wait 2 minutes: Undo disappears. As an organizer: Find by name → a used ticket → Undo; Attendees → Undo. Find by name shows phone ···1234 |
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Team roles (D-093):** apply migration `supabase/migrations/20261129000100_team_roles.sql` to TickLO
+  Production (`supabase db push`, or the D-034 method), then deploy the new web build. Then try
+  checks #23 to #25 under "How to test".
 - **Basic SEO (D-092):** deploy the new web build (no migration). Make sure `NEXT_PUBLIC_SITE_URL` on
   Hostinger is the live address (now `https://ticklo.bkrtechsolutions.com`) before building, otherwise
   robots.txt blocks Google.
