@@ -1517,3 +1517,15 @@ transferred; after the suggestion they said "kar do" (build all of it).
   searches by those 4 digits) so two people with the same name can be told apart. The full number
   is never sent to the gate phone (`phone_last4`, NFR-07).
 - Migration `20261129000100_team_roles.sql`; DB tests `tests/db/team-roles.test.ts`.
+
+## D-094 Event poster frame follows the poster's shape (owner request, 2026-11-30)
+
+- The event page hero used a fixed 4:5 frame, so a square poster (e.g. Mushkpuri Snow Trip) showed
+  empty navy bands above and below it. The poster image now sizes itself from the file: full width
+  of the column, height from its own aspect ratio, capped at 75vh. On a phone a square poster is a
+  square with no bands. Only when the cap is hit (a very tall poster, or a wide desktop column) is
+  it shown whole in the middle, with the blurred copy of the poster filling the sides.
+- We do not store poster dimensions; `width`/`height` on the image (1080x1350) only reserve space
+  until the file loads, then the real ratio takes over.
+- Same fix on the session page and the competition registration page: the poster shrinks to its
+  own shape instead of sitting in a full-width navy box.

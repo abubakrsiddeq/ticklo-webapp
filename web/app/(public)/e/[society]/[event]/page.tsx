@@ -231,9 +231,18 @@ export default async function EventPage({ params, searchParams }: { params: Prom
             {event.poster_url ? (
               <>
                 <Image src={event.poster_url} alt="" fill sizes="10vw" className="scale-110 object-cover opacity-40 blur-2xl" aria-hidden />
-                <div className="relative mx-auto aspect-[4/5] max-h-[70vh] w-full max-w-md">
-                  <Image src={event.poster_url} alt={`${event.name} poster`} fill priority sizes="(max-width: 768px) 100vw, 448px" className="object-contain" />
-                </div>
+                {/* The frame takes the poster's own shape (square, 4:5, landscape...) so there are
+                    no empty bands. Only a very tall poster hits the height cap, and then the
+                    blurred copy behind fills the sides. width/height only reserve space until it loads. */}
+                <Image
+                  src={event.poster_url}
+                  alt={`${event.name} poster`}
+                  width={1080}
+                  height={1350}
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 760px"
+                  className="relative block h-auto max-h-[75vh] w-full object-contain"
+                />
               </>
             ) : (
               <Poster src={null} name={event.name} className="aspect-[16/9] w-full" />

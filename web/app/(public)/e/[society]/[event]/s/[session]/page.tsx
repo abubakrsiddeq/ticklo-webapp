@@ -80,7 +80,7 @@ export default async function SessionPage({ params }: { params: Promise<Params> 
       </Link>
       {s.poster_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.poster_url} alt={`${s.name} poster`} className="mt-4 max-h-[28rem] w-full rounded-3xl bg-navy object-contain shadow-lift" />
+        <img src={s.poster_url} alt={`${s.name} poster`} className="mt-4 block h-auto max-h-[28rem] w-auto max-w-full rounded-3xl shadow-lift" />
       ) : null}
       <p className="mt-6 text-sm font-semibold tracking-wide text-brand-strong uppercase">
         {kindEmoji(s.kind)} {kindLabel(s.kind)} · {org.name}
