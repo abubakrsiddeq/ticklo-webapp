@@ -875,6 +875,64 @@ export type Database = {
           },
         ];
       };
+      org_owner_transfers: {
+        Row: {
+          accepted_at: string | null;
+          cancelled_at: string | null;
+          created_at: string;
+          declined_at: string | null;
+          expires_at: string;
+          from_user: string;
+          id: string;
+          org_id: string;
+          to_user: string;
+        };
+        Insert: {
+          accepted_at?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          declined_at?: string | null;
+          expires_at?: string;
+          from_user: string;
+          id?: string;
+          org_id: string;
+          to_user: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          cancelled_at?: string | null;
+          created_at?: string;
+          declined_at?: string | null;
+          expires_at?: string;
+          from_user?: string;
+          id?: string;
+          org_id?: string;
+          to_user?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "org_owner_transfers_from_user_fkey";
+            columns: ["from_user"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "org_owner_transfers_org_id_fkey";
+            columns: ["org_id"];
+            isOneToOne: true;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "org_owner_transfers_to_user_fkey";
+            columns: ["to_user"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       organization_heads: {
         Row: {
           created_at: string;
@@ -2797,6 +2855,12 @@ export type Database = {
         };
         Returns: undefined;
       };
+      cancel_owner_transfer: {
+        Args: {
+          p_transfer_id: string | null;
+        };
+        Returns: undefined;
+      };
       check_form_lock: {
         Args: {
           p_old: Json | null;
@@ -3148,6 +3212,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      leave_org: {
+        Args: {
+          p_org_id: string | null;
+        };
+        Returns: undefined;
+      };
       leave_waitlist: {
         Args: {
           p_entry_id: string | null;
@@ -3264,6 +3334,16 @@ export type Database = {
           org_name: string;
           org_slug: string;
           event_slug: string;
+        }[];
+      };
+      my_org_memberships: {
+        Args: never;
+        Returns: {
+          org_id: string;
+          org_name: string;
+          org_slug: string;
+          role: Database["public"]["Enums"]["org_role"];
+          joined_at: string;
         }[];
       };
       my_print_stock: {
@@ -3413,6 +3493,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      org_owner_transfer: {
+        Args: {
+          p_org_id: string | null;
+        };
+        Returns: Json;
+      };
       org_role_of: {
         Args: {
           p_org_id: string | null;
@@ -3452,6 +3538,12 @@ export type Database = {
         Returns: Json;
       };
       phone_key: {
+        Args: {
+          p_phone: string | null;
+        };
+        Returns: string;
+      };
+      phone_last4: {
         Args: {
           p_phone: string | null;
         };
@@ -3574,12 +3666,27 @@ export type Database = {
         Args: never;
         Returns: undefined;
       };
+      request_owner_transfer: {
+        Args: {
+          p_org_id: string | null;
+          p_user_id: string | null;
+          p_confirm_name: string | null;
+        };
+        Returns: Json;
+      };
       request_university: {
         Args: {
           p_name: string | null;
           p_city: string | null;
         };
         Returns: string;
+      };
+      respond_owner_transfer: {
+        Args: {
+          p_transfer_id: string | null;
+          p_accept: boolean | null;
+        };
+        Returns: Json;
       };
       resubmit_organization: {
         Args: {
@@ -3688,6 +3795,8 @@ export type Database = {
           status: Database["public"]["Enums"]["ticket_status"];
           checked_in_at: string;
           serial: string;
+          phone_last4: string;
+          university: string;
         }[];
       };
       scanner_session_attendees: {
@@ -3703,6 +3812,8 @@ export type Database = {
           status: Database["public"]["Enums"]["ticket_status"];
           checked_in_at: string;
           serial: string;
+          phone_last4: string;
+          university: string;
         }[];
       };
       sell_printed_ticket: {
@@ -4066,6 +4177,14 @@ export type Database = {
         };
         Returns: undefined;
       };
+      undo_check_in: {
+        Args: {
+          p_ticket_id: string | null;
+          p_session_id?: string | null;
+          p_device?: string | null;
+        };
+        Returns: Json;
+      };
       undo_printed_sale: {
         Args: {
           p_event_id: string | null;
@@ -4143,7 +4262,7 @@ export type Database = {
     };
     Enums: {
       checkin_method: "scan" | "manual";
-      checkin_result: "ok" | "invalid" | "expired_code" | "wrong_event" | "already_used" | "cancelled" | "not_allowed" | "not_found" | "not_sold" | "wrong_session";
+      checkin_result: "ok" | "invalid" | "expired_code" | "wrong_event" | "already_used" | "cancelled" | "not_allowed" | "not_found" | "not_sold" | "wrong_session" | "undone";
       dispute_status: "open" | "resolved";
       email_status: "sent" | "failed" | "logged";
       event_status: "draft" | "pending_review" | "published" | "rejected" | "cancelled";
