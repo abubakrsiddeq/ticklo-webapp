@@ -1404,3 +1404,35 @@ Owner: "Privacy policy aur terms professional bana do, … About Us and Contact 
   text links in every email footer, and Organization structured data (`sameAs`) in the root layout.
   lucide 1.x has no brand icons, so `components/social-links.tsx` draws them in the same stroke style.
   The Instagram link is stored without its `?dmpr=` share-tracking part.
+
+## D-091 Share event button for organizers (owner request, 2026-11-29)
+Owner: "organizers k pass aik option hona chahiye share event jis py click kr link bi share hota ho qr
+code bi generate hota ho". Agreed scope after discussion: link and QR only (no poster, no story image,
+no editable message box, no tracking of where bookings came from), plus a good English message.
+- **Where:** a "Share event" button in the event dashboard header (layout, so every tab) and in the
+  Overview Share card. Published and not ended: opens the box. Draft / pending / rejected: greyed out
+  ("once TickLO approves it"). Cancelled or ended: not shown. Link-only events get a note.
+- **Message** (`lib/share.ts`, not shown in the box, sent with the share): title, "by <society>",
+  date (one day: date · time, several days: "date to date"), venue, a ticket line and a call line, then
+  the link. Ticket line: lowest price on sale now ("Tickets from Rs 500", "Tickets Rs 500" when there is
+  one price, a free ticket next to paid ones does not make it "free"), "Free entry, ticket required",
+  sold out → "Join the waitlist" (the waitlist is always open for sold-out tickets on open events),
+  sale not started → "Tickets go on sale soon", competition registration open → "Registration is open",
+  otherwise "See all the details". Sales paused by TickLO → details line only. No "PKT" in the time,
+  it is for students.
+- **Channels:** WhatsApp gets the message with the title in `*bold*`. The phone share sheet ("More
+  apps", only where `navigator.share` exists) gets the plain text and the link separately. Facebook and
+  LinkedIn share URLs accept only a link, so clicking them copies the plain message and says "paste it
+  in your post"; their preview card comes from the page's Open Graph tags (poster, name, date).
+- **QR:** drawn in the browser (`components/share/qr-art.ts`), error correction H with the TickLO
+  ticket mark on a white plate in the middle (plate under 8 % of the code, on the module grid). PNG
+  1024 px (canvas), SVG with the mark embedded as a data URL (works offline and in design tools), full
+  screen (a full-viewport dialog plus the browser Fullscreen API where allowed). The JS zxing decoder in
+  the repo fails on any level-H code, even one without a logo, so scanning was checked with the macOS
+  CoreImage QR detector instead: all pass at 1024, 300 and 150 px.
+- **Sessions:** festivals and competitions get a "What to share" picker: the whole event or any session
+  that has not ended (hidden sessions too, marked), each with its own page link, message and QR. A
+  session's price counts tickets that open it (passes only for sessions that passes cover).
+- Small cleanup: `lib/clipboard.ts` `copyText` is now shared by CopyButton, the ambassador screen and
+  the share box.
+

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { LiveStats, type EventStats } from "./live-stats";
 import { ScannersCard } from "./scanners";
 import { EventDayCard, type EventDayLink } from "./event-day-card";
 import { CancelEventButton } from "./cancel-event";
+import { ShareEventButton } from "./share-event";
 
 export const metadata: Metadata = { title: "Event dashboard" };
 
@@ -121,13 +123,19 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
               {live
                 ? event.visibility === "link_only"
                   ? "Link-only event: only people with this link can find it."
-                  : "Post this link on WhatsApp and Instagram."
+                  : "Send the link with a ready message, or print the QR code."
                 : "The link works once TickLO approves the event."}
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded-lg bg-secondary px-3 py-2.5 text-sm">{publicUrl}</code>
-            <CopyButton value={publicUrl} label="Event link" />
+          <CardContent className="grid gap-3">
+            <div className="flex items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-lg bg-secondary px-3 py-2.5 text-sm">{publicUrl}</code>
+              <CopyButton value={publicUrl} label="Event link" />
+            </div>
+            {/* D-091: same request as the header button, so getEventPage is reused */}
+            <Suspense fallback={null}>
+              <ShareEventButton orgSlug={org.slug} eventSlug={event.slug} size="default" className="w-full sm:w-auto sm:justify-self-start" />
+            </Suspense>
           </CardContent>
         </Card>
 

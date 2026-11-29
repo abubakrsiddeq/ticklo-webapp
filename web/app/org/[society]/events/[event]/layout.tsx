@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { NavTabs } from "@/components/nav-tabs";
@@ -6,6 +7,7 @@ import { requireOrgEvent } from "@/lib/auth";
 import { formatEventRange } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { ticketsTabLabel } from "@/lib/ticket-groups";
+import { ShareEventButton } from "./share-event";
 
 export default async function EventLayout({
   children,
@@ -39,9 +41,15 @@ export default async function EventLayout({
         <p className="text-sm text-muted-foreground">
           {formatEventRange(event.starts_at, event.ends_at)} · {event.venue}
         </p>
-        <Link href={`/e/${org.slug}/${event.slug}`} className="no-print inline-flex items-center gap-1 text-sm text-brand-strong hover:underline">
-          {event.status === "published" || event.status === "cancelled" ? "View public page" : "Preview page"} <ExternalLink className="size-3.5" aria-hidden />
-        </Link>
+        <div className="no-print flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link href={`/e/${org.slug}/${event.slug}`} className="inline-flex items-center gap-1 text-sm text-brand-strong hover:underline">
+            {event.status === "published" || event.status === "cancelled" ? "View public page" : "Preview page"} <ExternalLink className="size-3.5" aria-hidden />
+          </Link>
+          {/* D-091 */}
+          <Suspense fallback={null}>
+            <ShareEventButton orgSlug={org.slug} eventSlug={event.slug} />
+          </Suspense>
+        </div>
       </div>
       <NavTabs
         exact={[base]}

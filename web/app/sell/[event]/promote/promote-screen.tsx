@@ -5,6 +5,7 @@ import { Check, Copy, Gift, Lock, MessageCircle, QrCode, Share2, Trophy } from "
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { copyText } from "@/lib/clipboard";
 import { formatPKR, formatShortDateTime } from "@/lib/format";
 import { milestoneProgress, rewardDue, rewardLabel, shareMessage, whatsappShareUrl, type DiscountType, type Milestone } from "@/lib/referrals";
 import { successFeedback } from "@/lib/scan/feedback";
@@ -70,16 +71,7 @@ export function PromoteScreen({ data: d }: { data: PromoteData }) {
   const reward = rewardLabel(d.rewardType, d.rewardValue);
 
   async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(d.link);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = d.link;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-    }
+    await copyText(d.link);
     setCopied(true);
     toast.success("Link copied");
     setTimeout(() => setCopied(false), 1500);

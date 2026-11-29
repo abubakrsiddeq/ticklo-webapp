@@ -317,6 +317,21 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-11-29: Share event button for organizers (D-091)
+- Event dashboard header (every tab) and the Overview "Share" card: **Share event**. Live events open
+  the share box; events waiting for approval show it greyed out; cancelled or finished events hide it.
+- Share box: the link with Copy; **Share on WhatsApp** (link + ready English message, title in bold);
+  **More apps** (phone share sheet, shown only where the browser has it); **Facebook** and
+  **LinkedIn** (they only take the link, so the message is copied for the post first).
+- The message changes with the tickets: "Tickets from Rs 500" / "Tickets Rs 500", free, sold out
+  (join the waitlist), sale not started yet, or competition registration open.
+- QR code with the TickLO mark in the middle (error correction H): PNG 1024 px, SVG for print, and
+  **Full screen** for a stall or desk. Drawn in the browser, no server work. Checked with the macOS
+  QR detector at 1024, 300 and 150 px for short and long links.
+- Festivals and competitions: "What to share" picks the whole event or one session (session page,
+  its own message and QR).
+- Unit tests: `tests/unit/share.test.ts`. No migration.
+
 ## Change 2026-11-28: emails to TickLO admins (D-088)
 - Instant emails to every admin for: new or resubmitted society, event sent for review (subject
   warns when it starts within 3 days), possible duplicate payment, new dispute, a buyer with 3
@@ -644,6 +659,9 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Share event (D-091):** deploy the new web build (no migration). Then on a live event open
+  Share event on your phone: send it to yourself on WhatsApp (check the preview and message), scan
+  the QR with the phone camera, download the PNG and SVG, and try Full screen on a laptop.
 - **Privacy, Terms, About, Contact (D-090):** deploy the new web build (no migration). Then:
   (1) on Hostinger set `PROOF_RETENTION_DAYS=90` (the Privacy policy promises it);
   (2) in Supabase SQL editor on TickLO Production run the `ticklo-cleanup-proofs` line at the end of
