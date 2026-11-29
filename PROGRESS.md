@@ -329,7 +329,8 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Gate:** "Just let in on this phone" with **Undo**: gate volunteers 2 minutes for their own
   scans, organizers any time (also in Find by name and Attendees). Find by name shows phone ···1234
   and the university.
-- Migration `20261129000100_team_roles.sql` (not applied to production yet). DB tests:
+- Migration `20261129000100_team_roles.sql` applied to TickLO Production on 2026-11-29 (`supabase db
+  push`, with the pending D-089 migration before it). DB tests:
   `tests/db/team-roles.test.ts` (12). All 176 DB tests, 163 unit tests, lint, typecheck and the
   production build pass.
 
@@ -695,9 +696,10 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
-- **Team roles (D-093):** apply migration `supabase/migrations/20261129000100_team_roles.sql` to TickLO
-  Production (`supabase db push`, or the D-034 method), then deploy the new web build. Then try
-  checks #23 to #25 under "How to test".
+- **Team roles (D-093):** the migration is applied to TickLO Production (2026-11-29). Deploy the new
+  web build: until then the live site has no hand-over, Leave or Undo screens, and Members still see
+  the Cancel event button but get "Only the society owner can cancel" (the database already refuses).
+  Then try checks #23 to #25 under "How to test".
 - **Basic SEO (D-092):** deploy the new web build (no migration). Make sure `NEXT_PUBLIC_SITE_URL` on
   Hostinger is the live address (now `https://ticklo.bkrtechsolutions.com`) before building, otherwise
   robots.txt blocks Google.
@@ -715,10 +717,9 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
   `supabase/ops/app-cron.sql`; (3) send a test message from `/contact` and check it reaches
   ticklopakistan@gmail.com and Reply goes to the sender; (4) if possible have a lawyer read
   `/privacy` and `/terms`.
-- **University names without the city (D-089):** apply migration
-  `20261128000900_university_names_without_city.sql` to TickLO Production (`supabase db push`, or
-  the D-034 method), then deploy the new web build. Safe in either order: the live build already
-  shows "Bahria University" + Islamabad as "Bahria University (Islamabad)".
+- **University names without the city (D-089):** the migration is applied to TickLO Production
+  (2026-11-29, together with D-093; no university name ends in its city any more). Deploy the new
+  web build.
 - **Admin emails (D-088):** deploy the new web build. The cron job `ticklo-admin-digest`
   (`0 4 * * *` = 9:00 PKT) is already scheduled on TickLO Production (2026-11-28); until the
   build is deployed its call just gets a 404. Make sure your admin account has the right email.
