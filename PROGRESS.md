@@ -677,10 +677,13 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
 - **Basic SEO (D-092):** deploy the new web build (no migration). Make sure `NEXT_PUBLIC_SITE_URL` on
-  Hostinger is the live address (`https://ticklo.bkrtechsolutions.com`) before building, otherwise
-  robots.txt blocks Google. Then in Google Search Console: add the site, choose "HTML tag", put the
-  code in `GOOGLE_SITE_VERIFICATION` on Hostinger, redeploy, verify, and submit
-  `https://ticklo.bkrtechsolutions.com/sitemap.xml`. Test an event page in Google's Rich Results Test.
+  Hostinger is the live address (now `https://ticklo.bkrtechsolutions.com`) before building, otherwise
+  robots.txt blocks Google.
+  - **Later, after the domain change (owner, 2026-11-29):** set `NEXT_PUBLIC_SITE_URL` to the new
+    domain and rebuild (canonical links, sitemap, robots.txt and share links all follow it). Then in
+    Google Search Console: add the new domain, choose "HTML tag", put the code in
+    `GOOGLE_SITE_VERIFICATION` on Hostinger, redeploy, verify, submit `<new domain>/sitemap.xml`, and
+    test an event page in Google's Rich Results Test.
 - **Share event (D-091):** deploy the new web build (no migration). Then on a live event open
   Share event on your phone: send it to yourself on WhatsApp (check the preview and message), scan
   the QR with the phone camera, download the PNG and SVG, and try Full screen on a laptop.
