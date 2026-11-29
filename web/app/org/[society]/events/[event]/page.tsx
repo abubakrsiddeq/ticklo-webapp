@@ -149,7 +149,6 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
               <ScannersCard
                 orgSlug={org.slug}
                 eventId={event.id}
-                isOwner={isOwner}
                 team={(team ?? []).map((t) => ({ user_id: t.user_id, name: t.full_name ?? t.email ?? "Team member", role: t.role }))}
                 assigned={(staff ?? []).map((s) => ({ user_id: s.user_id, name: names.get(s.user_id) ?? "Team member", expires_at: s.expires_at, session_ids: s.session_ids }))}
                 sessions={sessions.map((x) => ({ id: x.session_id, name: x.name }))}
@@ -160,8 +159,12 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
       </div>
 
       {live ? (
-        <div className="flex flex-wrap gap-2 border-t pt-6">
-          <CancelEventButton orgSlug={org.slug} eventId={event.id} ticketCount={(stats as unknown as EventStats | null)?.total_tickets ?? 0} />
+        <div className="flex flex-wrap items-center gap-2 border-t pt-6">
+          {isOwner ? (
+            <CancelEventButton orgSlug={org.slug} eventId={event.id} ticketCount={(stats as unknown as EventStats | null)?.total_tickets ?? 0} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Need to cancel this event? Only the society owner can do that.</p>
+          )}
         </div>
       ) : null}
     </div>

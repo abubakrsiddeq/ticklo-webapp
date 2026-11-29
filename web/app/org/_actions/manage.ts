@@ -11,7 +11,7 @@ import { signedUrl } from "@/lib/storage";
 import { fieldErrors } from "@/lib/validation/common";
 import { paymentAccountSchema, rejectSchema } from "@/lib/validation/payments";
 import { inviteSchema } from "@/lib/validation/team";
-import { notifyOrderConfirmed, notifyPaymentRejected, notifyTeamInvite } from "@/lib/emails/notify";
+import { notifyOrderConfirmed, notifyOwnershipTransfer, notifyPaymentRejected, notifyTeamInvite } from "@/lib/emails/notify";
 import { notifyAdminsIfRepeatRejections } from "@/lib/emails/admin-alerts";
 import { runWaitlist } from "@/lib/waitlist";
 
@@ -116,13 +116,15 @@ export async function unassignScanner(orgSlug: string, eventId: string, userId: 
 }
 
 // ---------------------------------------------------------------------------
-// Team (ORG-03, EML-09) – owner only
+// Team (ORG-03, EML-09). D-093: Members invite gate volunteers; Members and
+// the owner's hand-over stay with the owner.
 // ---------------------------------------------------------------------------
 export async function inviteMember(orgSlug: string, input: unknown): Promise<ActionResult> {
-  const a = await owner(orgSlug);
-  if (!a) return { ok: false, error: "Only the society owner can invite people." };
+  const a = await staff(orgSlug);
+  if (!a) return { ok: false, error: "Only the society team can invite people." };
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Please check the form.", fieldErrors: fieldErrors(parsed.error) };
+  if (parsed.data.role === "member" && a.role !== "owner") return { ok: false, error: "Only the society owner can invite Members. You can invite gate volunteers." };
   if (!(await rateLimit(`invite:org:${a.org.id}`, 30, 3600))) return { ok: false, error: "Too many invites. Try again later." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("invite_to_org", { p_org_id: a.org.id, p_email: parsed.data.email, p_role: parsed.data.role });
@@ -139,12 +141,70 @@ export async function inviteMember(orgSlug: string, input: unknown): Promise<Act
 }
 
 export async function revokeInvite(orgSlug: string, inviteId: string): Promise<ActionResult> {
-  if (!(await owner(orgSlug)) || !uuid.safeParse(inviteId).success) return { ok: false, error: "Not allowed." };
+  if (!(await staff(orgSlug)) || !uuid.safeParse(inviteId).success) return { ok: false, error: "Not allowed." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("revoke_invite", { p_invite_id: inviteId });
   if (error) return fail(error);
   revalidatePath(`/org/${orgSlug}/team`);
   return { ok: true, message: "Invite revoked." };
+}
+
+/** D-093: the owner asks a Member to take over the society. */
+export async function requestOwnerTransfer(orgSlug: string, userId: string, confirmName: string): Promise<ActionResult> {
+  const a = await owner(orgSlug);
+  if (!a || a.viaAdmin) return { ok: false, error: "Only the society owner can hand over the society." };
+  if (!uuid.safeParse(userId).success) return { ok: false, error: "Pick a Member." };
+  if (typeof confirmName !== "string" || confirmName.length > 200) return { ok: false, error: "Type the society name exactly to confirm." };
+  if (!(await rateLimit(`owner-transfer:${a.org.id}`, 10, 3600))) return { ok: false, error: "Too many requests. Try again later." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("request_owner_transfer", { p_org_id: a.org.id, p_user_id: userId, p_confirm_name: confirmName });
+  if (error) return fail(error);
+  const r = data as { to_email: string | null; to_name: string | null; from_name: string | null; org_name: string; org_slug: string };
+  await notifyOwnershipTransfer({ kind: "request", to: r.to_email, toName: r.to_name, otherName: r.from_name, orgName: r.org_name, orgSlug: r.org_slug });
+  revalidatePath(`/org/${orgSlug}`, "layout");
+  return { ok: true, message: `Request sent to ${r.to_name ?? r.to_email ?? "the Member"}. Nothing changes until they accept.` };
+}
+
+export async function cancelOwnerTransfer(orgSlug: string, transferId: string): Promise<ActionResult> {
+  if (!(await owner(orgSlug)) || !uuid.safeParse(transferId).success) return { ok: false, error: "Not allowed." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_owner_transfer", { p_transfer_id: transferId });
+  if (error) return fail(error);
+  revalidatePath(`/org/${orgSlug}`, "layout");
+  return { ok: true, message: "Request cancelled. You are still the owner." };
+}
+
+/** D-093: the picked Member accepts (becomes owner) or declines. */
+export async function respondOwnerTransfer(orgSlug: string, transferId: string, accept: boolean): Promise<ActionResult> {
+  if (!(await staff(orgSlug)) || !uuid.safeParse(transferId).success) return { ok: false, error: "Not allowed." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("respond_owner_transfer", { p_transfer_id: transferId, p_accept: accept === true });
+  if (error) return fail(error);
+  const r = data as { accepted: boolean; org_name: string; org_slug: string; from_email: string | null; from_name: string | null; to_name: string | null };
+  await notifyOwnershipTransfer({
+    kind: r.accepted ? "accepted" : "declined",
+    to: r.from_email,
+    toName: r.from_name,
+    otherName: r.to_name,
+    orgName: r.org_name,
+    orgSlug: r.org_slug,
+  });
+  revalidatePath(`/org/${orgSlug}`, "layout");
+  return {
+    ok: true,
+    message: r.accepted ? `You are now the owner of ${r.org_name}. Please check "Who leads the society?" in Society profile.` : "Declined. Nothing changed.",
+  };
+}
+
+/** D-093: a Member or gate volunteer leaves the society (the owner hands over first). */
+export async function leaveOrg(orgSlug: string): Promise<ActionResult> {
+  const a = await getOrgAccess(orgSlug);
+  if (!a?.user) return { ok: false, error: "Not allowed." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("leave_org", { p_org_id: a.org.id });
+  if (error) return fail(error);
+  revalidatePath("/", "layout");
+  return { ok: true, message: `You left ${a.org.name}.` };
 }
 
 export async function changeMemberRole(orgSlug: string, userId: string, role: string): Promise<ActionResult> {

@@ -5,18 +5,32 @@ import { NavTabs } from "@/components/nav-tabs";
 import { StatusBadge } from "@/components/status-badge";
 import { ActionButton } from "@/components/action-button";
 import { requireOrgStaff } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { resubmitOrganization } from "../_actions/org";
+import { TransferBanner } from "./transfer-banner";
 
 export default async function SocietyLayout({ children, params }: { children: React.ReactNode; params: Promise<{ society: string }> }) {
   const { society } = await params;
-  const { org, isOwner, viaAdmin } = await requireOrgStaff(society, `/org/${society}`);
+  const { org, isOwner, viaAdmin, user } = await requireOrgStaff(society, `/org/${society}`);
   const base = `/org/${org.slug}`;
+  // D-093: Members see the Team tab too (they invite gate volunteers)
   const tabs = [
     { href: base, label: "Dashboard", match: [`${base}/events`] },
-    ...(isOwner ? [{ href: `${base}/team`, label: "Team" }, { href: `${base}/payment-accounts`, label: "Payment accounts & reports" }] : []),
+    { href: `${base}/team`, label: "Team" },
+    ...(isOwner ? [{ href: `${base}/payment-accounts`, label: "Payment accounts & reports" }] : []),
     { href: `${base}/settings`, label: "Society profile" },
     { href: `${base}/history`, label: "History" },
   ];
+  // D-093: is this Member being asked to take over the society? (owners never are)
+  const transfer = isOwner
+    ? null
+    : ((await (await createClient()).rpc("org_owner_transfer", { p_org_id: org.id })).data as {
+        id: string;
+        to_user: string;
+        from_name: string | null;
+        expires_at: string;
+      } | null);
+  const offer = transfer && transfer.to_user === user.id ? transfer : null;
 
   return (
     <div>
@@ -42,6 +56,9 @@ export default async function SocietyLayout({ children, params }: { children: Re
         ) : null}
       </div>
 
+      {offer ? (
+        <TransferBanner orgSlug={org.slug} orgName={org.name} transferId={offer.id} fromName={offer.from_name ?? "The owner"} expiresAt={offer.expires_at} />
+      ) : null}
       {viaAdmin ? (
         <Alert className="mb-4 border-blue-200 bg-blue-50">
           <AlertTitle>You are working in this society as TickLO admin</AlertTitle>

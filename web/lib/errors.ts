@@ -59,6 +59,10 @@ const FRIENDLY: Record<string, string> = {
   ORG_SUSPENDED: "This society is suspended. Contact TickLO support.",
   SALES_PAUSED: "Ticket sales for this event are paused for now.",
   CONFIRM_MISMATCH: "Type the name exactly to confirm.",
+  ALREADY_INVITED: "This person already has an invite from the owner.",
+  OWNER_MUST_TRANSFER: "Hand over the society to a Member first, then you can leave.",
+  NOT_CHECKED_IN: "This ticket has not been let in yet.",
+  UNDO_NOT_ALLOWED: "Ask a team member to undo this check-in.",
 };
 
 interface ErrorLike {

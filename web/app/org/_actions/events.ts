@@ -270,6 +270,8 @@ export async function submitEvent(orgSlug: string, eventId: string): Promise<Act
 export async function cancelEvent(orgSlug: string, eventId: string, input: unknown): Promise<ActionResult> {
   const access = await staffContext(orgSlug);
   if (!access) return { ok: false, error: "Not allowed." };
+  // D-093: cancelling hits every buyer, so only the owner (or a TickLO admin) does it
+  if (access.role !== "owner") return { ok: false, error: "Only the society owner can cancel a published event." };
   const event = await eventOfOrg(access.org.id, eventId);
   if (!event) return { ok: false, error: "Event not found." };
   const parsed = cancelEventSchema.safeParse(input);

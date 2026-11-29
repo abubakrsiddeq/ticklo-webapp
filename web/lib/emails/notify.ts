@@ -12,6 +12,7 @@ import NewProofEmail from "@/emails/new-proof";
 import EventCancelledEmail from "@/emails/event-cancelled";
 import ReviewDecisionEmail from "@/emails/review-decision";
 import TeamInviteEmail from "@/emails/team-invite";
+import OwnershipTransferEmail from "@/emails/ownership-transfer";
 import EventReminderEmail from "@/emails/event-reminder";
 import TeamDecisionEmail from "@/emails/team-decision";
 import SocietyStatusEmail from "@/emails/society-status";
@@ -342,6 +343,38 @@ export async function notifyTeamInvite(input: {
       role: input.role,
       inviterName: input.inviterName,
       acceptUrl: absoluteUrl(`/invite/${input.token}`),
+    }),
+  });
+}
+
+/** D-093: owner hand-over (request to the Member, answer to the owner). */
+export async function notifyOwnershipTransfer(input: {
+  kind: "request" | "accepted" | "declined";
+  to: string | null | undefined;
+  toName: string | null | undefined;
+  otherName: string | null | undefined;
+  orgName: string;
+  orgSlug: string;
+}) {
+  if (!input.to) return;
+  const other = input.otherName || "A team member";
+  const subject =
+    input.kind === "request"
+      ? `${other} wants to make you the owner of ${input.orgName}`
+      : input.kind === "accepted"
+        ? `${other} is now the owner of ${input.orgName}`
+        : `${other} declined to become the owner of ${input.orgName}`;
+  await sendEmail({
+    to: input.to,
+    subject,
+    template: `ownership-${input.kind}`,
+    related: { type: "organization", id: input.orgSlug },
+    react: OwnershipTransferEmail({
+      kind: input.kind,
+      orgName: input.orgName,
+      otherName: other,
+      name: firstName(input.toName),
+      url: absoluteUrl(input.kind === "request" ? dashboardPath(input.orgSlug) : `${dashboardPath(input.orgSlug)}/team`),
     }),
   });
 }

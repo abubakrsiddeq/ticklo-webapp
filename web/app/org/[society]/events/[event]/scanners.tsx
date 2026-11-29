@@ -16,14 +16,12 @@ export function ScannersCard({
   eventId,
   team,
   assigned,
-  isOwner,
   sessions = [],
 }: {
   orgSlug: string;
   eventId: string;
   team: { user_id: string; name: string; role: string }[];
   assigned: { user_id: string; name: string; expires_at: string; session_ids?: string[] | null }[];
-  isOwner: boolean;
   sessions?: { id: string; name: string }[];
 }) {
   const assignedIds = new Set(assigned.map((a) => a.user_id));
@@ -73,17 +71,11 @@ export function ScannersCard({
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          {isOwner ? (
-            <>
-              Invite volunteers as <strong>Gate volunteer</strong> on the{" "}
-              <Link href={`/org/${orgSlug}/team`} className="text-brand-strong underline">
-                Team page
-              </Link>
-              , then add them here.
-            </>
-          ) : (
-            "Ask the owner to invite gate volunteers on the Team page."
-          )}
+          Invite volunteers as <strong>Gate volunteer</strong> on the{" "}
+          <Link href={`/org/${orgSlug}/team`} className="text-brand-strong underline">
+            Team page
+          </Link>
+          , then add them here.
         </p>
       )}
     </div>

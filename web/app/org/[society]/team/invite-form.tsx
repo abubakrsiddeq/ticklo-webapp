@@ -13,7 +13,8 @@ import { inviteSchema } from "@/lib/validation/team";
 import { inviteMember } from "@/app/org/_actions/manage";
 import { useActionTransition } from "@/lib/use-action-transition";
 
-export function InviteForm({ orgSlug }: { orgSlug: string }) {
+/** D-093: Members invite gate volunteers only; the owner can also invite Members. */
+export function InviteForm({ orgSlug, canInviteMembers }: { orgSlug: string; canInviteMembers: boolean }) {
   const router = useRouter();
   const [pending, start] = useActionTransition();
   const form = useForm<z.infer<typeof inviteSchema>>({ resolver: zodResolver(inviteSchema), defaultValues: { email: "", role: "scanner" } });
@@ -36,7 +37,7 @@ export function InviteForm({ orgSlug }: { orgSlug: string }) {
       <FormField id="invite-role" label="Role" error={errors.role?.message}>
         <NativeSelect {...fieldAria("invite-role", errors.role?.message)} {...form.register("role")}>
           <option value="scanner">Gate volunteer (lets people in)</option>
-          <option value="member">Member (core team)</option>
+          {canInviteMembers ? <option value="member">Member (core team)</option> : null}
         </NativeSelect>
       </FormField>
       <SubmitButton pending={pending} pendingText="Sending…">
