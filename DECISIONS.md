@@ -1522,9 +1522,10 @@ transferred; after the suggestion they said "kar do" (build all of it).
 
 - The event page hero used a fixed 4:5 frame, so a square poster (e.g. Mushkpuri Snow Trip) showed
   empty navy bands above and below it. The poster image now sizes itself from the file: full width
-  of the column, height from its own aspect ratio, capped at 75vh. On a phone a square poster is a
-  square with no bands. Only when the cap is hit (a very tall poster, or a wide desktop column) is
-  it shown whole in the middle, with the blurred copy of the poster filling the sides.
+  of the column on a phone, height from its own aspect ratio, capped at 75vh and the column width.
+  The navy frame wraps the poster exactly (`w-fit`), so when the height cap kicks in on desktop the
+  frame gets narrower too: no empty strips on any side. The blurred backdrop is gone, it is no
+  longer needed. The frame lines up with the left edge of the title below it.
 - We do not store poster dimensions; `width`/`height` on the image (1080x1350) only reserve space
   until the file loads, then the real ratio takes over.
 - Same fix on the session page and the competition registration page: the poster shrinks to its

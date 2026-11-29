@@ -227,23 +227,20 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px] lg:gap-10">
         <div className="min-w-0">
-          <div className="relative overflow-hidden rounded-3xl bg-navy shadow-lift">
+          <div className={`relative overflow-hidden rounded-3xl bg-navy shadow-lift ${event.poster_url ? "w-fit max-w-full" : ""}`}>
             {event.poster_url ? (
-              <>
-                <Image src={event.poster_url} alt="" fill sizes="10vw" className="scale-110 object-cover opacity-40 blur-2xl" aria-hidden />
-                {/* The frame takes the poster's own shape (square, 4:5, landscape...) so there are
-                    no empty bands. Only a very tall poster hits the height cap, and then the
-                    blurred copy behind fills the sides. width/height only reserve space until it loads. */}
-                <Image
-                  src={event.poster_url}
-                  alt={`${event.name} poster`}
-                  width={1080}
-                  height={1350}
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 760px"
-                  className="relative block h-auto max-h-[75vh] w-full object-contain"
-                />
-              </>
+              // The frame wraps the poster exactly (square, 4:5, landscape...): no empty bands on
+              // any side. Width comes from `sizes` (full width on phones), capped by the column
+              // and by 75vh of height. width/height only give the ratio until the file loads.
+              <Image
+                src={event.poster_url}
+                alt={`${event.name} poster`}
+                width={1080}
+                height={1350}
+                priority
+                sizes="(max-width: 1024px) 100vw, 760px"
+                className="block h-auto max-h-[75vh] w-auto max-w-full"
+              />
             ) : (
               <Poster src={null} name={event.name} className="aspect-[16/9] w-full" />
             )}
