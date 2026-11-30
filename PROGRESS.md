@@ -696,9 +696,9 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
-- **CNIC field (D-095):** apply migrations `20261201000100_cnic_field.sql` and
-  `20261201000200_team_repeat_cnic.sql` to TickLO Production, then deploy the new web build (in
-  that order: before the migrations the database refuses a form with a CNIC field). Then add a
+- **CNIC field (D-095):** migrations `20261201000100_cnic_field.sql` and
+  `20261201000200_team_repeat_cnic.sql` are applied to TickLO Production (2026-12-01, `supabase db
+  push`). Deploy the new web build: until then the live builder has no CNIC type. Then add a
   "CNIC" field to a competition or ticket form and try `3520212345671` (saved as
   `35202-1234567-1`), a wrong one like `35202-123456-1`, and the same CNIC for two members of one
   team (refused: "Same CNIC as member 1").
