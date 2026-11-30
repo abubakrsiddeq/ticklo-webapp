@@ -196,13 +196,15 @@ export interface MemberLike {
   answers?: unknown;
 }
 
-export type RepeatField = "phone" | "email" | "roll_no" | "name";
+export type RepeatField = "phone" | "email" | "roll_no" | "cnic" | "name";
 export interface RepeatedMember {
   /** the member listed again (0-based) */
   index: number;
   /** the earlier member it repeats */
   of: number;
   field: RepeatField;
+  /** for a CNIC: the form field that repeats (CNICs are organizer fields, kept in answers) */
+  fieldId?: string;
 }
 
 const text = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").toLowerCase() : "");
@@ -225,25 +227,31 @@ function memberFingerprint(m: MemberLike): string {
 
 /**
  * D-074: the same person listed twice in one team: same mobile number, same email, same roll
- * number at the same university, or every detail the same. Mirrors clean_members_form in Postgres.
+ * number at the same university, the same CNIC (D-095, in any CNIC field of the form given by
+ * `cnicFieldIds`), or every detail the same. Mirrors clean_members_form in Postgres.
  * One entry per repeated member (the first reason found).
  */
-export function repeatedMembers(members: MemberLike[]): RepeatedMember[] {
+export function repeatedMembers(members: MemberLike[], cnicFieldIds: string[] = []): RepeatedMember[] {
   const seen = new Map<string, number>();
   const out: RepeatedMember[] = [];
   members.forEach((m, i) => {
     const phone = typeof m.phone === "string" ? normalizePhone(m.phone) : null;
-    const keys: [RepeatField, string | null][] = [
+    const answers = m.answers && typeof m.answers === "object" ? (m.answers as Record<string, unknown>) : {};
+    const keys: [RepeatField, string | null, string?][] = [
       ["phone", phone ? `p:${phone}` : null],
       ["email", text(m.email) ? `e:${text(m.email)}` : null],
       ["roll_no", text(m.roll_no) ? `r:${text(m.roll_no)}|${text(m.university)}` : null],
+      ...cnicFieldIds.map((id): [RepeatField, string | null, string] => {
+        const v = typeof answers[id] === "string" ? normalizeCnic(answers[id] as string) : null;
+        return ["cnic", v ? `c:${id}:${v}` : null, id];
+      }),
       ["name", `all:${memberFingerprint(m)}`],
     ];
     let found: RepeatedMember | null = null;
-    for (const [field, key] of keys) {
+    for (const [field, key, fieldId] of keys) {
       if (!key) continue;
       const first = seen.get(key);
-      if (first !== undefined && !found) found = { index: i, of: first, field };
+      if (first !== undefined && !found) found = fieldId ? { index: i, of: first, field, fieldId } : { index: i, of: first, field };
       if (first === undefined) seen.set(key, i);
     }
     if (found) out.push(found);
@@ -255,6 +263,7 @@ const REPEAT_FIELD_TEXT: Record<RepeatField, string> = {
   phone: "mobile number",
   email: "email",
   roll_no: "roll number",
+  cnic: "CNIC",
   name: "details",
 };
 
@@ -282,9 +291,14 @@ export function checkRegistration(
   members.forEach((m, i) => {
     for (const [k, v] of Object.entries(checkAnswers(form.member, m))) errs[`m${i}-${k}`] = v;
   });
-  for (const r of repeatedMembers(members.map((m) => memberPayload(form.member, m)))) {
-    const key = `m${r.index}-${r.field}`;
-    const shown = form.member.some((f) => f.id === r.field && isShown(f, members[r.index]));
+  const cnicIds = form.member.filter((f) => f.type === "cnic").map((f) => f.id);
+  for (const r of repeatedMembers(
+    members.map((m) => memberPayload(form.member, m)),
+    cnicIds,
+  )) {
+    const fieldId = r.fieldId ?? r.field;
+    const key = `m${r.index}-${fieldId}`;
+    const shown = form.member.some((f) => f.id === fieldId && isShown(f, members[r.index]));
     const message =
       r.field === "name" ? `Same details as member ${r.of + 1}` : `Same ${REPEAT_FIELD_TEXT[r.field]} as member ${r.of + 1}`;
     if (shown && !errs[key]) errs[key] = message;

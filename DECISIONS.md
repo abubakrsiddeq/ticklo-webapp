@@ -1547,4 +1547,10 @@ transferred; after the suggestion they said "kar do" (build all of it).
   (`validate_form_answers`); `set_session_form` and `check_ticket_fields` accept the new type
   (migration `20261201000100_cnic_field.sql`).
 - A CNIC field always shows the "Sensitive detail" note in the builder, whatever its label.
-- Not added: a check that two team members have different CNICs (not asked for).
+- **Same CNIC twice in one team is refused** (owner follow-up, same day), like the D-074 mobile /
+  email / roll number check: "Member 2 has the same CNIC as member 1." Compared per CNIC field of
+  the form, after formatting, so `3520212345671` and `35202-1234567-1` count as the same. The
+  register and edit-team screens mark the repeated box ("Same CNIC as member 1"); Postgres
+  refuses it too (`clean_members_form`, migration `20261201000200_team_repeat_cnic.sql`). The
+  server actions do not load the form, so there the database message is what people see.
+  Only within one team: the same CNIC in two different teams is still allowed.
