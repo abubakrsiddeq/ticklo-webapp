@@ -1534,3 +1534,17 @@ transferred; after the suggestion they said "kar do" (build all of it).
   until the file loads, then the real ratio takes over.
 - Same fix on the session page and the competition registration page: the poster shrinks to its
   own shape instead of sitting in a full-width navy box.
+
+## D-095 CNIC field type in forms (owner request, 2026-12-01)
+
+- New field type **CNIC (XXXXX-XXXXXXX-X)** in the registration and ticket form builders.
+- Format: the Pakistani CNIC is 13 digits in **5-7-1** groups (e.g. `35202-1234567-1`). The request
+  said "XXXXXX-YYYYYYY-Z" (6 digits first), which would be 14 digits; we used the real NADRA format.
+- Accepted: 13 plain digits or exactly `XXXXX-XXXXXXX-X`; the first digit is never 0. Dashes in
+  other places are refused. Stored always as `XXXXX-XXXXXXX-X`.
+- While typing, the box takes digits only and adds the dashes itself (numeric keypad on phones).
+- Checked in the browser (`lib/cnic.ts`, `checkAnswers`) and again in Postgres
+  (`validate_form_answers`); `set_session_form` and `check_ticket_fields` accept the new type
+  (migration `20261201000100_cnic_field.sql`).
+- A CNIC field always shows the "Sensitive detail" note in the builder, whatever its label.
+- Not added: a check that two team members have different CNICs (not asked for).

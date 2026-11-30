@@ -1,3 +1,4 @@
+import { CNIC_HINT, normalizeCnic } from "@/lib/cnic";
 import { normalizePhone } from "@/lib/phone";
 import { PHONE_HINT } from "@/lib/phone";
 import { hasControlChars, isEmail, isWebLink, normalizeLink, personNameProblem, teamNameProblem } from "@/lib/validation/common";
@@ -14,6 +15,7 @@ export const FIELD_TYPES = [
   { key: "yes_no", label: "Yes / No" },
   { key: "email", label: "Email" },
   { key: "phone", label: "Mobile number" },
+  { key: "cnic", label: "CNIC (XXXXX-XXXXXXX-X)" },
   { key: "url", label: "Link (GitHub, portfolio…)" },
   { key: "date", label: "Date" },
   { key: "file", label: "File upload (PDF or image)" },
@@ -46,7 +48,7 @@ export const BUILTIN_MEMBER_IDS = ["name", "phone", "email", "roll_no", "univers
 export const isBuiltin = (id: string) => (BUILTIN_MEMBER_IDS as readonly string[]).includes(id);
 export const MAX_FIELDS = 25;
 const SENSITIVE = /cnic|nic\b|id card number|gender|religion|address|ghar|blood/i;
-export const looksSensitive = (label: string) => SENSITIVE.test(label);
+export const looksSensitive = (label: string, type?: FieldType) => type === "cnic" || SENSITIVE.test(label);
 
 export const DEFAULT_FORM: RegistrationForm = {
   member: [
@@ -174,6 +176,7 @@ export function checkAnswers(fields: FormField[], answers: Answers): Record<stri
     }
     if (f.type === "email" && !isEmail(v, 120)) e[f.id] = "Enter a valid email, e.g. name@gmail.com";
     if (f.type === "phone" && !normalizePhone(v)) e[f.id] = PHONE_HINT;
+    if (f.type === "cnic" && !normalizeCnic(v)) e[f.id] = CNIC_HINT;
     if (f.type === "url" && !isWebLink(normalizeLink(v))) e[f.id] = "Enter a full link, e.g. https://github.com/yourname";
     if (f.type === "date" && !isRealDate(v)) e[f.id] = "Pick a valid date";
     if (f.type === "select" && !(f.options ?? []).includes(v)) e[f.id] = "Choose from the list";
@@ -298,10 +301,11 @@ export function registrationErrorSummary(errs: Record<string, string>): string {
   return "Please fill in the highlighted fields.";
 }
 
-/** A typed answer as it is sent: phones as +92…, emails lower-case, links with https://. */
+/** A typed answer as it is sent: phones as +92…, CNICs as XXXXX-XXXXXXX-X, emails lower-case, links with https://. */
 function cleanValue(f: FormField, v: string): string {
   const t = v.trim();
   if (f.type === "phone") return normalizePhone(t) ?? t;
+  if (f.type === "cnic") return normalizeCnic(t) ?? t;
   if (f.type === "email") return t.toLowerCase();
   if (f.type === "url") return normalizeLink(t);
   return t;

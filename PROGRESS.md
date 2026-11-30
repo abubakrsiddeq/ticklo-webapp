@@ -696,6 +696,10 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **CNIC field (D-095):** apply migration `20261201000100_cnic_field.sql` to TickLO Production,
+  then deploy the new web build (in that order: before the migration the database refuses a form
+  with a CNIC field). Then add a "CNIC" field to a competition or ticket form and try
+  `3520212345671` (saved as `35202-1234567-1`) and a wrong one like `35202-123456-1`.
 - **Team roles (D-093):** the migration is applied to TickLO Production (2026-11-29). Deploy the new
   web build: until then the live site has no hand-over, Leave or Undo screens, and Members still see
   the Cancel event button but get "Only the society owner can cancel" (the database already refuses).

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FormField, fieldAria } from "@/components/form-field";
 import { NativeSelect } from "@/components/native-select";
+import { CNIC_PLACEHOLDER, cnicInput } from "@/lib/cnic";
 import { phoneInput } from "@/lib/phone";
 import { isShown, type AnswerValue, type Answers, type FormField as Field } from "@/lib/registration-form";
 import { uploadRegistrationFile } from "@/app/(public)/e/[society]/[event]/register/actions";
@@ -153,15 +154,15 @@ function FieldInput({
           value={str}
           onChange={(e) => {
             const v = e.target.value;
-            // only what the field can hold: digits for a mobile, no spaces in an email or link
-            onChange(f.type === "phone" ? phoneInput(v) : f.type === "email" || f.type === "url" ? v.replace(/\s/g, "") : v);
+            // only what the field can hold: digits for a mobile or CNIC, no spaces in an email or link
+            onChange(f.type === "phone" ? phoneInput(v) : f.type === "cnic" ? cnicInput(v) : f.type === "email" || f.type === "url" ? v.replace(/\s/g, "") : v);
           }}
           type={f.type === "email" ? "email" : f.type === "phone" ? "tel" : f.type === "number" ? "number" : f.type === "url" ? "url" : f.type === "date" ? "date" : "text"}
-          inputMode={f.type === "phone" ? "tel" : f.type === "number" ? "decimal" : f.type === "email" ? "email" : f.type === "url" ? "url" : undefined}
+          inputMode={f.type === "phone" ? "tel" : f.type === "cnic" ? "numeric" : f.type === "number" ? "decimal" : f.type === "email" ? "email" : f.type === "url" ? "url" : undefined}
           min={f.type === "number" && f.min != null ? f.min : undefined}
           max={f.type === "number" && f.max != null ? f.max : undefined}
-          maxLength={f.type === "short_text" ? Math.min(f.max ?? 200, f.id === "name" ? 80 : f.id === "roll_no" ? 40 : f.id === "university" ? 120 : 300) : f.type === "phone" ? 16 : f.type === "email" ? 120 : 300}
-          placeholder={f.type === "phone" ? "0300 1234567 or +92 300 1234567" : f.type === "email" ? "name@gmail.com" : f.type === "url" ? "https://…" : f.id === "university" ? "e.g. NUST" : undefined}
+          maxLength={f.type === "short_text" ? Math.min(f.max ?? 200, f.id === "name" ? 80 : f.id === "roll_no" ? 40 : f.id === "university" ? 120 : 300) : f.type === "phone" ? 16 : f.type === "cnic" ? 15 : f.type === "email" ? 120 : 300}
+          placeholder={f.type === "phone" ? "0300 1234567 or +92 300 1234567" : f.type === "cnic" ? CNIC_PLACEHOLDER : f.type === "email" ? "name@gmail.com" : f.type === "url" ? "https://…" : f.id === "university" ? "e.g. NUST" : undefined}
           autoComplete="off"
         />
       );

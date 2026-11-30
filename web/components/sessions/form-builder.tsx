@@ -283,7 +283,7 @@ function FieldRow({
           )}
         </div>
       </div>
-      {looksSensitive(f.label) ? (
+      {looksSensitive(f.label, f.type) ? (
         <p className="flex items-center gap-1.5 text-xs text-warning">
           <ShieldAlert className="size-3.5 shrink-0" aria-hidden /> Sensitive detail – only ask if you really need it. Only your team sees the answers.
         </p>
