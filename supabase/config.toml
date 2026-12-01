@@ -443,5 +443,8 @@ verify_jwt = false
 [functions.scan-verify]
 verify_jwt = false
 
+[functions.scan-session]
+verify_jwt = false
+
 [functions.release-holds]
 verify_jwt = false

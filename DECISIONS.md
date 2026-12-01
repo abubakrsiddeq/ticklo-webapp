@@ -1777,3 +1777,29 @@ website. No database change.
   saved copy is wiped on logout and whenever the session ends (`SecureStore.clearUserData`).
 - Not in the app yet (still on the website): waitlists, competition team registrations, the
   "This ticket opens" session list, Download QR, My history.
+
+## D-104 Gate scanner in the app, online only (owner decision, 2026-12-01)
+
+- **Online only.** Asked in D-102 whether an offline scanner (two offline phones could both let the
+  same ticket in) was acceptable, Abubakar decided the scanner works only with internet. Every QR
+  goes to the server, which checks the signature and lets each ticket in once. Without an answer the
+  screen is red ("No internet, scan nahi ho rahe"), never green. A loud red bar shows while offline.
+- **Event day** (Account tab, only shown when `my_scan_events` has events): pick an event, then the
+  door (main gate or a festival session, auto-opened when there is only one), then the scanner.
+  Selling paper tickets at the desk stays on the website.
+- **Scanner** (same behaviour as the web scanner): camera (`mobile_scanner`, QR only, flashlight),
+  full-screen green / red result for 2 seconds with the same wording as `describeScan`, sound and
+  vibration (two beeps / one buzz, generated WAVs), the same QR ignored for 5 seconds, live count
+  (`event_stats` / `session_counts`, Realtime on `checkins` + 15 s polling), green ENTRY band,
+  "Just let in" with Undo (volunteers 2 minutes, organizers any time; the server enforces it),
+  gate sale of paper tickets (Cash / JazzCash / EasyPaisa, remembered per event), Find by name with
+  manual check-in and (organizers) undo, Change door. The phone stays awake (`wakelock_plus`).
+- **Festival sessions:** the web scans sessions through a Next.js server action the app cannot call.
+  New Edge Function **`scan-session`** (not a `session_id` on `scan-verify`, so an app talking to an
+  older `scan-verify` can never record a main-entry check-in by mistake; if `scan-session` is not
+  deployed the app says "Not ready yet"). It takes the session's event from the database, checks
+  `can_scan_session` before writing anything, then verifies the QR and calls `session_check_in`.
+  **Needs a deploy.**
+- **Privacy:** the Find by name list (names, last phone digits, university) is fetched fresh and kept
+  in memory only; unlike the web it is never saved on the phone. The device label for SCN-10 is
+  "Android app #k3x9qa" with a random id.

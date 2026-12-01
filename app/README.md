@@ -25,7 +25,7 @@ secret key or a plain `http://` address (see SECURITY.md).
 | Command | What |
 |---|---|
 | `flutter analyze` | lints and type errors |
-| `flutter test` | unit tests (money, Pakistan time, form rules, search, unsafe settings, tickets and QR) |
+| `flutter test` | unit tests (money, Pakistan time, form rules, search, unsafe settings, tickets, scanner) |
 | `flutter build ios --simulator --dart-define-from-file=env.json` | iOS simulator build |
 | `flutter build apk --debug --dart-define-from-file=env.json` | Android debug build |
 
@@ -54,6 +54,7 @@ lib/
     ├── auth/                     login, signup, who is logged in
     ├── events/                   events list, event page
     ├── tickets/                  My tickets and ticket QR, saved on the phone for offline use
+    ├── scanner/                  Event day: gate scanner (online only), find by name, undo
     └── account/                  profile, links to the website, log out
 
 Inside a feature:

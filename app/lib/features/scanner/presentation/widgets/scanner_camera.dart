@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+/// SCN-02: the camera with a green frame. Shows a clear message when the
+/// camera permission is blocked or there is no camera.
+class ScannerCamera extends StatelessWidget {
+  const ScannerCamera({super.key, required this.controller, required this.onCode, required this.checking});
+
+  final MobileScannerController controller;
+  final ValueChanged<String> onCode;
+
+  /// A scan is being checked on the server.
+  final bool checking;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            MobileScanner(
+              controller: controller,
+              onDetect: (capture) {
+                for (final b in capture.barcodes) {
+                  final value = b.rawValue;
+                  if (value != null && value.isNotEmpty) {
+                    onCode(value);
+                    return;
+                  }
+                }
+              },
+              errorBuilder: (context, error) => _CameraError(error: error, onRetry: controller.start),
+            ),
+            IgnorePointer(
+              child: Center(
+                child: FractionallySizedBox(
+                  widthFactor: 0.68,
+                  heightFactor: 0.68,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFF4ADE80), width: 4),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (checking)
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: ColoredBox(
+                  color: Colors.black54,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        ),
+                        SizedBox(width: 8),
+                        Text('Checking…', style: TextStyle(color: Colors.white)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CameraError extends StatelessWidget {
+  const _CameraError({required this.error, required this.onRetry});
+  final MobileScannerException error;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, body) = switch (error.errorCode) {
+      MobileScannerErrorCode.permissionDenied => (
+        'Camera permission was blocked',
+        'Open your phone Settings, find TickLO and allow the Camera. Then come back and tap Try again.',
+      ),
+      MobileScannerErrorCode.unsupported => ('No camera found', 'This device cannot scan QR codes. Use Find by name.'),
+      _ => ('Could not start the camera', 'Close other apps that use the camera and try again.'),
+    };
+    return ColoredBox(
+      color: Colors.black,
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.no_photography_outlined, size: 56, color: Color(0xFFFCA5A5)),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              body,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(140, 44)),
+              onPressed: onRetry,
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

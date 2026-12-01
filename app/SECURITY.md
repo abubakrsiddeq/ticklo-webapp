@@ -32,6 +32,10 @@ or Edge Function.
 | Someone else's tickets showing as "mine" (organizers may read all tickets of their events) | Ticket and order queries always filter by the user's own id too | `tickets_repository.dart` |
 | Saved tickets and QR codes read from the phone | Saved copy in `SecureStore`, one per user, deleted on logout and when the session ends | `tickets_cache.dart`, `SecureStore.clearUserData` |
 | A wrong or broken QR shown | A token is kept only if it has the T2 shape and carries this ticket's id (the signature is checked by the scanner's server call) | `qr_token.dart`, tested |
+| A phone letting someone in on its own | Scanner is online only (owner decision, D-104): every QR goes to `scan-verify` / `scan-session`, the server checks the signature and lets each ticket in once. No answer = red screen, never green | `scanner_repository.dart`, `scan_view.dart`, tested |
+| Scanning without permission | The server checks `can_scan_event` / `can_scan_session` before anything; `scan-session` takes the session's event from the database, not from the request | Edge Functions |
+| Undo abused | Volunteers: own check-ins within 2 minutes; organizers: any. Enforced by `undo_check_in` in Postgres; the app only hides buttons | `undo_check_in` |
+| Guest list (names, phone digits) left on the phone | Find by name loads the list fresh into memory each time, never saved (the web keeps a copy in the browser; the app does not) | `find_by_name_sheet.dart` |
 | Search text breaking database filters | Characters with meaning in PostgREST filters are removed | `cleanSearch`, tested |
 | Same rules as the website | Password rules, suspended accounts blocked, "already has an account" | `auth_repository.dart`, `validators.dart` |
 | Release signed with a shared key | Real upload key from `android/key.properties` (git-ignored); debug key only for test phones | `android/app/build.gradle.kts` |
@@ -56,16 +60,8 @@ someone else can sign updates. Turn on **Play App Signing** so Google holds the 
 
 ## Plans for the features still to build
 
-(My tickets offline is built, D-103. The fixed QR can be screenshotted and shared like on the web;
+(My tickets offline is built, D-103. The gate scanner is built and works **online only**, D-104. The fixed QR can be screenshotted and shared like on the web;
 the gate still lets it in only once, D-037.)
-
-**Gate scanner offline:** the app must never check the QR signature itself, since that needs
-`QR_SIGNING_SECRET`. Plan instead: an assigned scanner downloads, for its event only, the list of
-valid ticket IDs (or hashes of the tokens) through an RPC that checks it is assigned. It checks codes
-against that list offline, keeps a queue of check-ins in `SecureStore`, and sends them to the atomic
-check-in function when back online. Two offline phones could both let the same ticket in; the
-server records the second as "already used" when it syncs. This needs an owner decision and a
-D-number before it is built.
 
 **Booking in the app:** payment proof uploads go to an Edge Function (or `/api` route) that checks
 the user's JWT, sniffs the file type, limits size to 5 MB and computes the hash on the server, the
@@ -84,7 +80,8 @@ or payment detail.
 - [ ] Money, seats, check-ins and roles are decided in Postgres functions, not in Dart
 - [ ] No secret added to `env.json`, the code or assets
 - [ ] Anything private kept on the phone goes in `SecureStore`, and is deleted on logout
-- [ ] Nothing private printed or logged
+- [ ] Nothing private printed or logged (tokens, names, phone numbers)
+- [ ] No green / "allowed" screen without the server's answer
 - [ ] User input is checked in the app (for nice messages) **and** on the server (for safety)
 - [ ] Error messages follow the website: login says "Wrong email or password" for both, reset and
       resend never say whether an email exists

@@ -6,6 +6,7 @@ import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/widgets/ticklo_logo.dart';
 import 'package:ticklo/features/auth/data/auth_repository.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
+import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AccountScreen extends ConsumerWidget {
@@ -16,6 +17,8 @@ class AccountScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final theme = Theme.of(context);
     final name = user?.userMetadata?['full_name'] as String?;
+    // Only gate volunteers and organizers with an event today see Event day.
+    final canScan = (ref.watch(scanEventsProvider).value ?? const []).isNotEmpty;
 
     void open(String path) => launchUrl(Env.site(path), mode: LaunchMode.externalApplication);
 
@@ -59,6 +62,19 @@ class AccountScreen extends ConsumerWidget {
                 subtitle: Text(user.email ?? ''),
               ),
             ),
+          if (canScan) ...[
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                leading: Icon(Icons.qr_code_scanner, color: theme.colorScheme.primary, size: 32),
+                title: const Text('Event day: scan tickets'),
+                subtitle: const Text('Let people in at the gate'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.eventDay),
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Card(
             child: Column(

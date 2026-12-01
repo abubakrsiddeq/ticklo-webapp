@@ -7,6 +7,9 @@ import 'package:ticklo/features/account/presentation/screens/account_screen.dart
 import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/events_screen.dart';
+import 'package:ticklo/features/scanner/presentation/screens/door_picker_screen.dart';
+import 'package:ticklo/features/scanner/presentation/screens/event_day_screen.dart';
+import 'package:ticklo/features/scanner/presentation/screens/scanner_screen.dart';
 import 'package:ticklo/features/tickets/presentation/screens/my_tickets_screen.dart';
 import 'package:ticklo/features/tickets/presentation/screens/ticket_screen.dart';
 
@@ -35,6 +38,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.ticketPattern,
         builder: (_, state) => TicketScreen(ticketId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.eventDay, builder: (_, _) => const EventDayScreen()),
+      GoRoute(
+        path: AppRoutes.scanDoorsPattern,
+        builder: (_, state) => DoorPickerScreen(
+          eventId: state.pathParameters['eventId']!,
+          forcePick: state.uri.queryParameters['pick'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.scannerPattern,
+        builder: (_, state) =>
+            ScannerScreen(eventId: state.pathParameters['eventId']!, sessionId: state.uri.queryParameters['session']),
       ),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: AppRoutes.signup, builder: (_, _) => const LoginScreen(startWithSignup: true)),

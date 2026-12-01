@@ -333,7 +333,12 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - My tickets (D-103): bookings in progress, upcoming and past tickets, ticket screen with QR, all
   saved on the phone (works offline), full brightness for the QR, live "Used at…", festival tickets
   keep their QR. 50 unit tests.
-- Next: gate scanner with offline check-in, then booking in the app
+- Gate scanner (D-104), online only: Event day, door picker, camera scanner with full-screen
+  result, sound, live count, Just let in + Undo, gate sale, Find by name. New Edge Function
+  `scan-session` for festival sessions. 71 unit tests, `flutter analyze` clean. Not yet built with
+  the new camera / sound / wakelock plugins: the iOS build stopped because the disk was full.
+- Next: booking in the app (payment proof upload + booking emails through an endpoint, D-100), then
+  the store builds with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).
 
 ## Change 2026-12-01: modern organizer app shell (D-097)
@@ -746,6 +751,10 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **scan-session deploy (D-104):** `supabase functions deploy scan-session --use-api`. Then test the
+  app scanner on a phone at a test event: allow the camera, scan a valid ticket (green, beeps), scan
+  it again (red, Already used), Undo it, scan a ticket of another event, turn off Wi-Fi and data and
+  scan (must be red, never green), Find by name check-in, and a festival session door.
 - **ticket-token deploy (D-103):** `supabase functions deploy ticket-token --use-api` so festival
   tickets keep their QR in the app after the first scan. Then test My tickets on a phone: open a
   ticket online, turn on airplane mode, open it again (QR must show); scan it at the gate with the
