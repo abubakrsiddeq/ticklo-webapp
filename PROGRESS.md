@@ -755,8 +755,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
 - **Website deploy for app booking (D-105):** deploy the web build with the new `/api/app/*` routes to
-  Hostinger (no migration). In `app/env.json` set `SITE_URL` to the live website address (the app
-  calls `<SITE_URL>/api/app/...`). Then on a phone: book a paid ticket, copy the reference code, upload
+  Hostinger (no migration). `SITE_URL` is set to https://ticklo.bkrtechsolutions.com (app default and
+  the local `app/env.json`, 2026-12-01). Checked 2026-12-01 18:33 UTC after the owner's deploy: the
+  live site still answered 404 for `/api/app/orders` (older build live: it has D-098 but not D-105), so
+  the Hostinger build of commit `2a175e0` or later must finish first; `/api/app/orders` without a login
+  must answer 401. Then on a phone: book a paid ticket, copy the reference code, upload
   a screenshot (the organizer gets the email and sees it in Payments), approve it on the website (the
   ticket must appear in My tickets), book a free ticket, cancel a booking, try a promo code.
 - **App scanner test (D-104):** `scan-session` is deployed to TickLO Production (2026-12-01, v1). Test the
