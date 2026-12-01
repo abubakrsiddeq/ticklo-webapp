@@ -29,7 +29,7 @@ secret key or a plain `http://` address (see SECURITY.md).
 | `flutter build ios --simulator --dart-define-from-file=env.json` | iOS simulator build |
 | `flutter build apk --debug --dart-define-from-file=env.json` | Android debug build |
 
-Store builds (obfuscated, signed with the upload key): see [SECURITY.md](SECURITY.md#store-builds).
+Store builds (obfuscated, signed with the upload key) and the release steps: see [store/README.md](store/README.md).
 
 ## Folder map
 
@@ -57,7 +57,7 @@ lib/
     ├── tickets/                  My tickets and ticket QR, saved on the phone for offline use
     ├── scanner/                  Event day: gate scanner (online only), find by name, undo
     ├── booking/                  book tickets, pay (accounts, reference code), upload the screenshot, order status
-    └── account/                  profile, links to the website, log out
+    └── account/                  profile, links, log out, delete my account
 
 Inside a feature:
     data/                         repositories: the only code that talks to Supabase,
@@ -72,6 +72,9 @@ Inside a feature:
 test/                             mirrors lib/ (test/core/utils/formatters_test.dart
                                   tests lib/core/utils/formatters.dart)
 assets/brand/                     logo and app icon (copied from brand/)
+assets/sounds/                    scanner OK / fail sounds
+store/                            store listing, privacy answers, review notes, release steps
+scripts/create-upload-key.sh      makes the Android upload key (once)
 ```
 
 ## Where does new code go?

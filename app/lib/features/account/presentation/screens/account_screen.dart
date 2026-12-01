@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/widgets/ticklo_logo.dart';
+import 'package:ticklo/features/account/presentation/widgets/delete_account_tile.dart';
 import 'package:ticklo/features/auth/data/auth_repository.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
 import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
@@ -100,6 +101,13 @@ class AccountScreen extends ConsumerWidget {
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () => open('/privacy'),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.description_outlined),
+                  title: const Text('Terms of use'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => open('/terms'),
+                ),
               ],
             ),
           ),
@@ -110,6 +118,9 @@ class AccountScreen extends ConsumerWidget {
               icon: const Icon(Icons.logout),
               label: const Text('Log out'),
             ),
+            const SizedBox(height: 16),
+            // D-106: both app stores require account deletion inside the app
+            const Card(child: DeleteAccountTile()),
           ],
           const SizedBox(height: 32),
           const Center(child: TickloLogo(height: 24)),

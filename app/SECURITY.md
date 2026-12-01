@@ -53,7 +53,7 @@ flutter build ipa       --release --obfuscate --split-debug-info=build/symbols -
 ```
 
 Keep `build/symbols` (per version, outside git) to read crash reports. The Android upload key:
-see `android/key.properties.example`. Losing it means asking Google to reset it; leaking it means
+`scripts/create-upload-key.sh` (or `android/key.properties.example`). Full steps: `store/README.md`. Losing it means asking Google to reset it; leaking it means
 someone else can sign updates. Turn on **Play App Signing** so Google holds the real app key.
 
 ## Never put in the app

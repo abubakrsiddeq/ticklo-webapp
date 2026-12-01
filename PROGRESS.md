@@ -341,7 +341,11 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
   timer), upload screenshot and student card, cancel, order status. Website: new `/api/app/*` routes
   and shared `lib/booking.ts` (web typecheck, lint, 191 tests and the production build pass). App:
   109 unit tests, analyzer clean. Native build with `image_picker` not verified (disk space).
-- Next: store builds (signing key, icons checked on phones), then festival booking in the app with offline check-in, then booking in the app
+- Store prep (D-106): in-app account deletion, portrait only, iPhone only, iOS privacy manifest and
+  encryption flag, store kit in `app/store/` (listing, privacy answers, review notes, screenshots,
+  release steps), upload key script. Release build not verified yet (disk filled during the build).
+- Next: first store builds (needs disk space, the upload key and the store accounts), then festival
+  booking in the app with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).
 
 ## Change 2026-12-01: modern organizer app shell (D-097)
@@ -754,6 +758,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Store release (D-106), see `app/store/README.md`:** (1) start the Google Play Console and Apple
+  Developer accounts as the company (D-U-N-S number needed, takes days); (2) free about 5 GB of disk
+  (TickLO uses Gradle 9.1.0; the 5.7 GB `~/.gradle/caches/8.11.1` belongs to bo-trygt-hjemme);
+  (3) run `app/scripts/create-upload-key.sh` and back up the key and password; (4) make the review
+  accounts and demo event from `app/store/review-notes.md`; (5) take the screenshots.
 - **Website deploy for app booking (D-105):** deploy the web build with the new `/api/app/*` routes to
   Hostinger (no migration). `SITE_URL` is set to https://ticklo.bkrtechsolutions.com (app default and
   the local `app/env.json`, 2026-12-01). Live since 2026-12-01 18:45 UTC (deployed by the owner, then the Node.js app restarted):

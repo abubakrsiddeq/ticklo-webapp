@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,6 +13,8 @@ import 'package:ticklo/core/security/secure_store.dart';
 /// Starts Supabase, then the app. Nothing else belongs here.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Portrait only: tickets, QR codes and the gate scanner are used upright (D-106).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   final problem = Env.problem;
   if (problem != null) {
     runApp(NotConfiguredApp(problem: problem));

@@ -1834,3 +1834,26 @@ website. No database change.
   under 5 MB in a type the server accepts; the server checks the real type anyway.
 - **Needs a website deploy** (Hostinger) before booking works in the app; until then the app answers
   "Booking in the app is not ready yet" (404) and the student can use the website.
+
+## D-106 Getting the app ready for the stores (2026-12-02)
+
+- **Account deletion in the app** (Apple 5.1.1(v) and Google Play require it when an app lets
+  people make an account): Account > Delete my account calls the same `request_account_deletion`
+  as the website (AUTH-08), with the website's wording; afterwards it shows "Account deletion
+  requested". No website change needed (the RPC acts as the logged-in user). Terms of use link added.
+- **Portrait only** on phones (tickets, QR and the scanner are used upright): `SystemChrome` in
+  `main.dart` and the iPhone orientations in Info.plist.
+- **iPhone only** for v1 (`TARGETED_DEVICE_FAMILY = 1`): no iPad layouts or iPad screenshots to
+  prepare; iPads can still run the iPhone app. Can be widened later.
+- **iOS:** `ITSAppUsesNonExemptEncryption = NO` (only standard HTTPS, no export paperwork);
+  `PrivacyInfo.xcprivacy` added to the Runner target (no tracking; name, email, phone, user ID,
+  photos, purchase history and form answers, all linked to the account, for app functionality only;
+  UserDefaults reason CA92.1); Podfile platform iOS 13.0 written out.
+- **Store kit** in `app/store/`: listing texts (free, no em dashes), Google Data safety and Apple App
+  Privacy answers, review notes with demo accounts and a demo event, screenshot sizes and order,
+  and the release steps. `app/scripts/create-upload-key.sh` makes the Android upload key outside
+  the repo (`~/keys/`) and the git-ignored `key.properties`.
+- Version stays `1.0.0+1` for the first upload.
+- Release build not yet verified: the Android `appbundle --release --obfuscate` build ran for 11
+  minutes and stopped when the disk filled up (7.4 GB free at the start, Gradle downloads and build
+  files used it). It needs about 5 GB free.
