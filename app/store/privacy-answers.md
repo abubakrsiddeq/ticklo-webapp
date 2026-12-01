@@ -39,7 +39,7 @@ numbers of the student (only the society's own account details are shown).
 **Does your app collect or share any of the required user data types?** Yes.
 **Is all of the user data collected by your app encrypted in transit?** Yes.
 **Do you provide a way for users to request that their data is deleted?** Yes (in-app and URL
-https://ticklo.bkrtechsolutions.com/me/profile).
+https://ticklo.bkrtechsolutions.com/account-deletion).
 
 | Category > type | Collected | Shared | Processed ephemerally | Required / optional | Purposes |
 |---|---|---|---|---|---|

@@ -760,6 +760,9 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Before the Play submission (D-108):** deploy the website (privacy policy app section + new public
+  `/account-deletion` page) and restart the Node.js app; check https://ticklo.bkrtechsolutions.com/account-deletion opens
+  without logging in.
 - **Google / Apple login in the app (D-107):** the two Supabase settings (redirect URL
   `com.bkrtechsolutions.ticklo://login-callback`, Apple client ID `com.bkrtechsolutions.ticklo`) were made by
   the owner in the dashboard on 2026-12-02; they cannot be checked from outside (Supabase checks the

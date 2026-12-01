@@ -12,7 +12,9 @@ Create on https://ticklo.bkrtechsolutions.com (not in code, never commit the pas
    (e.g. "TickLO Demo Night (test event)"), with:
    - one **free** ticket type (so the reviewer gets a QR ticket at once) and one paid type,
    - one payment account (any real-looking test account of the society),
-   - visibility **link only** (D-084 list visibility) so real students do not book it, if possible.
+   - visibility **public**: the app's Events list shows only public events, so a link-only event
+     cannot be found by the reviewer. Name and describe it clearly as a test event (for example
+     "TickLO Demo Night (test event, not a real event)") so real students skip it.
 4. With the student account, book one free ticket so My tickets already shows a QR.
 5. Keep the event alive: move its date forward before every new submission.
 

@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/signup`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${site}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${site}/terms`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${site}/account-deletion`, changeFrequency: "yearly", priority: 0.1 },
   ];
 
   try {

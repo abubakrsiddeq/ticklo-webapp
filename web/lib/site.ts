@@ -39,7 +39,7 @@ export const SOCIAL = [
 export type SocialName = (typeof SOCIAL)[number]["name"];
 
 /** Date shown as "Last updated" on the Privacy policy and Terms. Change it whenever they change. */
-export const LEGAL_UPDATED = "28 November 2026";
+export const LEGAL_UPDATED = "2 December 2026";
 
 export function absoluteUrl(path = "/"): string {
   return `${publicEnv.siteUrl}${path.startsWith("/") ? path : `/${path}`}`;

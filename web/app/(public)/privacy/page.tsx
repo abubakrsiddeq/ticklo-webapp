@@ -261,8 +261,10 @@ const SECTIONS: LegalSection[] = [
             <Link href="/me/profile">your profile</Link>. Your orders and decisions are in My tickets and My history.
           </li>
           <li>
-            <strong>Delete:</strong> use &quot;Request account deletion&quot; on your profile page. We remove your profile;
-            tickets for upcoming events stop working.
+            <strong>Delete:</strong> in the TickLO app go to Account and tap &quot;Delete my account&quot;, or use
+            &quot;Request account deletion&quot; on your profile page on the website. We remove your profile; tickets for
+            upcoming events stop working. All the ways, and what is kept, are on{" "}
+            <Link href="/account-deletion">Delete your TickLO account</Link>.
           </li>
           <li>
             <strong>Get a copy or object:</strong> write to us to ask for a copy of your data or to object to a particular use.
@@ -298,6 +300,38 @@ const SECTIONS: LegalSection[] = [
           </li>
         </ul>
         <p>We use no advertising or tracking cookies. Google may set its own cookies when the map on the Contact page loads.</p>
+      </>
+    ),
+  },
+  {
+    id: "mobile-app",
+    title: "The TickLO app (Android and iPhone)",
+    body: (
+      <>
+        <p>The app uses the same account and the same rules as the website. In addition:</p>
+        <ul>
+          <li>
+            <strong>Camera:</strong> used to scan ticket QR codes at the gate (team members only) and, if you choose, to take
+            a photo of your student card. Nothing from the camera is saved or sent unless you send that photo.
+          </li>
+          <li>
+            <strong>Photos:</strong> used only when you pick your payment screenshot or student card photo to send to the
+            society.
+          </li>
+          <li>
+            <strong>Saved on your phone:</strong> your tickets and their QR codes are kept in your phone&apos;s secure storage
+            (iOS Keychain, Android Keystore) so they open without internet. They are deleted when you log out.
+          </li>
+          <li>
+            <strong>Gate check-ins:</strong> when a team member scans tickets, the app saves a short device label (for
+            example &quot;Android app&quot; with a random number) with each check-in, so the society can see which phone let
+            someone in.
+          </li>
+          <li>
+            <strong>Google or Apple sign in</strong> works as described above. The app has no ads and no tracking or
+            analytics tools.
+          </li>
+        </ul>
       </>
     ),
   },

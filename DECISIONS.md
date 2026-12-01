@@ -1887,3 +1887,20 @@ website. No database change.
   `com.bkrtechsolutions.ticklo` to Authentication > Providers > Apple > Client IDs next to the
   website's Services ID (without it native Apple tokens are refused). Both done by the owner on
   2026-12-02.
+
+## D-108 Play Store readiness: privacy policy and public account deletion page (2026-12-02)
+
+- Checked the live privacy policy against what the app does before the first Play submission.
+  It already covered screenshots, student cards, Google / Apple sign in, deletion and the service
+  providers, but not the app itself. New section **"The TickLO app (Android and iPhone)"**: camera
+  (gate scanning, optional student card photo, nothing saved unless sent), photos (only the picked
+  screenshot / card), tickets and QR codes in the phone's secure storage and deleted on logout, the
+  device label saved with gate check-ins, no ads / tracking / analytics. The Delete bullet now names
+  the app path (Account > Delete my account). `LEGAL_UPDATED` is 2 December 2026.
+- New public page **`/account-deletion`** ("Delete your TickLO account"): the app, website and email
+  ways, what is deleted, what stops working, what is kept and when files are removed. Google Play's
+  Data safety form needs a deletion link that works without logging in; `/me/profile` needs a login.
+  Linked from the privacy policy, the footer and the sitemap.
+- Review notes fix: the demo event must be **public** (the app lists only public events), clearly
+  named as a test event.
+- Needs a website deploy and a Node.js restart before submitting to Play.

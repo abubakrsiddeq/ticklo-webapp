@@ -75,7 +75,7 @@ tickets,events,university,concert,qawwali,festival,QR,society,Pakistan,campus,bo
 | Privacy policy URL (both) | https://ticklo.bkrtechsolutions.com/privacy |
 | Support email | ticklopakistan@gmail.com |
 | Copyright (Apple) | 2026 BKR Tech Solutions (SMC-Private) Limited |
-| Account deletion URL (Play) | https://ticklo.bkrtechsolutions.com/me/profile (also in the app: Account > Delete my account) |
+| Account deletion URL (Play) | https://ticklo.bkrtechsolutions.com/account-deletion (public page: app, website and email steps; in the app: Account > Delete my account) |
 
 ## Content rating questionnaire (IARC and Apple)
 
