@@ -3,6 +3,9 @@
 
 import { ticketsTabLabel } from "@/lib/ticket-groups";
 
+/** D-097: cookie that remembers the sidebar folded into icons (read on the server so the first paint is right). */
+export const SIDEBAR_COOKIE = "ticklo_sidebar";
+
 export type SocietyNavKey = "events" | "team" | "accounts" | "profile" | "history";
 export type EventGroupKey = "overview" | "setup" | "sales" | "report";
 
@@ -266,4 +269,133 @@ export function dashboardTasks(
 export function helpWhatsAppLink(whatsappBase: string, societyName: string): string {
   const text = `Hi TickLO, I need help with the dashboard of ${societyName}.`;
   return `${whatsappBase}?text=${encodeURIComponent(text)}`;
+}
+
+// ---------- D-097: app shell (breadcrumbs, greeting, search, status dots) ----------
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+/** "Tech Society › Tech Fest › Sales › Payments": the last one is the page you are on (no link). */
+export function breadcrumbs(
+  pathname: string,
+  society: { base: string; name: string; isOwner: boolean },
+  event?: { slug: string; name: string; format: string },
+): Crumb[] {
+  const crumbs: Crumb[] = [{ label: society.name, href: society.base }];
+  if (event) {
+    const eventBase = `${society.base}/events/${event.slug}`;
+    crumbs.push({ label: event.name, href: eventBase });
+    const key = eventGroupOf(pathname, eventBase);
+    if (key === "overview") {
+      if (pathname.startsWith(`${eventBase}/guide`)) crumbs.push({ label: "Event day guide" });
+    } else {
+      const group = eventGroups(eventBase, { format: event.format, showSchedule: true }).find((g) => g.key === key);
+      if (group) {
+        crumbs.push({ label: group.label, href: group.href });
+        const item = activeItem(pathname, group.items);
+        if (item && item.label !== group.label) crumbs.push({ label: item.label, href: item.href });
+      }
+    }
+  } else {
+    const item = societyNav(society.base, society.isOwner).find((i) => societyNavActive(pathname, i));
+    if (item) crumbs.push({ label: item.label, href: item.href });
+    if (pathname === `${society.base}/events/new`) crumbs.push({ label: "New event" });
+  }
+  const last = crumbs[crumbs.length - 1];
+  crumbs[crumbs.length - 1] = { label: last.label };
+  return crumbs;
+}
+
+/** Good morning / afternoon / evening for an hour of the day (0-23, Pakistan time). */
+export function greeting(hour: number): string {
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+/** The hour of the day in Pakistan (PKT) for a timestamp. */
+export function pktHour(now: number): number {
+  return Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Karachi" }).format(now)) % 24;
+}
+
+export type DotTone = "live" | "waiting" | "draft" | "back" | "off";
+
+/** The small coloured dot next to an event in the sidebar. */
+export function eventDot(status: string): { tone: DotTone; label: string } {
+  switch (status) {
+    case "published":
+      return { tone: "live", label: "Live" };
+    case "pending_review":
+      return { tone: "waiting", label: "Waiting for approval" };
+    case "rejected":
+      return { tone: "back", label: "Sent back by TickLO" };
+    case "cancelled":
+      return { tone: "off", label: "Cancelled" };
+    default:
+      return { tone: "draft", label: "Draft" };
+  }
+}
+
+export type PaletteGroup = "This event" | "Events" | "Society" | "Actions";
+
+export interface PaletteItem {
+  id: string;
+  label: string;
+  group: PaletteGroup;
+  href: string;
+  /** Extra words people may type (searched, not shown). */
+  keywords?: string;
+  /** Opens in a new tab (WhatsApp, the public page). */
+  external?: boolean;
+}
+
+/** Everything the search box (Ctrl+K) can jump to. */
+export function paletteItems(opts: {
+  societyBase: string;
+  societySlug: string;
+  isOwner: boolean;
+  approved: boolean;
+  events: { slug: string; name: string; format: string; pending: number }[];
+  current?: { slug: string; name: string; format: string; pending: number };
+  helpHref: string;
+}): PaletteItem[] {
+  const items: PaletteItem[] = [];
+  if (opts.current) {
+    const eventBase = `${opts.societyBase}/events/${opts.current.slug}`;
+    for (const g of eventGroups(eventBase, { format: opts.current.format, showSchedule: opts.current.format !== "single", pending: opts.current.pending })) {
+      const pages = g.items.length ? g.items : [g];
+      for (const p of pages) items.push({ id: `cur-${p.href}`, label: p.label, group: "This event", href: p.href, keywords: `${g.label} ${opts.current.name} ${p.hint ?? ""}` });
+    }
+    items.push({ id: "cur-guide", label: "Event day guide", group: "This event", href: `${eventBase}/guide`, keywords: "gate desk volunteers print" });
+  }
+  for (const e of opts.events) {
+    const eventBase = `${opts.societyBase}/events/${e.slug}`;
+    items.push({ id: `ev-${e.slug}`, label: e.name, group: "Events", href: eventBase, keywords: e.format });
+    if (e.pending) items.push({ id: `ev-pay-${e.slug}`, label: `${e.name}: ${e.pending} payment${e.pending === 1 ? "" : "s"} to check`, group: "Events", href: `${eventBase}/payments`, keywords: "payments review approve" });
+  }
+  const pageWords: Record<SocietyNavKey, string> = {
+    events: "dashboard home to-do",
+    team: "members invite volunteers gate",
+    accounts: "jazzcash easypaisa bank money reports",
+    profile: "society settings logo head",
+    history: "approvals rejections decisions",
+  };
+  for (const i of societyNav(opts.societyBase, opts.isOwner)) items.push({ id: `soc-${i.key}`, label: i.label, group: "Society", href: i.href, keywords: pageWords[i.key] });
+  items.push({ id: "act-new", label: "Create a new event", group: "Actions", href: `${opts.societyBase}/events/new`, keywords: "new event festival competition add" });
+  if (opts.approved) items.push({ id: "act-public", label: "Open your public page", group: "Actions", href: `/s/${opts.societySlug}`, keywords: "society page share", external: true });
+  items.push({ id: "act-help", label: "Get help on WhatsApp", group: "Actions", href: opts.helpHref, keywords: "support contact question", external: true });
+  return items;
+}
+
+/** Every word typed must appear in the label, keywords or group (any order, any case). */
+export function filterPalette(items: PaletteItem[], query: string): PaletteItem[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return items;
+  return items.filter((i) => {
+    const hay = `${i.label} ${i.keywords ?? ""} ${i.group}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
 }

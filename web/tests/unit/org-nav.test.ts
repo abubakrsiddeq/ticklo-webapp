@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   activeItem,
+  breadcrumbs,
+  eventDot,
+  filterPalette,
+  greeting,
+  paletteItems,
+  pktHour,
   dashboardTasks,
   eventGroupOf,
   eventGroups,
@@ -168,5 +174,64 @@ describe("society dashboard (D-096)", () => {
     const link = helpWhatsAppLink("https://wa.me/923000000000", "Tech & Arts");
     expect(link.startsWith("https://wa.me/923000000000?text=")).toBe(true);
     expect(decodeURIComponent(link.split("?text=")[1])).toBe("Hi TickLO, I need help with the dashboard of Tech & Arts.");
+  });
+});
+
+describe("app shell (D-097)", () => {
+  const society = { base: SOC, name: "Tech Society", isOwner: true };
+  const fest = { slug: "fest", name: "Tech Fest", format: "festival" };
+
+  it("builds breadcrumbs, the last one without a link", () => {
+    expect(breadcrumbs(SOC, society)).toEqual([{ label: "Tech Society", href: SOC }, { label: "Events" }]);
+    expect(breadcrumbs(`${SOC}/team`, society)).toEqual([{ label: "Tech Society", href: SOC }, { label: "Team" }]);
+    expect(breadcrumbs(`${SOC}/events/new`, society).map((c) => c.label)).toEqual(["Tech Society", "Events", "New event"]);
+    expect(breadcrumbs(EV, society, fest)).toEqual([{ label: "Tech Society", href: SOC }, { label: "Tech Fest" }]);
+    expect(breadcrumbs(`${EV}/payments`, society, fest)).toEqual([
+      { label: "Tech Society", href: SOC },
+      { label: "Tech Fest", href: EV },
+      { label: "Sales", href: `${EV}/payments` },
+      { label: "Payments" },
+    ]);
+    expect(breadcrumbs(`${EV}/schedule`, society, fest).map((c) => c.label)).toEqual(["Tech Society", "Tech Fest", "Setup", "Schedule"]);
+    expect(breadcrumbs(`${EV}/report`, society, fest).map((c) => c.label)).toEqual(["Tech Society", "Tech Fest", "Report"]);
+    expect(breadcrumbs(`${EV}/guide`, society, fest).at(-1)).toEqual({ label: "Event day guide" });
+  });
+
+  it("greets by the time of day in Pakistan", () => {
+    expect(greeting(8)).toBe("Good morning");
+    expect(greeting(13)).toBe("Good afternoon");
+    expect(greeting(20)).toBe("Good evening");
+    expect(greeting(2)).toBe("Good evening");
+    expect(pktHour(Date.parse("2026-12-10T03:30:00Z"))).toBe(8);
+    expect(pktHour(Date.parse("2026-12-10T19:00:00Z"))).toBe(0);
+  });
+
+  it("colours the sidebar dot by event status", () => {
+    expect(eventDot("published").tone).toBe("live");
+    expect(eventDot("pending_review").label).toBe("Waiting for approval");
+    expect(eventDot("draft").tone).toBe("draft");
+    expect(eventDot("rejected").tone).toBe("back");
+  });
+
+  it("lets the search box jump to pages, events and actions", () => {
+    const items = paletteItems({
+      societyBase: SOC,
+      societySlug: "tech",
+      isOwner: false,
+      approved: true,
+      events: [
+        { slug: "fest", name: "Tech Fest", format: "festival", pending: 2 },
+        { slug: "gala", name: "Winter Gala", format: "single", pending: 0 },
+      ],
+      current: { slug: "fest", name: "Tech Fest", format: "festival", pending: 2 },
+      helpHref: "https://wa.me/1",
+    });
+    expect(items.some((i) => i.group === "Society" && i.label === "Payment accounts")).toBe(false);
+    expect(filterPalette(items, "gala").map((i) => i.label)).toEqual(["Winter Gala"]);
+    expect(filterPalette(items, "PAYMENTS fest").map((i) => i.href)).toContain(`${EV}/payments`);
+    expect(filterPalette(items, "jazzcash")).toEqual([]);
+    expect(filterPalette(items, "volunteers").map((i) => i.label)).toEqual(expect.arrayContaining(["Event day guide", "Team"]));
+    expect(filterPalette(items, "help")[0]).toMatchObject({ external: true, href: "https://wa.me/1" });
+    expect(filterPalette(items, "  ")).toHaveLength(items.length);
   });
 });

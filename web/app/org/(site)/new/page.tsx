@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { listUniversityChoices } from "@/lib/queries/public";
-import { createOrganization } from "../_actions/org";
-import { OrgForm } from "../org-form";
+import { createOrganization } from "@/app/org/_actions/org";
+import { OrgForm } from "@/app/org/org-form";
 
 export const metadata: Metadata = { title: "Register a society" };
 

@@ -1,10 +1,13 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { StatusBadge } from "@/components/status-badge";
 import { ActionButton } from "@/components/action-button";
-import { HelpLink, OrgBottomBar, OrgSidebar, SocietyLogo, type NavEvent, type NavSociety } from "@/components/org/org-nav";
+import { SiteAnnouncement } from "@/components/site-announcement";
+import { OrgBottomBar, OrgSidebar, OrgTopBar } from "@/components/org/org-nav";
+import { OrgShellProvider, type OrgShellData } from "@/components/org/shell";
 import { requireOrgStaff } from "@/lib/auth";
-import { helpWhatsAppLink, splitEvents } from "@/lib/org-nav";
+import { SIDEBAR_COOKIE, helpWhatsAppLink, splitEvents } from "@/lib/org-nav";
 import { getOrgNavData } from "@/lib/queries/org-nav";
 import { CONTACT } from "@/lib/site";
 import { serverNow } from "@/lib/time";
@@ -15,47 +18,56 @@ import { TransferBanner } from "./transfer-banner";
 export default async function SocietyLayout({ children, params }: { children: React.ReactNode; params: Promise<{ society: string }> }) {
   const { society } = await params;
   const { org, isOwner, viaAdmin, user } = await requireOrgStaff(society, `/org/${society}`);
-  // D-096: sidebar (desktop) and bottom bar (phones) replace the society and event tab rows
+  // D-096 / D-097: the dashboard is its own app shell (sidebar, top bar, bottom bar), without the website header
+  const supabase = await createClient();
   const navData = getOrgNavData(org.id);
+  const societiesQuery = supabase
+    .from("organization_members")
+    .select("role, organizations!inner ( slug, name, logo_url )")
+    .eq("user_id", user.id)
+    .neq("role", "scanner");
+  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "collapsed";
   // D-093: is this Member being asked to take over the society? (owners never are)
   const transfer = isOwner
     ? null
-    : ((await (await createClient()).rpc("org_owner_transfer", { p_org_id: org.id })).data as {
+    : ((await supabase.rpc("org_owner_transfer", { p_org_id: org.id })).data as {
         id: string;
         to_user: string;
         from_name: string | null;
         expires_at: string;
       } | null);
   const offer = transfer && transfer.to_user === user.id ? transfer : null;
-  const { events, pendingTotal } = await navData;
-  const navSociety: NavSociety = { slug: org.slug, name: org.name, status: org.status, logoUrl: org.logo_url };
-  const navEvents: NavEvent[] = events.map((e) => ({ slug: e.slug, name: e.name, status: e.status, format: e.format, pending: e.pending }));
+  const [{ events, pendingTotal }, { data: memberships }] = await Promise.all([navData, societiesQuery]);
   const { upcoming, drafts } = splitEvents(events, serverNow());
-  const recent = [...upcoming, ...drafts].slice(0, 6).map((e) => e.slug);
-  const helpHref = helpWhatsAppLink(CONTACT.whatsapp, org.name);
+  const societies = (memberships ?? []).map((m) => ({ slug: m.organizations.slug, name: m.organizations.name, role: m.role, logoUrl: m.organizations.logo_url }));
+  // D-084: an admin working in a society they are not a member of still sees it in the switcher
+  if (!societies.some((x) => x.slug === org.slug)) societies.unshift({ slug: org.slug, name: org.name, role: "owner", logoUrl: org.logo_url });
+  const shell: OrgShellData = {
+    society: { slug: org.slug, name: org.name, status: org.status, logoUrl: org.logo_url },
+    societies,
+    isOwner,
+    events: events.map((e) => ({ slug: e.slug, name: e.name, status: e.status, format: e.format, pending: e.pending, posterUrl: e.poster_url })),
+    recent: [...upcoming, ...drafts].slice(0, 6).map((e) => e.slug),
+    pendingTotal,
+    helpHref: helpWhatsAppLink(CONTACT.whatsapp, org.name),
+    user: {
+      name: user.profile.full_name?.trim() || user.email.split("@")[0] || "You",
+      email: user.email,
+      avatarUrl: user.profile.avatar_url,
+      isAdmin: Boolean(user.profile.is_admin),
+    },
+  };
 
   return (
-    <div className="lg:flex lg:gap-8">
-      <OrgSidebar society={navSociety} isOwner={isOwner} events={navEvents} recent={recent} pendingTotal={pendingTotal} helpHref={helpHref} />
-      <OrgBottomBar society={navSociety} isOwner={isOwner} events={navEvents} pendingTotal={pendingTotal} />
-      <div className="min-w-0 flex-1">
-      {/* Phones and tablets: the society at the top (the sidebar shows it on desktop) */}
-      <div className="no-print mb-5 flex items-center gap-3 lg:hidden">
-        <SocietyLogo society={navSociety} size="sm" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate font-heading text-lg font-bold text-navy">{org.name}</p>
-            {org.status === "approved" ? null : <StatusBadge status={org.status} />}
-          </div>
-          <HelpLink href={helpHref} className="text-xs" />
-        </div>
-        {org.status === "approved" ? (
-          <Link href={`/s/${org.slug}`} className="inline-flex h-9 shrink-0 items-center rounded-full bg-secondary px-3 text-xs font-medium text-navy hover:bg-brand-soft hover:text-brand-strong">
-            Public page
-          </Link>
-        ) : null}
-      </div>
-
+    <OrgShellProvider data={shell} initialCollapsed={collapsed}>
+      <div className="app-shell flex min-h-dvh flex-1 bg-white">
+        <OrgSidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <OrgTopBar />
+          <Suspense fallback={null}>
+            <SiteAnnouncement />
+          </Suspense>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       {offer ? (
         <TransferBanner orgSlug={org.slug} orgName={org.name} transferId={offer.id} fromName={offer.from_name ?? "The owner"} expiresAt={offer.expires_at} />
       ) : null}
@@ -110,7 +122,10 @@ export default async function SocietyLayout({ children, params }: { children: Re
       ) : null}
 
       {children}
+          </main>
+        </div>
+        <OrgBottomBar />
       </div>
-    </div>
+    </OrgShellProvider>
   );
 }

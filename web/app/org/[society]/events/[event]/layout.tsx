@@ -34,15 +34,12 @@ export default async function EventLayout({
   return (
     <div>
       <div className="mb-5 flex flex-col gap-1">
-        <div className="no-print flex items-center justify-between gap-2">
+        {/* D-097: desktop has breadcrumbs in the top bar; phones keep the way back and the switcher */}
+        <div className="no-print mb-1 flex items-center justify-between gap-2 lg:hidden">
           <Link href={`/org/${org.slug}`} className="text-sm text-muted-foreground hover:underline">
             ← All events
           </Link>
-          <EventSwitcher
-            societySlug={org.slug}
-            current={event.slug}
-            events={events.map((e) => ({ slug: e.slug, name: e.name, status: e.status, format: e.format, pending: e.pending }))}
-          />
+          <EventSwitcher current={event.slug} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-heading text-2xl font-bold text-navy">{event.name}</h2>

@@ -13,6 +13,7 @@ export interface OrgNavEvent {
   visibility: string;
   capacity: number;
   review_note: string | null;
+  poster_url: string | null;
   /** Payments waiting for the society to check (orders under review). */
   pending: number;
 }
@@ -26,7 +27,7 @@ export const getOrgNavData = cache(async (orgId: string): Promise<{ events: OrgN
   const [{ data: events }, { data: reviews }] = await Promise.all([
     supabase
       .from("events")
-      .select("id, slug, name, status, format, starts_at, ends_at, visibility, capacity, review_note")
+      .select("id, slug, name, status, format, starts_at, ends_at, visibility, capacity, review_note, poster_url")
       .eq("org_id", orgId)
       .order("starts_at", { ascending: false }),
     supabase.from("orders").select("event_id, events!inner ( org_id )").eq("events.org_id", orgId).eq("status", "under_review"),
