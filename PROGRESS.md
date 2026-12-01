@@ -751,12 +751,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
-- **scan-session deploy (D-104):** `supabase functions deploy scan-session --use-api`. Then test the
+- **App scanner test (D-104):** `scan-session` is deployed to TickLO Production (2026-12-01, v1). Test the
   app scanner on a phone at a test event: allow the camera, scan a valid ticket (green, beeps), scan
   it again (red, Already used), Undo it, scan a ticket of another event, turn off Wi-Fi and data and
   scan (must be red, never green), Find by name check-in, and a festival session door.
-- **ticket-token deploy (D-103):** `supabase functions deploy ticket-token --use-api` so festival
-  tickets keep their QR in the app after the first scan. Then test My tickets on a phone: open a
+- **My tickets test (D-103):** the new `ticket-token` is deployed to TickLO Production (2026-12-01, v3). Test My tickets on a phone: open a
   ticket online, turn on airplane mode, open it again (QR must show); scan it at the gate with the
   ticket open online (it must flip to "Used at…"); log out (tickets must be gone).
 - **Flutter app (D-100):** free disk space (the Mac had 148 MB left; `~/.gradle` alone is 14 GB and

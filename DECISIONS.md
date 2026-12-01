@@ -1769,9 +1769,8 @@ website. No database change.
   ticket row flips it to "Used at 6:00 PM" when the gate scans it, and the saved copy is updated.
 - **Festival tickets** (event has sessions, D-044) keep their QR after the first scan. The
   `ticket-token` Edge Function now also returns the token for a `checked_in` ticket when its event
-  has sessions (the web already did this on its own ticket page). **Needs a deploy** of
-  `ticket-token`; until then a festival ticket first opened in the app after its first scan shows
-  "QR not saved yet".
+  has sessions (the web already did this on its own ticket page). Deployed to TickLO Production on
+  2026-12-01 (v3, at the owner's request).
 - **Security** (D-102): queries filter by the user's own id (RLS lets organizers read all tickets of
   their events); a token is kept only if it has the `T2` shape and carries this ticket's id; the
   saved copy is wiped on logout and whenever the session ends (`SecureStore.clearUserData`).
@@ -1799,7 +1798,8 @@ website. No database change.
   older `scan-verify` can never record a main-entry check-in by mistake; if `scan-session` is not
   deployed the app says "Not ready yet"). It takes the session's event from the database, checks
   `can_scan_session` before writing anything, then verifies the QR and calls `session_check_in`.
-  **Needs a deploy.**
+  Deployed to TickLO Production on 2026-12-01 (v1, at the owner's request); without a login both
+  functions answer 401 `not_authenticated` as expected.
 - **Privacy:** the Find by name list (names, last phone digits, university) is fetched fresh and kept
   in memory only; unlike the web it is never saved on the phone. The device label for SCN-10 is
   "Android app #k3x9qa" with a random id.
