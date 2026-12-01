@@ -8,12 +8,15 @@ import { CopyButton } from "@/components/copy-button";
 import { ActionButton } from "@/components/action-button";
 import { requireOrgEvent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { ticketsTabLabel } from "@/lib/ticket-groups";
 import { absoluteUrl, eventPath } from "@/lib/site";
 import { serverNow } from "@/lib/time";
-import { formatShortDateTime } from "@/lib/format";
-import { kindEmoji } from "@/lib/sessions";
+import { formatDate, formatShortDateTime } from "@/lib/format";
+import { asEventFormat, kindEmoji } from "@/lib/sessions";
+import { eventStage } from "@/lib/org-nav";
+import { getSetupSteps } from "@/lib/queries/setup";
+import { SetupChecklist } from "@/components/sessions/setup-checklist";
 import { submitEvent } from "@/app/org/_actions/events";
+import { NextStep } from "./next-step";
 import { LiveStats, type EventStats } from "./live-stats";
 import { ScannersCard } from "./scanners";
 import { EventDayCard, type EventDayLink } from "./event-day-card";
@@ -47,74 +50,170 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
   };
   const showEventDay = scanWindowOpen; // published, until gate access ends 6 h after the event
   const [gateLink, deskLink] = showEventDay ? await Promise.all([dayLink(`/scan/${event.id}`), hasPrinted ? dayLink(`/sell/${event.id}`) : null]) : [null, null];
+  // D-096: the overview shows what matters at this stage of the event, with one clear next step on top
+  const stage = eventStage(event, serverNow());
+  const steps = stage === "setup" || stage === "review" ? await getSetupSteps(event, base) : null;
+  const startPassed = new Date(event.starts_at).getTime() <= serverNow();
+  const nextSetup = startPassed
+    ? { label: "Change the date first", detail: "The start time has passed, so TickLO cannot approve it", href: `${base}/details` }
+    : steps?.find((x) => !x.done && !x.optional && x.key !== "submit");
+  const eventStats = stats as unknown as EventStats | null;
+  const pending = eventStats?.pending_review ?? 0;
+  const showStats = stage !== "setup" && stage !== "review" && eventStats;
+  const sessionsCard = sessions.length ? (
+    <SessionsCard sessions={sessions} scheduleHref={`${base}/schedule`} />
+  ) : null;
+  const eventDay = gateLink ? <EventDayCard eventName={event.name} base={base} gate={gateLink} desk={deskLink} canOpen={scanWindowOpen} /> : null;
+  const paymentsStep =
+    pending > 0 ? (
+      <NextStep
+        tone="urgent"
+        icon="hourglass"
+        title={`${pending} payment${pending === 1 ? "" : "s"} to check`}
+        actions={
+          <Button asChild variant="brand">
+            <Link href={`${base}/payments`}>Check payments</Link>
+          </Button>
+        }
+      >
+        Students sent money and are waiting for their tickets. Look at each screenshot, then approve or reject it.
+      </NextStep>
+    ) : null;
 
   return (
     <div className="grid gap-6">
-      {event.status === "draft" || event.status === "rejected" ? (
-        <Card className="border-brand">
-          <CardContent className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-navy">This event is a {event.status === "draft" ? "draft" : "rejected draft"}. Add ticket types, then submit it.</p>
-            <div className="flex gap-2">
+      {stage === "setup" ? (
+        <>
+          {event.status === "rejected" ? (
+            <NextStep tone="danger" icon="stop" eyebrow="Sent back by TickLO" title="Fix this event and send it again">
+              <p>
+                <b>Reason:</b> {event.review_note?.trim() || "No reason given."}
+              </p>
+              <p className="mt-1">Make the changes in Setup, then send it for approval again.</p>
+            </NextStep>
+          ) : null}
+          {nextSetup ? (
+            <NextStep
+              icon="rocket"
+              title={nextSetup.label}
+              actions={
+                nextSetup.href ? (
+                  <Button asChild variant="brand">
+                    <Link href={nextSetup.href}>Do this now</Link>
+                  </Button>
+                ) : null
+              }
+            >
+              {nextSetup.detail}. Nobody can buy tickets until the event is approved by TickLO.
+            </NextStep>
+          ) : (
+            <NextStep
+              icon="rocket"
+              title="All set! Send it to TickLO"
+              actions={
+                <ActionButton variant="brand" action={submitEvent.bind(null, org.slug, event.id)}>
+                  Send for approval
+                </ActionButton>
+              }
+            >
+              TickLO checks every event before it goes live, usually within a day. We email you when it is live.
+            </NextStep>
+          )}
+          {steps ? <SetupChecklist steps={steps} format={asEventFormat(event.format)} /> : null}
+        </>
+      ) : null}
+
+      {stage === "review" ? (
+        <>
+          <NextStep
+            tone="info"
+            icon="clock"
+            eyebrow="Waiting"
+            title="TickLO is checking your event"
+            actions={
               <Button asChild variant="outline">
-                <Link href={`${base}/edit`}>{ticketsTabLabel(event.format)}</Link>
+                <Link href={`/e/${org.slug}/${event.slug}`}>Preview page</Link>
               </Button>
-              <ActionButton variant="brand" action={submitEvent.bind(null, org.slug, event.id)}>
-                Submit for approval
-              </ActionButton>
-            </div>
-          </CardContent>
-        </Card>
+            }
+          >
+            This usually takes less than a day. We email you as soon as it is live. You can still change details and tickets while you wait.
+          </NextStep>
+          {steps ? <SetupChecklist steps={steps} format={asEventFormat(event.format)} /> : null}
+        </>
       ) : null}
 
-      {stats ? <LiveStats eventId={event.id} initial={stats as unknown as EventStats} paymentsHref={`${base}/payments`} showCapacity={event.format !== "festival"} /> : null}
-
-      {sessions.length ? (
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <CardTitle>Sessions</CardTitle>
-                <CardDescription>Tickets, seats and check-ins per session (FES-14).</CardDescription>
-              </div>
-              <Button asChild variant="outline" size="sm">
-                <Link href={`${base}/schedule`}>Schedule</Link>
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm">
-              <thead className="text-left text-muted-foreground">
-                <tr>
-                  <th className="py-2 pr-3 font-medium">Session</th>
-                  <th className="py-2 pr-3 text-right font-medium">Tickets / teams</th>
-                  <th className="py-2 pr-3 text-right font-medium">Seats</th>
-                  <th className="py-2 text-right font-medium">Checked in</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {sessions.map((x) => (
-                  <tr key={x.session_id}>
-                    <td className="py-2 pr-3">
-                      <Link href={`/manage/${x.session_id}`} className="font-medium text-navy hover:underline">
-                        {kindEmoji(x.kind)} {x.name}
-                      </Link>
-                      <div className="text-xs text-muted-foreground">{formatShortDateTime(x.starts_at)}</div>
-                    </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">
-                      {x.kind === "competition" ? `${x.teams_paid} teams${x.teams_pending ? ` (+${x.teams_pending} waiting)` : ""}` : x.tickets}
-                    </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{x.capacity ? `${x.taken}/${x.capacity}` : "-"}</td>
-                    <td className="py-2 text-right tabular-nums">{x.checked_in}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+      {stage === "selling" ? (
+        <>
+          {paymentsStep ?? (
+            <NextStep
+              icon="share"
+              title="Share your event to sell more tickets"
+              actions={
+                <Suspense fallback={null}>
+                  <ShareEventButton orgSlug={org.slug} eventSlug={event.slug} size="default" />
+                </Suspense>
+              }
+            >
+              Send the link to your WhatsApp groups and post it on Instagram. Payments to check show up here.
+            </NextStep>
+          )}
+          {showStats ? <LiveStats eventId={event.id} initial={eventStats} paymentsHref={`${base}/payments`} showCapacity={event.format !== "festival"} /> : null}
+          {sessionsCard}
+        </>
       ) : null}
 
-      {gateLink ? <EventDayCard eventName={event.name} base={base} gate={gateLink} desk={deskLink} canOpen={scanWindowOpen} /> : null}
+      {stage === "event_day" ? (
+        <>
+          {eventDay ?? (
+            <NextStep icon="flag" eyebrow="Event day" title="Your event is about to start">
+              Add your gate volunteers below. They let guests in with the gate link on their phone.
+            </NextStep>
+          )}
+          {paymentsStep}
+          {showStats ? <LiveStats eventId={event.id} initial={eventStats} paymentsHref={`${base}/payments`} showCapacity={event.format !== "festival"} /> : null}
+          {sessionsCard}
+        </>
+      ) : null}
 
+      {stage === "ended" ? (
+        <>
+          <NextStep
+            tone="info"
+            icon="done"
+            eyebrow="Event is over"
+            title="See how it went"
+            actions={
+              <Button asChild variant="brand">
+                <Link href={`${base}/report`}>Open report</Link>
+              </Button>
+            }
+          >
+            Money collected, tickets sold and check-ins. Download the report for your society&apos;s records.
+          </NextStep>
+          {paymentsStep}
+          {showStats ? <LiveStats eventId={event.id} initial={eventStats} paymentsHref={`${base}/payments`} showCapacity={event.format !== "festival"} /> : null}
+          {sessionsCard}
+          {eventDay}
+        </>
+      ) : null}
+
+      {stage === "cancelled" ? (
+        <>
+          <NextStep tone="neutral" icon="stop" eyebrow="Cancelled" title={`This event was cancelled${event.cancelled_at ? ` on ${formatDate(event.cancelled_at)}` : ""}`}>
+            {event.cancel_reason ? (
+              <p>
+                <b>Reason:</b> {event.cancel_reason}
+              </p>
+            ) : null}
+            <p className="mt-1">Ticket holders were emailed. Return their money from your payment accounts; see the Report for who paid.</p>
+          </NextStep>
+          {showStats ? <LiveStats eventId={event.id} initial={eventStats} paymentsHref={`${base}/payments`} showCapacity={event.format !== "festival"} /> : null}
+        </>
+      ) : null}
+
+      {stage === "selling" && eventDay ? eventDay : null}
+
+      {stage === "selling" || stage === "event_day" || stage === "review" ? (
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -157,6 +256,7 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
           </CardContent>
         </Card>
       </div>
+      ) : null}
 
       {live ? (
         <div className="flex flex-wrap items-center gap-2 border-t pt-6">
@@ -168,5 +268,65 @@ export default async function EventDashboardPage({ params }: { params: Promise<{
         </div>
       ) : null}
     </div>
+  );
+}
+
+interface SessionStatRow {
+  session_id: string;
+  name: string;
+  kind: string;
+  starts_at: string;
+  tickets: number;
+  teams_paid: number;
+  teams_pending: number;
+  capacity: number | null;
+  taken: number;
+  checked_in: number;
+}
+
+function SessionsCard({ sessions, scheduleHref }: { sessions: SessionStatRow[]; scheduleHref: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <CardTitle>Sessions</CardTitle>
+            <CardDescription>Tickets, seats and check-ins for each session.</CardDescription>
+          </div>
+          <Button asChild variant="outline" size="sm">
+            <Link href={scheduleHref}>Schedule</Link>
+          </Button>
+        </div>
+      </CardHeader>
+      <CardContent className="overflow-x-auto">
+        <table className="w-full min-w-[520px] text-sm">
+          <thead className="text-left text-muted-foreground">
+            <tr>
+              <th className="py-2 pr-3 font-medium">Session</th>
+              <th className="py-2 pr-3 text-right font-medium">Tickets / teams</th>
+              <th className="py-2 pr-3 text-right font-medium">Seats</th>
+              <th className="py-2 text-right font-medium">Checked in</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {sessions.map((x) => (
+              <tr key={x.session_id}>
+                <td className="py-2 pr-3">
+                  <Link href={`/manage/${x.session_id}`} className="font-medium text-navy hover:underline">
+                    {kindEmoji(x.kind)} {x.name}
+                  </Link>
+                  <div className="text-xs text-muted-foreground">{formatShortDateTime(x.starts_at)}</div>
+                </td>
+                <td className="py-2 pr-3 text-right tabular-nums">
+                  {x.kind === "competition" ? `${x.teams_paid} teams${x.teams_pending ? ` (+${x.teams_pending} waiting)` : ""}` : x.tickets}
+                </td>
+                <td className="py-2 pr-3 text-right tabular-nums">{x.capacity ? `${x.taken}/${x.capacity}` : "-"}</td>
+                <td className="py-2 text-right tabular-nums">{x.checked_in}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </CardContent>
+    </Card>
   );
 }

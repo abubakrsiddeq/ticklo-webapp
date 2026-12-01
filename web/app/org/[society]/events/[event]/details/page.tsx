@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import { toPKTInputValue } from "@/lib/format";
 import { duplicateEvent, updateEvent } from "@/app/org/_actions/events";
 import { asEventFormat } from "@/lib/sessions";
+import { getSetupSteps } from "@/lib/queries/setup";
+import { SetupChecklist } from "@/components/sessions/setup-checklist";
 import { ticketsTabLabel } from "@/lib/ticket-groups";
 import { EventForm } from "../../event-form";
 
@@ -27,14 +29,17 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
     .in("status", ["approved", "under_review", "awaiting_payment"]);
   const base = `/org/${org.slug}/events/${event.slug}`;
   const editable = event.status !== "cancelled";
+  // D-096: the same setup steps on every Setup page
+  const steps = event.status === "published" || event.status === "cancelled" ? null : await getSetupSteps(event, base);
 
   return (
     <div className="grid gap-6">
+      {steps ? <SetupChecklist steps={steps} format={asEventFormat(event.format)} /> : null}
       {event.status === "rejected" ? (
         <Alert variant="destructive">
           <AlertTitle>Not approved by TickLO</AlertTitle>
           <AlertDescription>
-            {event.review_note ?? "No reason given."} Fix the details, then submit again on{" "}
+            {event.review_note ?? "No reason given."} Fix the details, then send it again from{" "}
             <Link href={`${base}/edit`} className="font-medium underline">
               {ticketsTabLabel(event.format)}
             </Link>
