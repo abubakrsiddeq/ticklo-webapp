@@ -343,7 +343,8 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
   109 unit tests, analyzer clean. Native build with `image_picker` not verified (disk space).
 - Store prep (D-106): in-app account deletion, portrait only, iPhone only, iOS privacy manifest and
   encryption flag, store kit in `app/store/` (listing, privacy answers, review notes, screenshots,
-  release steps), upload key script. Release build not verified yet (disk filled during the build).
+  release steps), upload key script. Android release build verified (62.5 MB .aab, minimal
+  permissions, targetSdk 36); iOS release build waits for the Apple team in Xcode.
 - Next: first store builds (needs disk space, the upload key and the store accounts), then festival
   booking in the app with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).

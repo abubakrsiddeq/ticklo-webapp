@@ -1854,6 +1854,10 @@ website. No database change.
   and the release steps. `app/scripts/create-upload-key.sh` makes the Android upload key outside
   the repo (`~/keys/`) and the git-ignored `key.properties`.
 - Version stays `1.0.0+1` for the first upload.
-- Release build not yet verified: the Android `appbundle --release --obfuscate` build ran for 11
-  minutes and stopped when the disk filled up (7.4 GB free at the start, Gradle downloads and build
-  files used it). It needs about 5 GB free.
+- **Android release build verified** (2026-12-02, second try after the disk filled on the first):
+  `flutter build appbundle --release --obfuscate` with R8 builds `app-release.aab` (62.5 MB, all
+  ABIs; each phone downloads less). Final manifest: permissions INTERNET, ACCESS_NETWORK_STATE,
+  CAMERA (+ AndroidX's internal receiver permission), no storage / location / contacts;
+  allowBackup false, cleartext off, minSdk 24, targetSdk 36, version 1.0.0 (1). Signed with the
+  debug key because no upload key exists yet, so it was only a check and was deleted.
+- The iOS release build (`flutter build ipa`) needs the Apple team set in Xcode first.
