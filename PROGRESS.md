@@ -330,7 +330,10 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
   off, INTERNET permission for release, release signing via key.properties, R8. `app/SECURITY.md`
   has the rules and a checklist per feature. 29 unit tests, iOS simulator build passes. The Android
   build (manifest, signing, R8 changes) is not yet verified: the disk filled up again during the build.
-- Next: My tickets with offline QR, gate scanner with offline check-in, then booking in the app
+- My tickets (D-103): bookings in progress, upcoming and past tickets, ticket screen with QR, all
+  saved on the phone (works offline), full brightness for the QR, live "Used at…", festival tickets
+  keep their QR. 50 unit tests.
+- Next: gate scanner with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).
 
 ## Change 2026-12-01: modern organizer app shell (D-097)
@@ -743,6 +746,10 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **ticket-token deploy (D-103):** `supabase functions deploy ticket-token --use-api` so festival
+  tickets keep their QR in the app after the first scan. Then test My tickets on a phone: open a
+  ticket online, turn on airplane mode, open it again (QR must show); scan it at the gate with the
+  ticket open online (it must flip to "Used at…"); log out (tickets must be gone).
 - **Flutter app (D-100):** free disk space (the Mac had 148 MB left; `~/.gradle` alone is 14 GB and
   can be cleared with `rm -rf ~/.gradle/caches`), then run `flutter doctor --android-licenses`.
   Copy `app/env.example.json` to `app/env.json` with the Supabase URL and anon key from

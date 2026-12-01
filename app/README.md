@@ -25,7 +25,7 @@ secret key or a plain `http://` address (see SECURITY.md).
 | Command | What |
 |---|---|
 | `flutter analyze` | lints and type errors |
-| `flutter test` | unit tests (money, Pakistan time, form rules, search cleaning, unsafe settings) |
+| `flutter test` | unit tests (money, Pakistan time, form rules, search, unsafe settings, tickets and QR) |
 | `flutter build ios --simulator --dart-define-from-file=env.json` | iOS simulator build |
 | `flutter build apk --debug --dart-define-from-file=env.json` | Android debug build |
 
@@ -49,11 +49,11 @@ lib/
 │   ├── supabase/                 supabaseClientProvider (the one client)
 │   ├── theme/                    brand colours, light and dark theme
 │   ├── utils/                    formatters (Rs, PKT dates), form validators
-│   └── widgets/                  one shared widget per file (logo, poster, error box…)
+│   └── widgets/                  one shared widget per file (logo, poster, status chip, offline banner…)
 └── features/
     ├── auth/                     login, signup, who is logged in
     ├── events/                   events list, event page
-    ├── tickets/                  My tickets (next: offline QR)
+    ├── tickets/                  My tickets and ticket QR, saved on the phone for offline use
     └── account/                  profile, links to the website, log out
 
 Inside a feature:

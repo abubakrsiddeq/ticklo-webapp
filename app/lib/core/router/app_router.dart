@@ -8,6 +8,7 @@ import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/events_screen.dart';
 import 'package:ticklo/features/tickets/presentation/screens/my_tickets_screen.dart';
+import 'package:ticklo/features/tickets/presentation/screens/ticket_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -30,6 +31,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.eventDetailsPattern,
         builder: (_, state) => EventDetailsScreen(eventId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.ticketPattern,
+        builder: (_, state) => TicketScreen(ticketId: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: AppRoutes.signup, builder: (_, _) => const LoginScreen(startWithSignup: true)),

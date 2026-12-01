@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:ticklo/core/config/env.dart';
+import 'package:ticklo/core/security/secure_store.dart';
 import 'package:ticklo/core/supabase/supabase_provider.dart';
 import 'package:ticklo/features/auth/domain/auth_failure.dart';
 
@@ -69,7 +70,15 @@ class AuthRepository {
     }
   }
 
-  Future<void> logout() => _db.auth.signOut();
+  /// Ends the session on the server and deletes everything private from the
+  /// phone (saved tickets and QR codes), even when there is no internet.
+  Future<void> logout() async {
+    try {
+      await _db.auth.signOut();
+    } finally {
+      await SecureStore.clearUserData();
+    }
+  }
 }
 
 final authRepositoryProvider = Provider((ref) => AuthRepository(ref.watch(supabaseClientProvider)));

@@ -1750,3 +1750,30 @@ website. No database change.
   `QR_SIGNING_SECRET`). Proposed instead: assigned scanners download their event's valid ticket
   list through a permission-checked RPC and queue check-ins until online. Needs an owner decision
   before it is built (SECURITY.md).
+
+## D-103 My tickets in the app, offline first (2026-12-01)
+
+- **My tickets tab** (TKT-01): Bookings in progress (awaiting payment, in review, rejected; a tap
+  opens the website's checkout or status page, D-100), Upcoming (soonest first) and Past (dimmed),
+  grouped by event like the web. **Ticket screen** (TKT-02..05): navy event header, QR, name,
+  ticket type, code, student card note, "Tickets in this order" to switch between friends' tickets.
+- **Offline first.** Tickets and their QR tokens are saved on the phone (`SecureStore`, one copy
+  per user). The tab opens from the saved copy at once and refreshes from the server in the
+  background; without internet the saved copy stays, with a "No internet, saved on this phone
+  (updated …)" banner. QR tokens never change (D-037), so a saved token is reused and only missing
+  ones are asked from `ticket-token` (4 at a time).
+- The QR is drawn on the phone from the token (same settings as the web: level M, navy on white,
+  always a white background in dark mode). The screen goes to **full brightness** while a QR is
+  shown and back when it closes (`screen_brightness`).
+- **Live "Used at…":** while a ticket screen is open and online, a Realtime subscription on that
+  ticket row flips it to "Used at 6:00 PM" when the gate scans it, and the saved copy is updated.
+- **Festival tickets** (event has sessions, D-044) keep their QR after the first scan. The
+  `ticket-token` Edge Function now also returns the token for a `checked_in` ticket when its event
+  has sessions (the web already did this on its own ticket page). **Needs a deploy** of
+  `ticket-token`; until then a festival ticket first opened in the app after its first scan shows
+  "QR not saved yet".
+- **Security** (D-102): queries filter by the user's own id (RLS lets organizers read all tickets of
+  their events); a token is kept only if it has the `T2` shape and carries this ticket's id; the
+  saved copy is wiped on logout and whenever the session ends (`SecureStore.clearUserData`).
+- Not in the app yet (still on the website): waitlists, competition team registrations, the
+  "This ticket opens" session list, Download QR, My history.

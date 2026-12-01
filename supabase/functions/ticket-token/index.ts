@@ -5,6 +5,8 @@
  *
  * 200 { status: "valid", token, static: true }
  * 200 { status: "checked_in", checked_in_at }   – ticket already used (TKT-04)
+ * 200 { status: "checked_in", checked_in_at, token, static: true } – festival ticket (event has
+ *     sessions): scanned once per session, so it keeps its QR (D-044, D-103)
  * 200 { status: "cancelled" }                   – event cancelled
  * 401 not signed in · 404 not your ticket · 403 suspended
  *
@@ -32,13 +34,23 @@ Deno.serve(async (req) => {
 
     const { data: ticket, error } = await db
       .from("tickets")
-      .select("id, owner_id, status, checked_in_at")
+      .select("id, owner_id, status, checked_in_at, event_id")
       .eq("id", ticketId)
       .maybeSingle();
     if (error) throw error;
     if (!ticket || ticket.owner_id !== user.id) return json({ error: "not_found" }, 404);
 
     if (ticket.status === "checked_in") {
+      // D-044 / D-103: a festival ticket is scanned once per session, so it keeps its QR
+      // after the first scan (the web's ticket page does the same).
+      const { count } = await db
+        .from("event_sessions")
+        .select("id", { count: "exact", head: true })
+        .eq("event_id", ticket.event_id);
+      if (count) {
+        const token = await signStaticTicketToken(ticket.id, env("QR_SIGNING_SECRET"));
+        return json({ status: "checked_in", checked_in_at: ticket.checked_in_at, token, static: true });
+      }
       return json({ status: "checked_in", checked_in_at: ticket.checked_in_at });
     }
     if (ticket.status !== "valid") {

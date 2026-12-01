@@ -7,7 +7,7 @@ token: `Authorization: Bearer <access_token>` (supabase-js / supabase-flutter
 
 | Function | Who | Body | Returns |
 |---|---|---|---|
-| `ticket-token` | ticket owner | `{ ticket_id }` | `{ status: "valid", token, static: true }` or `{ status: "checked_in", checked_in_at }` / `{ status: "cancelled" }` |
+| `ticket-token` | ticket owner | `{ ticket_id }` | `{ status: "valid", token, static: true }` or `{ status: "checked_in", checked_in_at }` (festival tickets also get `token`, D-103) / `{ status: "cancelled" }` |
 | `scan-verify` | scanner / organizer | `{ token, event_id, device? }` | `{ result: "ok" \| "already_used" \| "expired_code" \| "wrong_event" \| "invalid" \| "not_found" \| "cancelled" \| "not_allowed", holder_name?, ticket_type?, requires_student_card?, checked_in_at? }` |
 | `release-holds` | cron | – (header `x-cron-secret`) | `{ expired }` |
 

@@ -29,6 +29,9 @@ or Edge Function.
 | Login copied to another phone | Keychain: `first_unlock_this_device` (no iCloud sync, no restore elsewhere); Android: backups and device transfer turned off | `secure_store.dart`, `data_extraction_rules.xml` |
 | Old login comes back after reinstall (iOS keeps Keychain items) | Keychain wiped on the first start after an install | `SecureStore.wipeOnFreshInstall` |
 | Tokens in logs | Supabase debug logging off; `avoid_print` lint; never log tokens, emails, phone numbers, CNICs or payment details | `main.dart`, `analysis_options.yaml` |
+| Someone else's tickets showing as "mine" (organizers may read all tickets of their events) | Ticket and order queries always filter by the user's own id too | `tickets_repository.dart` |
+| Saved tickets and QR codes read from the phone | Saved copy in `SecureStore`, one per user, deleted on logout and when the session ends | `tickets_cache.dart`, `SecureStore.clearUserData` |
+| A wrong or broken QR shown | A token is kept only if it has the T2 shape and carries this ticket's id (the signature is checked by the scanner's server call) | `qr_token.dart`, tested |
 | Search text breaking database filters | Characters with meaning in PostgREST filters are removed | `cleanSearch`, tested |
 | Same rules as the website | Password rules, suspended accounts blocked, "already has an account" | `auth_repository.dart`, `validators.dart` |
 | Release signed with a shared key | Real upload key from `android/key.properties` (git-ignored); debug key only for test phones | `android/app/build.gradle.kts` |
@@ -53,9 +56,8 @@ someone else can sign updates. Turn on **Play App Signing** so Google holds the 
 
 ## Plans for the features still to build
 
-**My tickets offline (next):** QR tokens come from the `ticket-token` Edge Function (already signed
-on the server). Keep them in `SecureStore`, not plain files. Delete them on logout. The fixed QR can
-be screenshotted and shared like on the web, and the gate still lets it in only once.
+(My tickets offline is built, D-103. The fixed QR can be screenshotted and shared like on the web;
+the gate still lets it in only once, D-037.)
 
 **Gate scanner offline:** the app must never check the QR signature itself, since that needs
 `QR_SIGNING_SECRET`. Plan instead: an assigned scanner downloads, for its event only, the list of

@@ -46,3 +46,6 @@ String priceFrom(List<int> prices) {
   if (max == 0) return 'Free';
   return min == 0 ? 'Free+' : 'From ${formatPkr(min)}';
 }
+
+/// "14 Dec, 6:00 PM" (compact, like the web's formatShortDateTime)
+String formatShortDateTime(DateTime utc) => '${DateFormat('d MMM', 'en_US').format(toPkt(utc))}, ${formatTime(utc)}';
