@@ -317,6 +317,23 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-12-01: easier organizer dashboard (D-096)
+- **Desktop:** left sidebar (society, its pages, Your events with the open event's 4 groups, New
+  event, WhatsApp help). **Phones:** bottom bar (society pages, or the event's 4 groups inside an
+  event) and a Switch event menu. Both tab rows are gone.
+- Event pages grouped: **Overview, Setup** (Details, Schedule, Tickets), **Sales** (Payments,
+  Attendees, Paper tickets, Ambassadors), **Report** (Report, History). Sub-tabs with one line
+  explaining each page. Same URLs as before.
+- Red badges for payments to check (Events, each event, Sales, Payments).
+- **Overview by stage:** one "next step" card on top (setup step, send for approval, waiting for
+  TickLO, payments to check, share, event day, report, cancelled).
+- **Society dashboard:** to-do list, events split into Live and upcoming / Drafts / Past and
+  cancelled, "How TickLO works" until the first event goes live.
+- Simple English: Live (was Published), Paper tickets, Send for approval, "Who can find this
+  event?"; on-screen requirement IDs removed. No Urdu toggle (owner).
+- No migration. Unit tests `tests/unit/org-nav.test.ts` (13). Typecheck, lint, all 183 unit tests
+  and the production build pass. **Not yet looked at in a real browser** (needs an organizer login).
+
 ## Change 2026-11-29: team roles, owner hand-over, undo at the gate (D-093)
 - **Hand over the society:** Team page → pick a Member → type the society name → they get an email
   and a banner on the dashboard → Accept → they are the owner, the old owner is a Member. Ends after
@@ -696,6 +713,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Easier dashboard (D-096):** deploy the new web build (no migration). Then log in as an organizer
+  and check on a laptop (sidebar, badges, Overview next step on a draft, a live event and an ended
+  one) and on your phone (bottom bar, Switch event, the bottom of the page is not hidden under the
+  bar). Show it to 2 or 3 organizers and ask them to: create an event, approve a payment, send the
+  gate link to a volunteer.
 - **CNIC field (D-095):** migrations `20261201000100_cnic_field.sql` and
   `20261201000200_team_repeat_cnic.sql` are applied to TickLO Production (2026-12-01, `supabase db
   push`). Deploy the new web build: until then the live builder has no CNIC type. Then add a

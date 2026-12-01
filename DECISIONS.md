@@ -1554,3 +1554,48 @@ transferred; after the suggestion they said "kar do" (build all of it).
   refuses it too (`clean_members_form`, migration `20261201000200_team_repeat_cnic.sql`). The
   server actions do not load the form, so there the database message is what people see.
   Only within one team: the same CNIC in two different teams is still allowed.
+
+## D-096 Easier organizer dashboard: sidebar, bottom bar, next step, to-do list (owner request, 2026-12-01)
+
+Organizers said the app is detailed and useful but a bit hard to find your way around. The
+features stay; only the way to reach them changes. No database change.
+
+- **Navigation.** The society tab row (5) and the event tab row (10) are gone.
+  - **Desktop (lg and up):** a left sidebar with the society (logo, name, status, public page),
+    its pages (Events, Team, Payment accounts for owners, Profile, History), **Your events** (live,
+    upcoming and drafts, up to 6, plus the open event) and **New event**. The open event expands
+    into its 4 groups.
+  - **Phones and tablets:** a fixed **bottom bar** like an app. Inside an event it shows the
+    event's 4 groups; elsewhere the society pages ("Payment accounts" is shortened to
+    "Accounts"). No hamburger menu: people who are not used to apps do not open one. A
+    **Switch event** menu sits next to "All events" at the top of an event.
+  - The paper ticket designer (`/print/<batch>/design`) hides both, it needs the width.
+- **4 event groups instead of 10 tabs:** Overview; **Setup** (Details, Schedule or Competition,
+  Tickets); **Sales** (Payments, Attendees, Paper tickets, Ambassadors); **Report** (Report,
+  History). The pages of the open group show as sub-tabs, with one plain line under them saying
+  what the page is for. The URLs did not change, so old links and emails still work.
+- **Red count badges** for payments waiting to be checked: on Events (whole society), on each event
+  in the sidebar and switcher, on Sales and on the Payments sub-tab.
+- **Event overview follows the event's stage** (`eventStage`): setup (draft or rejected), waiting
+  for approval, selling, event day (from 24 h before the start), ended, cancelled. Each stage puts
+  **one next step** on top: the first missing setup step with "Do this now" (or "Send for
+  approval" when everything is ticked; "Change the date first" when the start has passed), the
+  rejection reason, "TickLO is checking your event", "N payments to check", "Share your event",
+  the Event day card, "See how it went" (Report), or the cancellation reason. Numbers are hidden
+  while the event is not live (they would all be 0). The setup checklist now also shows on Details.
+- **Society dashboard:** a **to-do list** (payments to check, events TickLO sent back, the next
+  step of each upcoming draft, event day, events that ended in the last 7 days), "All caught up"
+  when empty, then the events in **Live and upcoming** (soonest first), **Drafts** and **Past and
+  cancelled**. A draft whose date has passed gets no task (it can only be fixed or deleted).
+- **How TickLO works** (3 steps, the current one highlighted) shows on the dashboard until the
+  society's first event goes live.
+- **Help:** "Need help? WhatsApp us" in the sidebar and under the society name on phones, opening
+  TickLO's support WhatsApp with "Hi TickLO, I need help with the dashboard of <society>."
+- **Simple English, no Urdu toggle** (owner: English stays the main language; a toggle maybe later):
+  the event status "Published" is now **Live** everywhere; "Printed tickets" is **Paper tickets**;
+  "Submit for approval" is **Send for approval**; the visibility field asks **Who can find this
+  event?** with "Public: anyone can find it on TickLO" and "Hidden: only people with the link".
+  Requirement IDs that showed on screen ("(FES-14)", "(ORG-06)") are removed.
+- Pure helpers in `lib/org-nav.ts` (unit tests `tests/unit/org-nav.test.ts`), the cached query
+  `lib/queries/org-nav.ts` (events and payments waiting, shared by the layouts and the dashboard in
+  one request) and the components in `components/org/org-nav.tsx`.
