@@ -317,6 +317,16 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-12-01: Flutter app started (D-100)
+- New `app/` folder: Flutter app for Android and iOS on the same Supabase project. See `app/README.md`.
+- Done: events list with search, event page with ticket types (booking opens the website), login
+  and signup with the website's rules, account tab, My tickets placeholder, brand theme (light and
+  dark), app icon and name.
+- Checks: `flutter analyze` clean, 19 unit tests pass, iOS simulator build passes. The Android
+  build could not run: the Mac's disk was full (148 MB free).
+- Next: My tickets with offline QR, gate scanner with offline check-in, then booking in the app
+  (needs payment proof upload and booking emails reachable from the app, D-100).
+
 ## Change 2026-12-01: modern organizer app shell (D-097)
 - The society dashboard is its own app: no website header or footer, full-height light sidebar,
   white page with flat cards. `/org` and `/org/new` keep the website header.
@@ -727,6 +737,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Flutter app (D-100):** free disk space (the Mac had 148 MB left; `~/.gradle` alone is 14 GB and
+  can be cleared with `rm -rf ~/.gradle/caches`), then run `flutter doctor --android-licenses`.
+  Copy `app/env.example.json` to `app/env.json` with the Supabase URL and anon key from
+  `web/.env.local` and run `flutter run --dart-define-from-file=env.json`. For the stores:
+  Google Play Console ($25 once) and Apple Developer Program ($99 a year).
 - **Modern app shell (D-097):** comes with the same deploy as D-096. On a laptop also try: the
   society switcher, Ctrl K search (type "pay"), Collapse and reload (it stays folded), the account
   menu's Log out, and breadcrumbs inside an event. On the phone: the top bar menus and the sliding

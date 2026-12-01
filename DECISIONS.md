@@ -1682,3 +1682,31 @@ website. No database change.
   renamed or hidden, not deleted or given a new type (their answers exist).
 - Helpers `withType` and `missingBuiltins` in `lib/registration-form.ts` (unit tests in
   `tests/unit/registration-form.test.ts`).
+
+## D-100 Flutter app started in `app/` (owner request, 2026-12-01)
+
+- The Android and iOS app lives in `app/` next to `web/` and `supabase/`, so it shares the
+  migrations and Edge Functions. Flutter 3.44.1, package `ticklo`, ID `com.bkrtechsolutions.ticklo`.
+- **No separate backend.** The app uses `supabase_flutter` with the anon / publishable key and
+  reads the same tables (RLS decides what each user sees) and calls the same Postgres functions
+  and Edge Functions as the website (D-004).
+- Packages: `flutter_riverpod` (state), `go_router` (screens), `cached_network_image` (posters),
+  `google_fonts` (Space Grotesk headings, Inter text, like the brand sheet), `url_launcher`.
+- Settings come from `env.json` at build time (`--dart-define-from-file`), git-ignored, with
+  `env.example.json` as the template.
+- **First version:** events list (upcoming public events, soonest first, search; same filters as
+  `listPublicEvents`), event page (ticket types, price, how many left, cancelled), login and signup,
+  account tab, My tickets placeholder. Bottom tabs: Events, My tickets, Account.
+- **Login/signup** use Supabase Auth from the app with the website's rules and messages (suspended
+  users blocked, D-054 "already has an account", password rules). The confirmation link still opens
+  the website (`/auth/confirm`, D-052); then the student logs in in the app. "Forgot password?"
+  opens the website's reset page. The web's extra per-IP rate limits run in Next.js and do not
+  apply to the app; Supabase Auth's own rate limits do.
+- **Booking opens the website for now.** Payment proof upload goes through a Next.js server action
+  that computes the image hash (D-004), and the booking emails are sent by Next.js. Before booking
+  works inside the app, both need an endpoint the app can call (an Edge Function or an `/api` route
+  with the user's JWT).
+- Next milestones: My tickets with QR codes saved on the phone (works offline, D-037), then the
+  gate scanner with offline check-in (left to the app in D-021), then booking in the app.
+- App icon from `brand/icon/ticklo-app-icon-1024.png`; Android adaptive icon uses the ticket on
+  transparent over brand green `#0F9D58`. App name "TickLO" on both platforms.

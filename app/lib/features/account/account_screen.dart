@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/env.dart';
+import '../../core/widgets.dart';
+import '../auth/auth_repository.dart';
+
+class AccountScreen extends ConsumerWidget {
+  const AccountScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    final theme = Theme.of(context);
+    final name = user?.userMetadata?['full_name'] as String?;
+
+    void open(String path) => launchUrl(Env.site(path), mode: LaunchMode.externalApplication);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Account')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (user == null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Not logged in', style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text('Log in to book tickets and keep them on your phone.', style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: 16),
+                    FilledButton(onPressed: () => context.push('/login'), child: const Text('Log in')),
+                    const SizedBox(height: 8),
+                    OutlinedButton(onPressed: () => context.push('/signup'), child: const Text('Create account')),
+                  ],
+                ),
+              ),
+            )
+          else
+            Card(
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(16),
+                leading: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: theme.colorScheme.onPrimary,
+                  child: Text(((name?.isNotEmpty == true ? name! : user.email ?? '?')[0]).toUpperCase()),
+                ),
+                title: Text(name?.isNotEmpty == true ? name! : 'TickLO user', style: theme.textTheme.titleMedium),
+                subtitle: Text(user.email ?? ''),
+              ),
+            ),
+          const SizedBox(height: 16),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.groups_outlined),
+                  title: const Text('Run a society?'),
+                  subtitle: const Text('The organizer dashboard is on the website'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => open('/org'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.help_outline),
+                  title: const Text('Help and contact'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => open('/contact'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('Privacy policy'),
+                  trailing: const Icon(Icons.open_in_new, size: 18),
+                  onTap: () => open('/privacy'),
+                ),
+              ],
+            ),
+          ),
+          if (user != null) ...[
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => ref.read(authRepositoryProvider).logout(),
+              icon: const Icon(Icons.logout),
+              label: const Text('Log out'),
+            ),
+          ],
+          const SizedBox(height: 32),
+          const Center(child: TickloLogo(height: 24)),
+          const SizedBox(height: 8),
+          Center(
+            child: Text('TickLO by BKR Tech Solutions', style: theme.textTheme.bodySmall),
+          ),
+        ],
+      ),
+    );
+  }
+}

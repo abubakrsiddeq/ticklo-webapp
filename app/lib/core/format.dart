@@ -1,0 +1,48 @@
+import 'package:intl/intl.dart';
+
+// Same rules as web/lib/format.ts: money is stored in paisa (integer),
+// times in UTC and always shown in Pakistan time (PKT, UTC+5, no DST).
+
+const _pktOffset = Duration(hours: 5);
+
+DateTime toPkt(DateTime utc) => utc.toUtc().add(_pktOffset);
+
+final _rupees = NumberFormat.decimalPattern('en_US');
+final _rupeesFraction = NumberFormat('#,##0.00', 'en_US');
+
+/// 150000 -> "Rs 1,500"; 0 -> "Free" when [freeLabel] is given.
+String formatPkr(int paisa, {String? freeLabel}) {
+  if (paisa == 0 && freeLabel != null) return freeLabel;
+  final hasFraction = paisa % 100 != 0;
+  final value = paisa / 100;
+  return 'Rs ${hasFraction ? _rupeesFraction.format(value) : _rupees.format(value.round())}';
+}
+
+/// "Sat, 14 Dec 2026"
+String formatDate(DateTime utc) => DateFormat('EEE, d MMM y', 'en_US').format(toPkt(utc));
+
+/// "6:00 PM"
+String formatTime(DateTime utc) => DateFormat('h:mm a', 'en_US').format(toPkt(utc));
+
+/// "Sat, 14 Dec 2026 · 6:00 PM to 11:00 PM PKT"
+String formatEventRange(DateTime start, DateTime end) {
+  if (formatDate(start) == formatDate(end)) {
+    return '${formatDate(start)} · ${formatTime(start)} to ${formatTime(end)} PKT';
+  }
+  return '${formatDate(start)}, ${formatTime(start)} to ${formatDate(end)}, ${formatTime(end)} PKT';
+}
+
+/// Day and month for the date badge on event cards: ("14", "DEC").
+(String, String) dateBadge(DateTime utc) {
+  final d = toPkt(utc);
+  return (d.day.toString(), DateFormat('MMM', 'en_US').format(d).toUpperCase());
+}
+
+/// Price label on event cards, like the web: "Free", "Free+" or "From Rs 500".
+String priceFrom(List<int> prices) {
+  if (prices.isEmpty) return '';
+  final min = prices.reduce((a, b) => a < b ? a : b);
+  final max = prices.reduce((a, b) => a > b ? a : b);
+  if (max == 0) return 'Free';
+  return min == 0 ? 'Free+' : 'From ${formatPkr(min)}';
+}

@@ -6,6 +6,7 @@ Ticketing and gate verification for events at Pakistani universities.
 | Folder | What |
 |---|---|
 | `web/` | Next.js 16 web app: public event pages, booking with manual bank/wallet payments, My tickets with QR, organizer dashboard, printed tickets (designer + PDF), web scanner, admin panel |
+| `app/` | Flutter app for Android and iOS (students and gate), same Supabase project; see `app/README.md` (D-100) |
 | `supabase/` | Postgres migrations (schema, RLS, business logic), seed data, Edge Functions (QR signing + scan verification), auth email templates |
 | `brand/` | Official logo, app icon, social media artwork and brand guidelines (see `brand/README.md`) |
 | `PROGRESS.md` | What is built (by requirement ID), what is left, how to test |
@@ -43,7 +44,7 @@ hosting. Free tiers only.
    registrations (fee per team or member, optional shortlisting, results). Session managers run
    their session at `/manage` (D-044).
 
-All money/ticket rules live in Postgres functions (atomic, shared with the future Flutter app);
+All money/ticket rules live in Postgres functions (atomic, shared with the Flutter app in `app/`);
 QR signing lives in an Edge Function so the key never leaves Supabase.
 
 ---
