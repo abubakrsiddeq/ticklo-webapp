@@ -267,7 +267,7 @@ export function dashboardTasks(
 
 /** WhatsApp help link with a ready message (TickLO support number). */
 export function helpWhatsAppLink(whatsappBase: string, societyName: string): string {
-  const text = `Hi TickLO, I need help with the dashboard of ${societyName}.`;
+  const text = `Hi TickLO, I need help with my TickLO organizer dashboard. My society is ${societyName}.`;
   return `${whatsappBase}?text=${encodeURIComponent(text)}`;
 }
 

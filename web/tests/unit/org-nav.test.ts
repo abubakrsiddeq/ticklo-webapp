@@ -173,7 +173,7 @@ describe("society dashboard (D-096)", () => {
   it("opens WhatsApp with a ready message", () => {
     const link = helpWhatsAppLink("https://wa.me/923000000000", "Tech & Arts");
     expect(link.startsWith("https://wa.me/923000000000?text=")).toBe(true);
-    expect(decodeURIComponent(link.split("?text=")[1])).toBe("Hi TickLO, I need help with the dashboard of Tech & Arts.");
+    expect(decodeURIComponent(link.split("?text=")[1])).toBe("Hi TickLO, I need help with my TickLO organizer dashboard. My society is Tech & Arts.");
   });
 });
 

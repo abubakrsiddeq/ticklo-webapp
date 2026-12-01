@@ -1590,7 +1590,8 @@ features stay; only the way to reach them changes. No database change.
 - **How TickLO works** (3 steps, the current one highlighted) shows on the dashboard until the
   society's first event goes live.
 - **Help:** "Need help? WhatsApp us" in the sidebar and under the society name on phones, opening
-  TickLO's support WhatsApp with "Hi TickLO, I need help with the dashboard of <society>."
+  TickLO's support WhatsApp with "Hi TickLO, I need help with my TickLO organizer dashboard. My society is <society>." (first
+  version said "the dashboard of <society>", which read like the society's own dashboard)
 - **Simple English, no Urdu toggle** (owner: English stays the main language; a toggle maybe later):
   the event status "Published" is now **Live** everywhere; "Printed tickets" is **Paper tickets**;
   "Submit for approval" is **Send for approval**; the visibility field asks **Who can find this
