@@ -13,6 +13,12 @@ abstract final class AppRoutes {
   static const ticketPattern = '/ticket/:id';
   static String ticket(String ticketId) => '/ticket/$ticketId';
 
+  // Booking (D-105)
+  static const bookPattern = '/book/:eventId';
+  static String book(String eventId) => '/book/$eventId';
+  static const orderPattern = '/order/:orderId';
+  static String order(String orderId, {bool existing = false}) => '/order/$orderId${existing ? '?existing=1' : ''}';
+
   // Event day: gate scanner (D-104)
   static const eventDay = '/event-day';
   static const scanDoorsPattern = '/event-day/:eventId';

@@ -36,6 +36,10 @@ or Edge Function.
 | Scanning without permission | The server checks `can_scan_event` / `can_scan_session` before anything; `scan-session` takes the session's event from the database, not from the request | Edge Functions |
 | Undo abused | Volunteers: own check-ins within 2 minutes; organizers: any. Enforced by `undo_check_in` in Postgres; the app only hides buttons | `undo_check_in` |
 | Guest list (names, phone digits) left on the phone | Find by name loads the list fresh into memory each time, never saved (the web keeps a copy in the browser; the app does not) | `find_by_name_sheet.dart` |
+| Booking prices changed by a modified app | The app never sends a price: `create_order` in Postgres computes the total, early-bird price and discount | `/api/app/orders`, `create_order` |
+| Fake or reused payment screenshots | Uploads go to the website's `/api/app/orders/[id]/proof`, the same code as the website: real file type sniffed, 5 MB limit, image hash for duplicates, private bucket, service-role-only `submit_payment_proof`. Nothing the app says about the file is trusted | `web/lib/payments/manual.ts` |
+| Calls to the website as someone else | `/api/app/*` takes the Supabase access token as `Bearer`, checked by Supabase Auth on every call; suspended accounts refused; rate limits per user (and per IP for uploads) | `web/lib/supabase/bearer.ts`, `web/lib/api/app-route.ts` |
+| Booking form answers (CNIC, phone) left on the phone | Kept in memory while the booking screen is open, never saved | `booking_cart.dart` |
 | Search text breaking database filters | Characters with meaning in PostgREST filters are removed | `cleanSearch`, tested |
 | Same rules as the website | Password rules, suspended accounts blocked, "already has an account" | `auth_repository.dart`, `validators.dart` |
 | Release signed with a shared key | Real upload key from `android/key.properties` (git-ignored); debug key only for test phones | `android/app/build.gradle.kts` |
@@ -60,12 +64,8 @@ someone else can sign updates. Turn on **Play App Signing** so Google holds the 
 
 ## Plans for the features still to build
 
-(My tickets offline is built, D-103. The gate scanner is built and works **online only**, D-104. The fixed QR can be screenshotted and shared like on the web;
+(My tickets offline is built, D-103. The gate scanner is built and works **online only**, D-104. Booking is built, D-105. The fixed QR can be screenshotted and shared like on the web;
 the gate still lets it in only once, D-037.)
-
-**Booking in the app:** payment proof uploads go to an Edge Function (or `/api` route) that checks
-the user's JWT, sniffs the file type, limits size to 5 MB and computes the hash on the server, the
-same as `web/lib/payments/manual.ts`. Never trust a hash, type or amount sent by the app.
 
 **Links into the app (deep links):** use verified Android App Links (`assetlinks.json`) and iOS
 Universal Links on the TickLO domain, not a custom `ticklo://` scheme any app can claim.

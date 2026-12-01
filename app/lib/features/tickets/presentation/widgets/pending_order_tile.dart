@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:ticklo/core/config/env.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/utils/formatters.dart';
 import 'package:ticklo/core/widgets/status_chip.dart';
 import 'package:ticklo/features/tickets/domain/pending_order.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-/// A booking in progress. Paying and uploading the screenshot happen on the
-/// website for now (D-100), so a tap opens the right checkout page there.
+/// A booking in progress. A tap opens it in the app: pay and upload, or see
+/// the review status (D-105).
 class PendingOrderTile extends StatelessWidget {
   const PendingOrderTile({super.key, required this.order});
   final PendingOrder order;
@@ -28,10 +28,10 @@ class PendingOrderTile extends StatelessWidget {
           children: [
             StatusChip(status: order.effectiveStatus(now)),
             const SizedBox(width: 6),
-            Icon(Icons.open_in_new, size: 18, color: theme.colorScheme.onSurfaceVariant),
+            Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
           ],
         ),
-        onTap: () => launchUrl(Env.site(order.webPath(now)), mode: LaunchMode.externalApplication),
+        onTap: () => context.push(AppRoutes.order(order.id)),
       ),
     );
   }

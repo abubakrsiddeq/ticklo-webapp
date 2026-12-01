@@ -27,7 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>TickLO uses the camera to scan ticket QR codes at the event gate.</string>
+	<string>TickLO uses the camera to scan ticket QR codes at the event gate and to take a photo of your student card.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>TickLO lets you pick your payment screenshot or student card photo to send to the event organizer.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

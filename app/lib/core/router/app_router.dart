@@ -5,6 +5,8 @@ import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/router/app_shell.dart';
 import 'package:ticklo/features/account/presentation/screens/account_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
+import 'package:ticklo/features/booking/presentation/screens/book_screen.dart';
+import 'package:ticklo/features/booking/presentation/screens/order_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/events_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/door_picker_screen.dart';
@@ -38,6 +40,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.ticketPattern,
         builder: (_, state) => TicketScreen(ticketId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.bookPattern,
+        builder: (_, state) => BookScreen(eventId: state.pathParameters['eventId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.orderPattern,
+        builder: (_, state) => OrderScreen(
+          orderId: state.pathParameters['orderId']!,
+          existing: state.uri.queryParameters['existing'] == '1',
+        ),
       ),
       GoRoute(path: AppRoutes.eventDay, builder: (_, _) => const EventDayScreen()),
       GoRoute(

@@ -49,6 +49,8 @@ dependencies:
   audioplayers: ^6.8.1
   wakelock_plus: ^1.8.2
   http: ^1.6.0
+  image_picker: ^1.2.4
+  http_parser: ^4.1.2
 
 dev_dependencies:
   flutter_test:

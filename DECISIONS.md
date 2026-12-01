@@ -1803,3 +1803,34 @@ website. No database change.
 - **Privacy:** the Find by name list (names, last phone digits, university) is fetched fresh and kept
   in memory only; unlike the web it is never saved on the phone. The device label for SCN-10 is
   "Android app #k3x9qa" with a random id.
+
+## D-105 Booking in the app (2026-12-01)
+
+- **Where the server work runs.** Booking, code checks, payment screenshot upload and cancel need
+  the website's server code (emails through Hostinger SMTP, image hashing, service-role RPCs, rate
+  limits). Instead of copying that into Edge Functions, the website has **`/api/app/*` routes** the
+  app calls with its Supabase access token (`Authorization: Bearer`), checked by Supabase Auth on
+  every call (`web/lib/supabase/bearer.ts`, `web/lib/api/app-route.ts`). Suspended accounts are
+  refused. Answers use the website's ActionResult shape.
+  - `POST /api/app/orders`: create_order + the "how to pay" / "confirmed" email (30 per hour per user).
+  - `POST /api/app/codes`: promo / ambassador code preview (20 per 10 minutes per user, like the web).
+  - `POST /api/app/orders/[id]/proof`: multipart screenshot + student card, the website's exact path
+    (`getPaymentProvider().submitProof`): real file type, 5 MB, hash, private bucket, emails.
+  - `POST /api/app/orders/[id]/cancel`: cancel_my_order + waitlist run.
+- The event page's server actions now call the same `web/lib/booking.ts` (`createBooking`,
+  `previewCode`), so website and app check exactly the same things. No behaviour change on the web.
+- **App:** Book button on the event page (login first) opens **Book tickets**: ticket types with
+  early-bird price, sale windows, remaining and the per-order limit; the event's ticket form for each
+  ticket (all field types except file upload, with show_if, same checks as the web); name and phone
+  when the profile lacks them; promo / ambassador code (the real discount is computed by Postgres and
+  shown at payment); student card note. Then **Your booking**: hold timer, total, reference code and
+  the society's accounts with copy buttons, upload form (transaction ID, paid from, which account,
+  screenshot, student card photo), cancel; then "Review mein hai" (checks again every 30 seconds),
+  approved (to My tickets), rejected with the reason (new upload while the sale is open) or expired.
+  Bookings in progress on My tickets now open here instead of the website.
+- **Still on the website:** festivals with sessions, forms with a file upload, waitlists, ambassador
+  links (`?ref=`), disputes ("Report a problem" opens the website). The app says so and links there.
+- Photos are picked with `image_picker` and re-encoded as JPEG (max 2000 px, quality 85) so they stay
+  under 5 MB in a type the server accepts; the server checks the real type anyway.
+- **Needs a website deploy** (Hostinger) before booking works in the app; until then the app answers
+  "Booking in the app is not ready yet" (404) and the student can use the website.

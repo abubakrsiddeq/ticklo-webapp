@@ -25,7 +25,7 @@ secret key or a plain `http://` address (see SECURITY.md).
 | Command | What |
 |---|---|
 | `flutter analyze` | lints and type errors |
-| `flutter test` | unit tests (money, Pakistan time, form rules, search, unsafe settings, tickets, scanner) |
+| `flutter test` | unit tests (money, Pakistan time, form rules, search, unsafe settings, tickets, scanner, booking) |
 | `flutter build ios --simulator --dart-define-from-file=env.json` | iOS simulator build |
 | `flutter build apk --debug --dart-define-from-file=env.json` | Android debug build |
 
@@ -40,6 +40,7 @@ lib/
 ├── main.dart                     starts Supabase, then the app (nothing else)
 ├── app.dart                      MaterialApp: theme + router
 ├── core/                         shared by every feature, knows no feature
+│   ├── api/                      AppApi: calls the website's /api/app routes with the user's token
 │   ├── config/                   env.dart (settings from env.json), screen shown without them
 │   ├── router/
 │   │   ├── app_routes.dart       every screen's path (use these, never type a path)
@@ -55,6 +56,7 @@ lib/
     ├── events/                   events list, event page
     ├── tickets/                  My tickets and ticket QR, saved on the phone for offline use
     ├── scanner/                  Event day: gate scanner (online only), find by name, undo
+    ├── booking/                  book tickets, pay (accounts, reference code), upload the screenshot, order status
     └── account/                  profile, links to the website, log out
 
 Inside a feature:
@@ -78,6 +80,7 @@ assets/brand/                     logo and app icon (copied from brand/)
 |---|---|
 | A new screen | `features/<feature>/presentation/screens/<name>_screen.dart`, its path in `app_routes.dart`, the route in `app_router.dart` |
 | A Supabase query or `rpc` / Edge Function call | a method on the feature's repository in `data/` |
+| Something that must run with the website's server code (emails, file checks) | a route under `web/app/api/app/` using `withAppUser`, called through `AppApi` from the repository |
 | A model for a table or RPC result | `features/<feature>/domain/<name>.dart` |
 | State a screen watches | `features/<feature>/presentation/<feature>_providers.dart` |
 | A widget used by one feature | that feature's `presentation/widgets/` |

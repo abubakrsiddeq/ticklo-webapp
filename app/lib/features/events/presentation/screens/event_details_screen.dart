@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ticklo/core/config/env.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/utils/formatters.dart';
 import 'package:ticklo/core/widgets/error_box.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/poster.dart';
+import 'package:ticklo/features/auth/presentation/auth_providers.dart';
 import 'package:ticklo/features/events/domain/event_details.dart';
 import 'package:ticklo/features/events/presentation/events_providers.dart';
 import 'package:ticklo/features/events/presentation/widgets/event_info_row.dart';
 import 'package:ticklo/features/events/presentation/widgets/ticket_type_tile.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// EVT-03: event page with ticket types. Booking opens the website for now,
 /// until payment proof upload works from the app (D-100).
@@ -119,10 +120,25 @@ class _EventView extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            onPressed: canBook ? () => launchUrl(Env.site(e.webPath), mode: LaunchMode.externalApplication) : null,
-            icon: const Icon(Icons.open_in_new, size: 20),
-            label: Text(e.isCancelled ? 'Cancelled' : (canBook ? 'Book on the TickLO website' : 'Sold out')),
+          // D-105: book in the app (login first). The booking screen sends festivals and
+          // file-upload forms to the website.
+          child: Consumer(
+            builder: (context, ref, _) {
+              final loggedIn = ref.watch(currentUserProvider) != null;
+              return FilledButton.icon(
+                onPressed: canBook ? () => context.push(loggedIn ? AppRoutes.book(e.id) : AppRoutes.login) : null,
+                icon: const Icon(Icons.confirmation_number_outlined, size: 20),
+                label: Text(
+                  e.isCancelled
+                      ? 'Cancelled'
+                      : !canBook
+                      ? 'Sold out'
+                      : loggedIn
+                      ? 'Book tickets'
+                      : 'Log in to book',
+                ),
+              );
+            },
           ),
         ),
       ),

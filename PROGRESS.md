@@ -337,8 +337,11 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
   result, sound, live count, Just let in + Undo, gate sale, Find by name. New Edge Function
   `scan-session` for festival sessions. 71 unit tests, `flutter analyze` clean. Not yet built with
   the new camera / sound / wakelock plugins: the iOS build stopped because the disk was full.
-- Next: booking in the app (payment proof upload + booking emails through an endpoint, D-100), then
-  the store builds with offline check-in, then booking in the app
+- Booking (D-105): book tickets with the ticket form and codes, pay (accounts, reference code, hold
+  timer), upload screenshot and student card, cancel, order status. Website: new `/api/app/*` routes
+  and shared `lib/booking.ts` (web typecheck, lint, 191 tests and the production build pass). App:
+  109 unit tests, analyzer clean. Native build with `image_picker` not verified (disk space).
+- Next: store builds (signing key, icons checked on phones), then festival booking in the app with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).
 
 ## Change 2026-12-01: modern organizer app shell (D-097)
@@ -751,6 +754,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Website deploy for app booking (D-105):** deploy the web build with the new `/api/app/*` routes to
+  Hostinger (no migration). In `app/env.json` set `SITE_URL` to the live website address (the app
+  calls `<SITE_URL>/api/app/...`). Then on a phone: book a paid ticket, copy the reference code, upload
+  a screenshot (the organizer gets the email and sees it in Payments), approve it on the website (the
+  ticket must appear in My tickets), book a free ticket, cancel a booking, try a promo code.
 - **App scanner test (D-104):** `scan-session` is deployed to TickLO Production (2026-12-01, v1). Test the
   app scanner on a phone at a test event: allow the camera, scan a valid ticket (green, beeps), scan
   it again (red, Already used), Undo it, scan a ticket of another event, turn off Wi-Fi and data and
