@@ -1,10 +1,13 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { NavTabs } from "@/components/nav-tabs";
 import { StatusBadge } from "@/components/status-badge";
 import { ActionButton } from "@/components/action-button";
+import { HelpLink, OrgBottomBar, OrgSidebar, SocietyLogo, type NavEvent, type NavSociety } from "@/components/org/org-nav";
 import { requireOrgStaff } from "@/lib/auth";
+import { helpWhatsAppLink, splitEvents } from "@/lib/org-nav";
+import { getOrgNavData } from "@/lib/queries/org-nav";
+import { CONTACT } from "@/lib/site";
+import { serverNow } from "@/lib/time";
 import { createClient } from "@/lib/supabase/server";
 import { resubmitOrganization } from "../_actions/org";
 import { TransferBanner } from "./transfer-banner";
@@ -12,15 +15,8 @@ import { TransferBanner } from "./transfer-banner";
 export default async function SocietyLayout({ children, params }: { children: React.ReactNode; params: Promise<{ society: string }> }) {
   const { society } = await params;
   const { org, isOwner, viaAdmin, user } = await requireOrgStaff(society, `/org/${society}`);
-  const base = `/org/${org.slug}`;
-  // D-093: Members see the Team tab too (they invite gate volunteers)
-  const tabs = [
-    { href: base, label: "Dashboard", match: [`${base}/events`] },
-    { href: `${base}/team`, label: "Team" },
-    ...(isOwner ? [{ href: `${base}/payment-accounts`, label: "Payment accounts & reports" }] : []),
-    { href: `${base}/settings`, label: "Society profile" },
-    { href: `${base}/history`, label: "History" },
-  ];
+  // D-096: sidebar (desktop) and bottom bar (phones) replace the society and event tab rows
+  const navData = getOrgNavData(org.id);
   // D-093: is this Member being asked to take over the society? (owners never are)
   const transfer = isOwner
     ? null
@@ -31,27 +27,31 @@ export default async function SocietyLayout({ children, params }: { children: Re
         expires_at: string;
       } | null);
   const offer = transfer && transfer.to_user === user.id ? transfer : null;
+  const { events, pendingTotal } = await navData;
+  const navSociety: NavSociety = { slug: org.slug, name: org.name, status: org.status, logoUrl: org.logo_url };
+  const navEvents: NavEvent[] = events.map((e) => ({ slug: e.slug, name: e.name, status: e.status, format: e.format, pending: e.pending }));
+  const { upcoming, drafts } = splitEvents(events, serverNow());
+  const recent = [...upcoming, ...drafts].slice(0, 6).map((e) => e.slug);
+  const helpHref = helpWhatsAppLink(CONTACT.whatsapp, org.name);
 
   return (
-    <div>
-      <div className="mb-6 flex items-center gap-4 rounded-3xl bg-white p-4 shadow-card ring-1 ring-navy/[0.06] sm:p-5">
-        <div className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-navy">
-          {org.logo_url ? (
-            <Image src={org.logo_url} alt="" fill sizes="48px" className="object-cover" />
-          ) : (
-            <span className="flex size-full items-center justify-center font-heading text-xl font-bold text-white">{org.name[0]}</span>
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-widest text-brand-strong uppercase">Organizer dashboard</p>
+    <div className="lg:flex lg:gap-8">
+      <OrgSidebar society={navSociety} isOwner={isOwner} events={navEvents} recent={recent} pendingTotal={pendingTotal} helpHref={helpHref} />
+      <OrgBottomBar society={navSociety} isOwner={isOwner} events={navEvents} pendingTotal={pendingTotal} />
+      <div className="min-w-0 flex-1">
+      {/* Phones and tablets: the society at the top (the sidebar shows it on desktop) */}
+      <div className="no-print mb-5 flex items-center gap-3 lg:hidden">
+        <SocietyLogo society={navSociety} size="sm" />
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate font-heading text-xl font-bold text-navy sm:text-2xl">{org.name}</h1>
-            <StatusBadge status={org.status} />
+            <p className="truncate font-heading text-lg font-bold text-navy">{org.name}</p>
+            {org.status === "approved" ? null : <StatusBadge status={org.status} />}
           </div>
+          <HelpLink href={helpHref} className="text-xs" />
         </div>
         {org.status === "approved" ? (
-          <Link href={`/s/${org.slug}`} className="ml-auto hidden h-10 items-center rounded-full bg-secondary px-4 text-sm font-medium text-navy hover:bg-brand-soft hover:text-brand-strong sm:inline-flex">
-            Public page →
+          <Link href={`/s/${org.slug}`} className="inline-flex h-9 shrink-0 items-center rounded-full bg-secondary px-3 text-xs font-medium text-navy hover:bg-brand-soft hover:text-brand-strong">
+            Public page
           </Link>
         ) : null}
       </div>
@@ -84,13 +84,13 @@ export default async function SocietyLayout({ children, params }: { children: Re
           <AlertDescription className="grid gap-2">
             <span>
               Reason: {org.review_note ?? "Not given"} ·{" "}
-              <Link href={`${base}/history`} className="underline">
+              <Link href={`/org/${org.slug}/history`} className="underline">
                 See history
               </Link>
             </span>
             {isOwner ? (
               <span>
-                Update your details in Society profile, then{" "}
+                Update your details in Profile, then{" "}
                 <ActionButton size="sm" variant="outline" action={resubmitOrganization.bind(null, org.slug)}>
                   Send for review again
                 </ActionButton>
@@ -109,8 +109,8 @@ export default async function SocietyLayout({ children, params }: { children: Re
         </Alert>
       ) : null}
 
-      <NavTabs items={tabs} exact={[base]} />
       {children}
+      </div>
     </div>
   );
 }

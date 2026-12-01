@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { NavTabs } from "@/components/nav-tabs";
 import { Pill, StatusBadge } from "@/components/status-badge";
+import { EventSubnav, EventSwitcher } from "@/components/org/org-nav";
 import { requireOrgEvent } from "@/lib/auth";
 import { formatEventRange } from "@/lib/format";
+import { eventGroups } from "@/lib/org-nav";
+import { getOrgNavData } from "@/lib/queries/org-nav";
 import { createClient } from "@/lib/supabase/server";
-import { ticketsTabLabel } from "@/lib/ticket-groups";
 import { ShareEventButton } from "./share-event";
 
 export default async function EventLayout({
@@ -26,12 +27,23 @@ export default async function EventLayout({
     const { count } = await supabase.from("event_sessions").select("id", { count: "exact", head: true }).eq("event_id", event.id);
     showSchedule = (count ?? 0) > 0;
   }
+  // D-096: 4 groups (Overview, Setup, Sales, Report) in the sidebar / bottom bar; the group's pages as sub-tabs here
+  const { events } = await getOrgNavData(org.id);
+  const pending = events.find((e) => e.id === event.id)?.pending ?? 0;
+  const groups = eventGroups(base, { format: event.format, showSchedule, pending });
   return (
     <div>
-      <div className="mb-3 flex flex-col gap-1">
-        <Link href={`/org/${org.slug}`} className="no-print text-sm text-muted-foreground hover:underline">
-          ← All events &amp; festivals
-        </Link>
+      <div className="mb-5 flex flex-col gap-1">
+        <div className="no-print flex items-center justify-between gap-2">
+          <Link href={`/org/${org.slug}`} className="text-sm text-muted-foreground hover:underline">
+            ← All events
+          </Link>
+          <EventSwitcher
+            societySlug={org.slug}
+            current={event.slug}
+            events={events.map((e) => ({ slug: e.slug, name: e.name, status: e.status, format: e.format, pending: e.pending }))}
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-heading text-2xl font-bold text-navy">{event.name}</h2>
           {/* D-067 */}
@@ -51,22 +63,7 @@ export default async function EventLayout({
           </Suspense>
         </div>
       </div>
-      <NavTabs
-        exact={[base]}
-        items={[
-          { href: base, label: "Overview" },
-          { href: `${base}/payments`, label: "Payments" },
-          // D-087: details and tickets are separate tabs (festivals: Details → Schedule → Passes & tickets)
-          { href: `${base}/details`, label: "Details" },
-          ...(showSchedule ? [{ href: `${base}/schedule`, label: event.format === "competition" ? "Competition" : "Schedule" }] : []),
-          { href: `${base}/edit`, label: ticketsTabLabel(event.format) },
-          { href: `${base}/attendees`, label: "Attendees" },
-          { href: `${base}/print`, label: "Printed tickets" },
-          { href: `${base}/ambassadors`, label: "Ambassadors" },
-          { href: `${base}/report`, label: "Report" },
-          { href: `${base}/history`, label: "History" },
-        ]}
-      />
+      <EventSubnav base={base} groups={groups} />
       {children}
     </div>
   );

@@ -189,6 +189,11 @@
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* D-096: room for the organizer bottom bar on phones and tablets, so the footer is not hidden under it */
+@media screen and (max-width: 1023.98px) {
+  body:has([data-bottom-bar]) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
 /* ---------- TickLO premium helpers ---------- */
 .bg-grid-navy {
   background-image:
