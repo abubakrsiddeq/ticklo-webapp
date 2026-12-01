@@ -1885,4 +1885,5 @@ website. No database change.
   `com.bkrtechsolutions.ticklo://login-callback` to Authentication > URL Configuration > Redirect
   URLs (without it the browser login ends on the website instead of the app), and add the bundle ID
   `com.bkrtechsolutions.ticklo` to Authentication > Providers > Apple > Client IDs next to the
-  website's Services ID (without it native Apple tokens are refused).
+  website's Services ID (without it native Apple tokens are refused). Both done by the owner on
+  2026-12-02.
