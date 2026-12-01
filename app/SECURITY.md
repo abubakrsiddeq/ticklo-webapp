@@ -40,6 +40,7 @@ or Edge Function.
 | Fake or reused payment screenshots | Uploads go to the website's `/api/app/orders/[id]/proof`, the same code as the website: real file type sniffed, 5 MB limit, image hash for duplicates, private bucket, service-role-only `submit_payment_proof`. Nothing the app says about the file is trusted | `web/lib/payments/manual.ts` |
 | Calls to the website as someone else | `/api/app/*` takes the Supabase access token as `Bearer`, checked by Supabase Auth on every call; suspended accounts refused; rate limits per user (and per IP for uploads) | `web/lib/supabase/bearer.ts`, `web/lib/api/app-route.ts` |
 | Booking form answers (CNIC, phone) left on the phone | Kept in memory while the booking screen is open, never saved | `booking_cart.dart` |
+| Google / Apple login hijacked | PKCE for the browser flow (verifier in the Keychain / Keystore); Sign in with Apple on iPhone uses a fresh random nonce (SHA-256 to Apple, raw to Supabase) so a stolen token cannot be replayed; suspended accounts are signed out after any login | `auth_repository.dart`, `apple_nonce.dart`, tested |
 | Search text breaking database filters | Characters with meaning in PostgREST filters are removed | `cleanSearch`, tested |
 | Same rules as the website | Password rules, suspended accounts blocked, "already has an account" | `auth_repository.dart`, `validators.dart` |
 | Release signed with a shared key | Real upload key from `android/key.properties` (git-ignored); debug key only for test phones | `android/app/build.gradle.kts` |
@@ -67,8 +68,11 @@ someone else can sign updates. Turn on **Play App Signing** so Google holds the 
 (My tickets offline is built, D-103. The gate scanner is built and works **online only**, D-104. Booking is built, D-105. The fixed QR can be screenshotted and shared like on the web;
 the gate still lets it in only once, D-037.)
 
-**Links into the app (deep links):** use verified Android App Links (`assetlinks.json`) and iOS
-Universal Links on the TickLO domain, not a custom `ticklo://` scheme any app can claim.
+**Links into the app (deep links):** for links that carry anything a stranger could use (tickets,
+orders), use verified Android App Links (`assetlinks.json`) and iOS Universal Links on the TickLO
+domain, not a custom scheme any app can claim. The one exception is the Google / Apple login callback
+`com.bkrtechsolutions.ticklo://login-callback` (D-107): it uses PKCE, so the code in it is useless
+without the verifier kept in `SecureStore`. Flutter's own deep linking is off (Supabase handles that link).
 
 **Push notifications:** a notification may name the event, never contain a QR, ticket link token
 or payment detail.

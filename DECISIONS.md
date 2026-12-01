@@ -1861,3 +1861,28 @@ website. No database change.
   allowBackup false, cleartext off, minSdk 24, targetSdk 36, version 1.0.0 (1). Signed with the
   debug key because no upload key exists yet, so it was only a check and was deleted.
 - The iOS release build (`flutter build ipa`) needs the Apple team set in Xcode first.
+
+## D-107 Google and Apple login in the app (owner request, 2026-12-02)
+
+- The login screen shows **Continue with Google** and **Continue with Apple** above the email form
+  (like the website, D-053). The first login makes the account; suspended accounts are signed out
+  after any kind of login (`ensureNotSuspended`).
+- **Google (Android and iPhone):** Supabase OAuth in the browser, the same Google client the website
+  uses, so nothing new in Google Cloud. It comes back to the app on
+  `com.bkrtechsolutions.ticklo://login-callback` (PKCE; the verifier sits in `SecureStore`, D-102).
+  Native Google Sign-In (account picker without the browser) would need new iOS / Android OAuth
+  clients and the Play signing SHA-1; can be added later.
+- **Apple on iPhone:** Apple's own sheet (`sign_in_with_apple`, Face ID), the identity token goes to
+  Supabase `signInWithIdToken` with a fresh random nonce (SHA-256 to Apple, raw to Supabase). Apple
+  sends the name only on the first login: the app writes it to the profile when it is empty. Uses
+  Apple's own button (design rules) and the "Sign in with Apple" entitlement (`Runner.entitlements`).
+  Apple 4.8 needs this because Google login is offered.
+- **Apple on Android:** the browser flow, like Google.
+- The callback link: URL scheme in Info.plist and an intent filter on Android; Flutter's own deep
+  linking is turned off on both so go_router never tries to open the login link as a page (Supabase's
+  `app_links` handles it).
+- **Needs from the owner (Supabase dashboard, TickLO Production):** add
+  `com.bkrtechsolutions.ticklo://login-callback` to Authentication > URL Configuration > Redirect
+  URLs (without it the browser login ends on the website instead of the app), and add the bundle ID
+  `com.bkrtechsolutions.ticklo` to Authentication > Providers > Apple > Client IDs next to the
+  website's Services ID (without it native Apple tokens are refused).

@@ -18,6 +18,11 @@ abstract final class Env {
   /// Without a trailing slash, so `site('/api/app/orders')` never becomes `//api`.
   static String get siteUrl => _siteUrl.endsWith('/') ? _siteUrl.substring(0, _siteUrl.length - 1) : _siteUrl;
 
+  /// Where Google / Apple login in the browser returns to the app (D-107). Must be in
+  /// Supabase > Authentication > URL Configuration > Redirect URLs, and matches the
+  /// URL scheme in Info.plist and the intent filter in AndroidManifest.xml.
+  static const oauthRedirect = 'com.bkrtechsolutions.ticklo://login-callback';
+
   static bool get isConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   static Uri site(String path) => Uri.parse('$siteUrl$path');

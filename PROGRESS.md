@@ -345,8 +345,9 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
   encryption flag, store kit in `app/store/` (listing, privacy answers, review notes, screenshots,
   release steps), upload key script. Android release build verified (62.5 MB .aab, minimal
   permissions, targetSdk 36); iOS release build waits for the Apple team in Xcode.
-- Next: first store builds (needs disk space, the upload key and the store accounts), then festival
-  booking in the app with offline check-in, then booking in the app
+- Google and Apple login in the app (D-107): Google by Supabase OAuth in the browser (both phones),
+  Apple native on iPhone with a nonce, browser on Android. 111 unit tests.
+- Next: first store builds, then festival booking in the app with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).
 
 ## Change 2026-12-01: modern organizer app shell (D-097)
@@ -759,6 +760,10 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Google / Apple login in the app (D-107), Supabase dashboard (TickLO Production):** (1) Authentication >
+  URL Configuration > Redirect URLs: add `com.bkrtechsolutions.ticklo://login-callback`; (2) Authentication >
+  Providers > Apple > Client IDs: add `com.bkrtechsolutions.ticklo` (comma after the website's Services
+  ID). Then a new APK / iPhone build, and test both buttons on a phone.
 - **Store release (D-106), see `app/store/README.md`:** (1) the Google Play Console and Apple Developer
   accounts already exist (owner, 2026-12-02); (2) free about 5 GB of disk
   (TickLO uses Gradle 9.1.0; the 5.7 GB `~/.gradle/caches/8.11.1` belongs to bo-trygt-hjemme);

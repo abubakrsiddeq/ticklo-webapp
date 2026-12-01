@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/utils/validators.dart';
@@ -8,6 +9,8 @@ import 'package:ticklo/core/widgets/error_box.dart';
 import 'package:ticklo/core/widgets/ticklo_logo.dart';
 import 'package:ticklo/features/auth/data/auth_repository.dart';
 import 'package:ticklo/features/auth/domain/auth_failure.dart';
+import 'package:ticklo/features/auth/presentation/auth_providers.dart';
+import 'package:ticklo/features/auth/presentation/widgets/social_login_buttons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// AUTH-01 login and signup in one screen, switched with a segmented button.
@@ -26,6 +29,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   late bool _signup = widget.startWithSignup;
   bool _busy = false;
+
+  /// Google / Apple login is open in the browser; it finishes when the app is opened again.
+  bool _waitingForBrowser = false;
   bool _showPassword = false;
   String? _error;
   String? _errorCode;
@@ -78,9 +84,69 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  void _showError(AuthFailure e) {
+    if (e.code == 'cancelled') return; // closed the Apple sheet: nothing to say
+    setState(() {
+      _error = e.message;
+      _errorCode = e.code;
+    });
+  }
+
+  Future<void> _google() async {
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      await ref.read(authRepositoryProvider).startGoogleLogin();
+      if (mounted) setState(() => _waitingForBrowser = true);
+    } on AuthFailure catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _apple() async {
+    setState(() {
+      _error = null;
+      _busy = true;
+    });
+    try {
+      final done = await ref.read(authRepositoryProvider).loginWithApple();
+      if (!mounted) return;
+      if (done) {
+        context.go(AppRoutes.events);
+      } else {
+        setState(() => _waitingForBrowser = true);
+      }
+    } on AuthFailure catch (e) {
+      _showError(e);
+    } on Object {
+      setState(() => _error = 'No internet connection. Please try again.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// The browser login came back (the app was opened by the login link).
+  Future<void> _finishBrowserLogin(User user) async {
+    setState(() => _waitingForBrowser = false);
+    try {
+      await ref.read(authRepositoryProvider).ensureNotSuspended(user);
+      if (mounted) context.go(AppRoutes.events);
+    } on AuthFailure catch (e) {
+      _showError(e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    ref.listen(authStateProvider, (previous, next) {
+      final user = next.value;
+      if (_waitingForBrowser && user != null && previous?.value == null) _finishBrowserLogin(user);
+    });
     return Scaffold(
       appBar: AppBar(leading: context.canPop() ? const BackButton() : null),
       body: SafeArea(
@@ -145,6 +211,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
+          SocialLoginButtons(busy: _busy, onGoogle: _google, onApple: _apple),
+          if (_waitingForBrowser) ...[
+            const SizedBox(height: 10),
+            Text(
+              'Finish logging in in the browser. TickLO opens again by itself.',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
+          ],
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text('or with email', style: theme.textTheme.bodySmall),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+          const SizedBox(height: 20),
           SegmentedButton<bool>(
             segments: const [
               ButtonSegment(value: false, label: Text('Log in')),

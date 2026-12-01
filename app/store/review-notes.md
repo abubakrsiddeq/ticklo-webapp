@@ -40,6 +40,7 @@ Account > Event day: scan tickets > the demo event > Main gate, and scan the dem
 Camera: used to scan QR codes at the gate and to photograph a student card.
 Photos: used to pick the payment screenshot.
 Account deletion: Account > Delete my account.
+Login: email and password (demo account above), or Continue with Google / Continue with Apple.
 ```
 
 - **Contact:** your name, phone (+92…) and email.
@@ -57,5 +58,5 @@ instructions with the same two accounts and the same steps as above.
 | Permission texts explain the purpose | Info.plist camera and photos texts |
 | Privacy policy reachable in the app | Account > Privacy policy and Terms of use |
 | No broken features: the app must work for the reviewer | Demo event and accounts above |
-| Login only with email (no Sign in with Apple needed) | The app has no third-party sign-in, so Apple 4.8 does not apply |
+| Google login is offered, so Sign in with Apple must be too (Apple 4.8) | Continue with Apple, Apple's native button on iPhone (D-107) |
 | Export compliance | `ITSAppUsesNonExemptEncryption = NO` (only standard HTTPS) |
