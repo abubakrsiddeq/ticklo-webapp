@@ -1,0 +1,10 @@
+# Copy to android/key.properties (git-ignored) for store builds. Never commit
+# the real file or the .jks keystore, and keep a backup of both somewhere safe:
+# losing the upload key means asking Google to reset it.
+#
+# Create the keystore once (keep it OUTSIDE the repo):
+#   keytool -genkey -v -keystore ~/keys/ticklo-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storePassword=change-me
+keyPassword=change-me
+keyAlias=upload
+storeFile=/Users/you/keys/ticklo-upload.jks

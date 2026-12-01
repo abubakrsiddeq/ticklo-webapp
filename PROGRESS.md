@@ -326,6 +326,10 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
   build could not run: the Mac's disk was full (148 MB free).
 - Structure (D-101): feature-first folders (`core/` + `features/<feature>/data|domain|presentation`),
   package imports, stricter lints, tests mirror `lib/`, VS Code launch config. See `app/README.md`.
+- Security (D-102): login session in Keychain / Keystore, unsafe settings refused, Android backups
+  off, INTERNET permission for release, release signing via key.properties, R8. `app/SECURITY.md`
+  has the rules and a checklist per feature. 29 unit tests, iOS simulator build passes. The Android
+  build (manifest, signing, R8 changes) is not yet verified: the disk filled up again during the build.
 - Next: My tickets with offline QR, gate scanner with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).
 
@@ -743,7 +747,9 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
   can be cleared with `rm -rf ~/.gradle/caches`), then run `flutter doctor --android-licenses`.
   Copy `app/env.example.json` to `app/env.json` with the Supabase URL and anon key from
   `web/.env.local` and run `flutter run --dart-define-from-file=env.json`. For the stores:
-  Google Play Console ($25 once) and Apple Developer Program ($99 a year).
+  Google Play Console ($25 once) and Apple Developer Program ($99 a year). Before the first store
+  build: create the Android upload key (`app/android/key.properties.example`), keep it and its
+  passwords backed up outside the repo, and turn on Play App Signing (D-102).
 - **Modern app shell (D-097):** comes with the same deploy as D-096. On a laptop also try: the
   society switcher, Ctrl K search (type "pay"), Collapse and reload (it stays folded), the account
   menu's Log out, and breadcrumbs inside an event. On the phone: the top bar menus and the sliding

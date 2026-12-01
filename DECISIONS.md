@@ -1726,3 +1726,27 @@ website. No database change.
 - `app/README.md` has a "Where does new code go?" table so new features (tickets, scanner,
   booking) follow the same layout.
 - A shared `.vscode/launch.json` runs the app with `env.json` (F5).
+
+## D-102 Flutter app security baseline (owner request, 2026-12-01)
+
+- `app/SECURITY.md` is the app's security guide: anything inside the app is public, so RLS (38 of
+  38 tables), Postgres functions and Edge Functions keep data safe, never the app. It has a
+  checklist that is part of "done" for every feature.
+- **Login session** (access + refresh token) and the PKCE verifier are kept in iOS Keychain /
+  Android Keystore (`flutter_secure_storage`) instead of Supabase's default SharedPreferences
+  (a plain file). Keychain items are `first_unlock_this_device` (no iCloud sync or restore on
+  another phone) and are wiped on the first start after an install, because iOS keeps them
+  after the app is deleted.
+- **Unsafe settings are refused at start:** a `service_role` JWT or `sb_secret_` key, or a plain
+  `http://` Supabase / site address (local Supabase over http allowed in debug builds only).
+  Supabase debug logging off.
+- **Android:** INTERNET permission added to the main manifest (Flutter only puts it in debug, so
+  release builds had no internet); backups and device transfer off; `usesCleartextTraffic="false"`;
+  release code shrunk and obfuscated (R8); release signing from `android/key.properties`
+  (git-ignored, template `key.properties.example`), debug key only when that file is missing.
+  iOS: App Transport Security stays on with no exceptions.
+- Store builds use `--obfuscate --split-debug-info`.
+- **Offline gate scanner:** the app must never verify the QR HMAC itself (that would ship
+  `QR_SIGNING_SECRET`). Proposed instead: assigned scanners download their event's valid ticket
+  list through a permission-checked RPC and queue check-ins until online. Needs an owner decision
+  before it is built (SECURITY.md).

@@ -1,0 +1,89 @@
+# TickLO app security
+
+Read this before adding a feature. The checklist at the bottom is part of "done".
+
+## The one rule to remember
+
+**Anything inside the app file is public.** Anyone can download the APK/IPA and unpack it, read
+every string in it, change it, and call Supabase directly with their own login. So the app is
+never what keeps data safe. The server is:
+
+| What protects TickLO | Where |
+|---|---|
+| Who can read or change which rows | Row Level Security on every table (38 of 38) in `supabase/migrations` |
+| Money and ticket rules (holds, approval, check-in once) | Postgres functions, atomic, with their own permission checks (D-004) |
+| QR signing secret | Only in the Edge Function and the web server, never in the app (D-037) |
+| Image hashes for duplicate payment proofs | Computed on the server, a phone could lie (D-004) |
+
+The app only gets the **anon / publishable key** and the user's own login. If a feature only
+works when the app "promises" to behave, it is not secure: move the check into a Postgres function
+or Edge Function.
+
+## What the app does today
+
+| Risk | What we do | Where |
+|---|---|---|
+| Someone puts the service role key in `env.json` | The app refuses to start with a `service_role` JWT or an `sb_secret_` key | `lib/core/config/env.dart`, tested |
+| Traffic read on public Wi-Fi | `https` only; plain `http` is refused (local Supabase allowed in debug builds only). Native code: `usesCleartextTraffic="false"`; iOS App Transport Security on (no exceptions) | `env.dart`, `AndroidManifest.xml`, `Info.plist` |
+| Login stolen from the phone's files | Session (access + refresh token) and PKCE verifier in iOS Keychain / Android Keystore, not SharedPreferences | `lib/core/security/` |
+| Login copied to another phone | Keychain: `first_unlock_this_device` (no iCloud sync, no restore elsewhere); Android: backups and device transfer turned off | `secure_store.dart`, `data_extraction_rules.xml` |
+| Old login comes back after reinstall (iOS keeps Keychain items) | Keychain wiped on the first start after an install | `SecureStore.wipeOnFreshInstall` |
+| Tokens in logs | Supabase debug logging off; `avoid_print` lint; never log tokens, emails, phone numbers, CNICs or payment details | `main.dart`, `analysis_options.yaml` |
+| Search text breaking database filters | Characters with meaning in PostgREST filters are removed | `cleanSearch`, tested |
+| Same rules as the website | Password rules, suspended accounts blocked, "already has an account" | `auth_repository.dart`, `validators.dart` |
+| Release signed with a shared key | Real upload key from `android/key.properties` (git-ignored); debug key only for test phones | `android/app/build.gradle.kts` |
+| Reverse engineering | Release Android code shrunk and obfuscated (R8); Dart code obfuscated in store builds (command below) | `build.gradle.kts`, README |
+
+## Store builds
+
+```bash
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env.json
+flutter build ipa       --release --obfuscate --split-debug-info=build/symbols --dart-define-from-file=env.json
+```
+
+Keep `build/symbols` (per version, outside git) to read crash reports. The Android upload key:
+see `android/key.properties.example`. Losing it means asking Google to reset it; leaking it means
+someone else can sign updates. Turn on **Play App Signing** so Google holds the real app key.
+
+## Never put in the app
+
+- `SUPABASE_SERVICE_ROLE_KEY` / any `sb_secret_` key
+- `QR_SIGNING_SECRET`, `CRON_SECRET`, SMTP or Resend keys
+- Any other key that gives more access than a logged-in student has
+
+## Plans for the features still to build
+
+**My tickets offline (next):** QR tokens come from the `ticket-token` Edge Function (already signed
+on the server). Keep them in `SecureStore`, not plain files. Delete them on logout. The fixed QR can
+be screenshotted and shared like on the web, and the gate still lets it in only once.
+
+**Gate scanner offline:** the app must never check the QR signature itself, since that needs
+`QR_SIGNING_SECRET`. Plan instead: an assigned scanner downloads, for its event only, the list of
+valid ticket IDs (or hashes of the tokens) through an RPC that checks it is assigned. It checks codes
+against that list offline, keeps a queue of check-ins in `SecureStore`, and sends them to the atomic
+check-in function when back online. Two offline phones could both let the same ticket in; the
+server records the second as "already used" when it syncs. This needs an owner decision and a
+D-number before it is built.
+
+**Booking in the app:** payment proof uploads go to an Edge Function (or `/api` route) that checks
+the user's JWT, sniffs the file type, limits size to 5 MB and computes the hash on the server, the
+same as `web/lib/payments/manual.ts`. Never trust a hash, type or amount sent by the app.
+
+**Links into the app (deep links):** use verified Android App Links (`assetlinks.json`) and iOS
+Universal Links on the TickLO domain, not a custom `ticklo://` scheme any app can claim.
+
+**Push notifications:** a notification may name the event, never contain a QR, ticket link token
+or payment detail.
+
+## Checklist for every feature
+
+- [ ] Every table or function it uses has RLS / permission checks that work **without** the app
+      (try the call with another user's login)
+- [ ] Money, seats, check-ins and roles are decided in Postgres functions, not in Dart
+- [ ] No secret added to `env.json`, the code or assets
+- [ ] Anything private kept on the phone goes in `SecureStore`, and is deleted on logout
+- [ ] Nothing private printed or logged
+- [ ] User input is checked in the app (for nice messages) **and** on the server (for safety)
+- [ ] Error messages follow the website: login says "Wrong email or password" for both, reset and
+      resend never say whether an email exists
+- [ ] New packages: well known, maintained, version locked in `pubspec.lock`

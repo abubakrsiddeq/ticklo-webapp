@@ -14,7 +14,8 @@ flutter run --dart-define-from-file=env.json
 ```
 
 `env.json` is git-ignored. Without it the app shows "TickLO needs its Supabase settings".
-The anon / publishable key is public by design; never put the service role key in the app.
+The anon / publishable key is public by design. The app refuses to start with a service role /
+secret key or a plain `http://` address (see SECURITY.md).
 
 > If `dart` on your PATH is an older Homebrew version, use Flutter's own:
 > `/usr/local/share/flutter/bin/dart` (or put `/usr/local/share/flutter/bin` first on PATH).
@@ -24,9 +25,11 @@ The anon / publishable key is public by design; never put the service role key i
 | Command | What |
 |---|---|
 | `flutter analyze` | lints and type errors |
-| `flutter test` | unit tests (money, Pakistan time, form rules, search cleaning) |
+| `flutter test` | unit tests (money, Pakistan time, form rules, search cleaning, unsafe settings) |
 | `flutter build ios --simulator --dart-define-from-file=env.json` | iOS simulator build |
 | `flutter build apk --debug --dart-define-from-file=env.json` | Android debug build |
+
+Store builds (obfuscated, signed with the upload key): see [SECURITY.md](SECURITY.md#store-builds).
 
 ## Folder map
 
@@ -42,6 +45,7 @@ lib/
 │   │   ├── app_routes.dart       every screen's path (use these, never type a path)
 │   │   ├── app_router.dart       which path opens which screen
 │   │   └── app_shell.dart        bottom tabs
+│   ├── security/                 SecureStore (Keychain / Keystore), secure login session storage
 │   ├── supabase/                 supabaseClientProvider (the one client)
 │   ├── theme/                    brand colours, light and dark theme
 │   ├── utils/                    formatters (Rs, PKT dates), form validators
@@ -82,6 +86,9 @@ assets/brand/                     logo and app icon (copied from brand/)
 
 ## Code rules
 
+- **Security first: read [SECURITY.md](SECURITY.md)** and tick its checklist for every feature.
+  Anything in the app is public; RLS and Postgres functions keep data safe.
+- Private data on the phone only through `SecureStore`, never SharedPreferences or plain files.
 - Imports are always `package:ticklo/...` (lint `always_use_package_imports`).
 - Screens never call Supabase directly: screen → provider → repository.
 - Repositories get the client from `supabaseClientProvider`, never `Supabase.instance`.

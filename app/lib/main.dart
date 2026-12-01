@@ -5,15 +5,29 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ticklo/app.dart';
 import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/config/not_configured_app.dart';
+import 'package:ticklo/core/security/secure_pkce_storage.dart';
+import 'package:ticklo/core/security/secure_session_storage.dart';
+import 'package:ticklo/core/security/secure_store.dart';
 
 /// Starts Supabase, then the app. Nothing else belongs here.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (!Env.isConfigured) {
-    runApp(const NotConfiguredApp());
+  final problem = Env.problem;
+  if (problem != null) {
+    runApp(NotConfiguredApp(problem: problem));
     return;
   }
-  // The session is stored on the device and refreshed automatically.
-  await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseAnonKey);
+  await SecureStore.wipeOnFreshInstall();
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    publishableKey: Env.supabaseAnonKey,
+    // Login session and PKCE verifier in Keychain / Keystore (SECURITY.md).
+    authOptions: const FlutterAuthClientOptions(
+      localStorage: SecureSessionStorage(),
+      pkceAsyncStorage: SecurePkceStorage(),
+    ),
+    // Supabase's debug logs can contain tokens; keep them off.
+    debug: false,
+  );
   runApp(const ProviderScope(child: TickloApp()));
 }
