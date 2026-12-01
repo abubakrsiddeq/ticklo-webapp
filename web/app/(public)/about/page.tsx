@@ -235,14 +235,24 @@ export default function AboutPage() {
                 </div>
               ))}
             </dl>
-            <a
-              href={COMPANY.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 font-medium text-brand-strong hover:underline"
-            >
-              <Globe className="size-4" aria-hidden /> bkrtechsolutions.com <ExternalLink className="size-3.5" aria-hidden />
-            </a>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+              <a
+                href={COMPANY.productPage}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-brand-strong hover:underline"
+              >
+                <Globe className="size-4" aria-hidden /> TickLO on bkrtechsolutions.com <ExternalLink className="size-3.5" aria-hidden />
+              </a>
+              <a
+                href={COMPANY.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-brand-strong hover:underline"
+              >
+                <Building2 className="size-4" aria-hidden /> About BKR Tech Solutions <ExternalLink className="size-3.5" aria-hidden />
+              </a>
+            </div>
           </div>
 
           <div className="flex flex-col justify-between gap-6 rounded-2xl bg-navy p-6 text-slate-200 sm:p-8">

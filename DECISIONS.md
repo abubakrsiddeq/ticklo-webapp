@@ -1653,3 +1653,12 @@ website. No database change.
 - Checked with a temporary preview page (sample data, removed) in Chromium at 1440 px (sidebar,
   rail, switcher, account menu, search) and 390 px (top bar, bottom bar): no console errors. Not
   yet seen with real data inside an event (needs an organizer login).
+
+## D-098 About page links to TickLO's page on the BKR website (owner request, 2026-12-01)
+
+- BKR Tech Solutions now has a TickLO product page at bkrtechsolutions.com/products/ticklo (plus
+  /products and a case study at /portfolio/ticklo). The About page's company card now shows two
+  links: "TickLO on bkrtechsolutions.com" (the product page) and "About BKR Tech Solutions" (the
+  company homepage). The two sites link to each other, which helps search engines connect TickLO
+  to the company that built it.
+- The URL lives in `COMPANY.productPage` in `web/lib/site.ts`.

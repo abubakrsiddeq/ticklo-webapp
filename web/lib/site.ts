@@ -9,6 +9,8 @@ export const COMPANY = {
   name: "BKR Tech Solutions",
   legalName: "BKR Tech Solutions (SMC-Private) Limited",
   website: "https://bkrtechsolutions.com",
+  /** TickLO's own page on the company site (About links here, D-098). */
+  productPage: "https://bkrtechsolutions.com/products/ticklo",
   secpCuin: "0332540",
   linkedin: "https://www.linkedin.com/company/bkrtechsolutions",
   founder: { name: "Abubakar Siddique", title: "Founder & CEO", linkedin: "https://www.linkedin.com/in/abubakrsiddeq" },
