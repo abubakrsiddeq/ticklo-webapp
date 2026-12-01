@@ -9,14 +9,11 @@ Step by step, in order. Files in this folder:
 | [review-notes.md](review-notes.md) | Review accounts, demo event and the notes for reviewers |
 | [screenshots.md](screenshots.md) | Screenshot sizes and which screens |
 
-## 1. Accounts (start now, they take days)
+## 1. Accounts
 
-- **Google Play Console** ($25 once). As **BKR Tech Solutions (SMC-Private) Limited** (organization
-  account): needs a D-U-N-S number for the company and a company email / website. A *personal*
-  account would first need a closed test with at least 12 testers for 14 days before production.
-- **Apple Developer Program** ($99 a year), also as the organization (D-U-N-S number again; Apple
-  checks it can take 1 to 2 weeks).
-- D-U-N-S: free from Dun & Bradstreet (search "D-U-N-S lookup"); use the exact legal name as SECP.
+Both already exist (Google Play Console and Apple Developer Program, owner, 2026-12-02). If one is a
+*personal* Google account (not an organization), Google first needs a closed test with at least 12
+testers for 14 days before the app can go to production.
 
 ## 2. App identity (already set)
 

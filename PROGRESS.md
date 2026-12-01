@@ -758,8 +758,8 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
-- **Store release (D-106), see `app/store/README.md`:** (1) start the Google Play Console and Apple
-  Developer accounts as the company (D-U-N-S number needed, takes days); (2) free about 5 GB of disk
+- **Store release (D-106), see `app/store/README.md`:** (1) the Google Play Console and Apple Developer
+  accounts already exist (owner, 2026-12-02); (2) free about 5 GB of disk
   (TickLO uses Gradle 9.1.0; the 5.7 GB `~/.gradle/caches/8.11.1` belongs to bo-trygt-hjemme);
   (3) run `app/scripts/create-upload-key.sh` and back up the key and password; (4) make the review
   accounts and demo event from `app/store/review-notes.md`; (5) take the screenshots.
