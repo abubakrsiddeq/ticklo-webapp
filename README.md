@@ -192,6 +192,8 @@ Never commit real values.
 3. **Root directory:** `web` · **Build command:** `npm ci && npm run build` ·
    **Start command:** `npm run start` · Node version 20 or 22+.
 4. Add the environment variables from section 3, then deploy. Every push to the branch redeploys.
+   **After a deploy, restart the Node.js app** (hPanel): on 2026-12-01 the old build kept running
+   until a restart. Check with `curl -X POST https://<site>/api/app/orders` (must answer 401, not 404).
 5. Point your domain and enable SSL (HTTPS is required for the camera scanner and PWA).
 6. **Cron jobs** (hPanel → Advanced → Cron Jobs):
 
