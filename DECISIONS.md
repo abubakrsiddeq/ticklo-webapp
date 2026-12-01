@@ -1904,3 +1904,16 @@ website. No database change.
 - Review notes fix: the demo event must be **public** (the app lists only public events), clearly
   named as a test event.
 - Needs a website deploy and a Node.js restart before submitting to Play.
+
+## D-109 App store review accounts (owner request, 2026-12-02)
+
+- `web/scripts/create-review-accounts.mjs` makes (or resets) two accounts on the project in
+  `web/.env.local` with confirmed emails and new random 16-character passwords, printed once and
+  never saved: `ticklopakistan+review-student@gmail.com` ("App Review Student") and
+  `ticklopakistan+review-gate@gmail.com` ("App Review Gate"). Plus-addresses deliver to the TickLO
+  support inbox, so booking emails to reviewers arrive there; no new mailboxes, nobody else's email.
+- Profile phone is the company number from the Contact page so checkout does not ask the reviewer.
+- Created on TickLO Production on 2026-12-02; both logged in with the anon key as a test. Running the
+  script again gives new passwords (update Play Console / App Store Connect).
+- Still needed for review: the demo society and public demo event, the gate account added to its team
+  as scanner, and one free ticket booked with the student account (app/store/review-notes.md).

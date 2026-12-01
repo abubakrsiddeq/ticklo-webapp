@@ -760,6 +760,9 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Review accounts (D-109):** created on Production 2026-12-02 (`web/scripts/create-review-accounts.mjs`;
+  passwords were given to the owner, not stored). Still to do: demo society + public demo event, gate
+  account as scanner in it, one free ticket booked by the student account.
 - **Before the Play submission (D-108):** deploy the website (privacy policy app section + new public
   `/account-deletion` page) and restart the Node.js app; check https://ticklo.bkrtechsolutions.com/account-deletion opens
   without logging in.
