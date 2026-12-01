@@ -11,7 +11,9 @@ import {
   memberPayload,
   memberToAnswers,
   mergeBuiltins,
+  missingBuiltins,
   ticketFieldsOf,
+  withType,
   type FormField,
 } from "@/lib/registration-form";
 
@@ -77,5 +79,40 @@ describe("ticket forms (D-069)", () => {
       ["name", true],
       ["university", true],
     ]);
+  });
+});
+
+describe("built-in details: change type, delete, add back (D-099)", () => {
+  const uni: FormField = { id: "university", type: "short_text", label: "CNIC as per Govt. of Pakistan", help: "13 digits", required: true, hidden: false, builtin: true };
+
+  it("a built-in detail with a new type becomes an own question with the same label", () => {
+    const f = withType(uni, "cnic");
+    expect(f.id).not.toBe("university");
+    expect(f.id).toMatch(/^f_[a-z0-9]+$/);
+    expect(f).toMatchObject({ type: "cnic", label: uni.label, help: "13 digits", required: true, hidden: false });
+    expect(f.builtin).toBeUndefined();
+    expect(checkForm({ member: [f], team: [] }, "ticket")).toBeNull();
+  });
+
+  it("once people answered, the new question is optional", () => {
+    expect(withType(uni, "cnic", true).required).toBe(false);
+  });
+
+  it("an own question keeps its id; choice types get a first option", () => {
+    const own: FormField = { id: "f_abc", type: "short_text", label: "Shirt size", required: false, hidden: false };
+    expect(withType(own, "select")).toMatchObject({ id: "f_abc", type: "select", options: ["Option 1"] });
+    expect(withType({ ...own, type: "select", options: ["S", "M"] }, "multi").options).toEqual(["S", "M"]);
+    expect(withType({ ...own, type: "select", options: ["S"] }, "number").options).toBeUndefined();
+  });
+
+  it("lists the deleted built-in details to add back, visible and optional", () => {
+    const ticket = DEFAULT_TICKET_FIELDS.filter((f) => f.id !== "university" && f.id !== "email");
+    expect(missingBuiltins(ticket, "ticket").map((f) => [f.id, f.hidden, f.required])).toEqual([
+      ["university", false, false],
+      ["email", false, false],
+    ]);
+    expect(missingBuiltins(DEFAULT_TICKET_FIELDS, "ticket")).toEqual([]);
+    const comp = DEFAULT_FORM.member.filter((f) => f.id !== "phone");
+    expect(missingBuiltins(comp, "competition").map((f) => f.id)).toEqual(["phone"]);
   });
 });

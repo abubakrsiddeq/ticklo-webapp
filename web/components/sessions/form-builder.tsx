@@ -15,7 +15,9 @@ import {
   TICKET_TEMPLATES,
   asForm,
   looksSensitive,
+  missingBuiltins,
   newFieldId,
+  withType,
   type Answers,
   type FieldType,
   type FormField,
@@ -76,6 +78,13 @@ export function FormBuilder({
     setScope(scope, [...value[scope], f]);
     setOpen(f.id);
   };
+  // D-099: a built-in detail with a new type becomes an own question (new id)
+  const changeType = (scope: Scope, f: FormField, type: FieldType) => {
+    const next = withType(f, type, locked);
+    setScope(scope, value[scope].map((x) => (x.id === f.id ? next : x)));
+    if (open === f.id) setOpen(next.id);
+  };
+  const addBack = (f: FormField) => setScope("member", [...value.member, f]);
   const remove = (scope: Scope, id: string) =>
     setScope(
       scope,
@@ -125,14 +134,24 @@ export function FormBuilder({
           nameLocked={!ticket}
           onToggle={() => setOpen(open === f.id ? null : f.id)}
           onChange={(c) => update(scope, f.id, c)}
+          onType={(t) => changeType(scope, f, t)}
           onUp={() => move(scope, i, -1)}
           onDown={() => move(scope, i, 1)}
           onRemove={() => remove(scope, f.id)}
         />
       ))}
-      <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => add(scope)} disabled={total >= MAX_FIELDS}>
-        <Plus /> Add field
-      </Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={() => add(scope)} disabled={total >= MAX_FIELDS}>
+          <Plus /> Add field
+        </Button>
+        {scope === "member"
+          ? missingBuiltins(value.member, mode).map((b) => (
+              <Button key={b.id} type="button" variant="ghost" size="sm" onClick={() => addBack(b)} disabled={total >= MAX_FIELDS}>
+                <Plus /> {b.label}
+              </Button>
+            ))
+          : null}
+      </div>
     </div>
   );
 
@@ -142,7 +161,7 @@ export function FormBuilder({
       {locked ? (
         <p className="flex items-start gap-2 rounded-lg bg-warning-soft p-2 text-xs text-navy">
           <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          {ticket ? "Tickets are sold" : "People have registered"}: you can add optional fields, rename and hide fields, but not remove fields, change their type or make them required.
+          {ticket ? "Tickets are sold" : "People have registered"}: you can add optional fields, rename and hide fields, but not delete fields, change their type or make them required.
         </p>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
@@ -166,8 +185,8 @@ export function FormBuilder({
       )}
 
       {ticket
-        ? section("member", "Asked for every ticket holder", "Built-in details are hidden until you turn them on (then the buyer fills them for each ticket). Add your own questions too.")
-        : section("member", solo ? "Asked from the participant" : "Asked for every participant", "Name is always asked. Mobile, university, email and roll no come built in – rename, hide or make them optional.")}
+        ? section("member", "Asked for every ticket holder", "Built-in details are hidden until you turn them on (then the buyer fills them for each ticket). Rename them, change their type or delete the ones you do not need. Add your own questions too.")
+        : section("member", solo ? "Asked from the participant" : "Asked for every participant", "Name is always asked. Mobile, university, email and roll no come built in: rename them, change their type, make them optional or delete them.")}
       {ticket ? null : section("team", solo ? "Extra questions (asked once)" : "Asked once per team", solo ? "e.g. how they heard about it." : "e.g. project idea, GitHub link, coach's name.")}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -205,6 +224,7 @@ function FieldRow({
   nameLocked,
   onToggle,
   onChange,
+  onType,
   onUp,
   onDown,
   onRemove,
@@ -218,11 +238,13 @@ function FieldRow({
   nameLocked: boolean;
   onToggle: () => void;
   onChange: (c: Partial<FormField>) => void;
+  onType: (t: FieldType) => void;
   onUp: () => void;
   onDown: () => void;
   onRemove: () => void;
 }) {
   const isName = f.id === "name" && nameLocked;
+  // the person's name stays text (it goes on the ticket or the team list)
   const existing = Boolean(savedField);
   // once people registered, a field may only be required if it already was
   const canRequire = savedField === undefined || Boolean(savedField && savedField.required && !savedField.hidden);
@@ -243,8 +265,8 @@ function FieldRow({
         <NativeSelect
           aria-label="Field type"
           value={f.type}
-          disabled={Boolean(f.builtin) || existing}
-          onChange={(e) => onChange({ type: e.target.value as FieldType, options: ["select", "multi"].includes(e.target.value) ? (f.options?.length ? f.options : ["Option 1"]) : undefined })}
+          disabled={f.id === "name" || existing}
+          onChange={(e) => onType(e.target.value as FieldType)}
           className="h-9 w-auto min-w-0 basis-40"
         >
           {FIELD_TYPES.map((t) => (
@@ -276,7 +298,7 @@ function FieldRow({
           <Button type="button" size="icon-sm" variant="ghost" aria-label={open ? "Fewer settings" : "More settings"} onClick={onToggle}>
             {open ? <ChevronUp /> : <ChevronDown />}
           </Button>
-          {f.builtin || existing ? null : (
+          {isName || existing ? null : (
             <Button type="button" size="icon-sm" variant="ghost" aria-label={`Delete ${f.label || "field"}`} onClick={onRemove}>
               <Trash2 />
             </Button>

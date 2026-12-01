@@ -1662,3 +1662,23 @@ website. No database change.
   company homepage). The two sites link to each other, which helps search engines connect TickLO
   to the company that built it.
 - The URL lives in `COMPANY.productPage` in `web/lib/site.ts`.
+
+## D-099 Built-in form details can change type or be deleted (owner request, 2026-12-01)
+
+- In the ticket and registration form builders, the built-in details (University, Mobile number,
+  Email, Roll / student ID, and Name on ticket forms) now have a **delete** button, and their
+  **type can be changed** like any other field. Example: an organizer renamed "University" to
+  "CNIC as per Govt. of Pakistan" and could not make it a CNIC field.
+- A built-in detail fills the ticket's or member's own columns (holder_university, phone…), so
+  the database still keeps its type. When its type changes, the builder turns it into the
+  organizer's **own question**: same label, help text, required / optional and place, a new id.
+  No database change.
+- **Name** keeps its type (it goes on the ticket and the team list). On a competition form it can
+  still not be deleted (always asked and required); on a ticket form deleting it means the
+  buyer's name goes on the ticket, as when it is hidden.
+- A deleted built-in detail (or one turned into an own question) shows as a **"+ University"**
+  style button next to "Add field", to add it back (shown, optional).
+- Once tickets are sold or people registered, nothing changes: fields already saved can only be
+  renamed or hidden, not deleted or given a new type (their answers exist).
+- Helpers `withType` and `missingBuiltins` in `lib/registration-form.ts` (unit tests in
+  `tests/unit/registration-form.test.ts`).

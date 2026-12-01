@@ -471,3 +471,35 @@ export function mergeBuiltins(lists: FormField[][]): FormField[] {
     return best ?? { ...DEFAULT_TICKET_FIELDS.find((f) => f.id === id)! };
   }).filter((f) => !f.hidden);
 }
+
+// ---------------------------------------------------------------------------
+// D-099: built-in details can change type or be deleted in the builder
+// ---------------------------------------------------------------------------
+
+/** Field types with options to fill in. */
+const withOptions = (t: FieldType) => t === "select" || t === "multi";
+
+/**
+ * A field with a new type. A built-in detail keeps its type in the database (it fills the
+ * ticket's or member's own columns), so it turns into the organizer's own question: same label,
+ * help and place, a new id. Once people answered (locked), a new field must be optional.
+ */
+export function withType(f: FormField, type: FieldType, locked = false): FormField {
+  const options = withOptions(type) ? (f.options?.length ? f.options : ["Option 1"]) : undefined;
+  if (!f.builtin) return { ...f, type, options };
+  return {
+    id: newFieldId(),
+    type,
+    label: f.label,
+    ...(f.help ? { help: f.help } : {}),
+    required: locked ? false : f.required,
+    hidden: f.hidden,
+    options,
+  };
+}
+
+/** Built-in details missing from a form (deleted or turned into own questions), to add back. */
+export function missingBuiltins(fields: FormField[], mode: "competition" | "ticket"): FormField[] {
+  const defaults = mode === "ticket" ? DEFAULT_TICKET_FIELDS : DEFAULT_FORM.member.filter((f) => f.builtin);
+  return defaults.filter((d) => !fields.some((f) => f.id === d.id)).map((d) => ({ ...d, required: false, hidden: false }));
+}
