@@ -147,10 +147,10 @@ export function EventForm({
       {format === "festival" ? (
         // D-062: no festival-wide capacity or per-order limit – each session gets its own seats
         <div className="grid gap-4 sm:grid-cols-3">
-          <FormField id="visibility" label="Visibility" hint="Seats are set per session on the next step." error={errors.visibility?.message} required>
+          <FormField id="visibility" label="Who can find this event?" hint="Seats are set per session on the next step." error={errors.visibility?.message} required>
             <NativeSelect {...fieldAria("visibility", errors.visibility?.message)} {...form.register("visibility")}>
-              <option value="public">Public – listed on TickLO</option>
-              <option value="link_only">Link only – not listed</option>
+              <option value="public">Public: anyone can find it on TickLO</option>
+              <option value="link_only">Hidden: only people with the link</option>
             </NativeSelect>
           </FormField>
         </div>
@@ -168,10 +168,10 @@ export function EventForm({
           <FormField id="max_tickets_per_order" label="Max tickets per order" error={errors.max_tickets_per_order?.message} required>
             <Input type="number" inputMode="numeric" min={1} max={20} {...fieldAria("max_tickets_per_order", errors.max_tickets_per_order?.message)} {...form.register("max_tickets_per_order", { shouldUnregister: true })} />
           </FormField>
-          <FormField id="visibility" label="Visibility" error={errors.visibility?.message} required>
+          <FormField id="visibility" label="Who can find this event?" error={errors.visibility?.message} required>
             <NativeSelect {...fieldAria("visibility", errors.visibility?.message)} {...form.register("visibility")}>
-              <option value="public">Public – listed on TickLO</option>
-              <option value="link_only">Link only – not listed</option>
+              <option value="public">Public: anyone can find it on TickLO</option>
+              <option value="link_only">Hidden: only people with the link</option>
             </NativeSelect>
           </FormField>
         </div>

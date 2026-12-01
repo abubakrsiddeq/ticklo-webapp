@@ -14,7 +14,7 @@ export function PrintSubnav({ base, eventId, active }: { base: string; eventId: 
     </Link>
   );
   return (
-    <nav className="flex flex-wrap items-center gap-2" aria-label="Printed tickets">
+    <nav className="flex flex-wrap items-center gap-2" aria-label="Paper tickets">
       {item(base, "Batches", active === "batches")}
       {item(`${base}/sales`, "Sales & cash", active === "sales")}
       <Link href={`/sell/${eventId}`} className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm text-brand-strong hover:underline">

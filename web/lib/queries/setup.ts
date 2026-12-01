@@ -44,8 +44,8 @@ export async function getSetupSteps(event: { id: string; status: string; format:
   };
   const submit: SetupStep = {
     key: "submit",
-    label: "Submit for approval",
-    detail: event.status === "pending_review" ? "Waiting for TickLO" : event.status === "rejected" ? "Fix and submit again" : "TickLO checks every event before it goes live",
+    label: "Send for approval",
+    detail: event.status === "pending_review" ? "Waiting for TickLO" : event.status === "rejected" ? "Fix it and send again" : "TickLO checks every event before it goes live",
     done: submitted,
     href: `${base}/edit`,
   };

@@ -28,7 +28,7 @@ export default async function NewPrintedTicketsPage({ params }: { params: Promis
   return (
     <div className="grid gap-4">
       <Link href={base} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
-        <ArrowLeft className="size-4" aria-hidden /> Printed tickets
+        <ArrowLeft className="size-4" aria-hidden /> Paper tickets
       </Link>
       <PrintWizard
         orgSlug={org.slug}

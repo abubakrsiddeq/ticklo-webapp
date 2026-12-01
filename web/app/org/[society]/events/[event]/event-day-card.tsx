@@ -52,7 +52,7 @@ export function EventDayCard({
             mode="desk"
             eventName={eventName}
             link={desk}
-            who="Organizers and the sellers you add in Printed tickets → Sales."
+            who="Organizers and the sellers you add in Paper tickets → Sales and cash."
             guideHref={`${base}/guide?mode=desk`}
             canOpen={canOpen}
           />
@@ -61,9 +61,9 @@ export function EventDayCard({
             <p className="flex items-center gap-2 font-semibold text-navy">
               <Store className="size-5 text-amber-500" aria-hidden /> At the desk
             </p>
-            <p>Selling paper tickets at the venue? Create them in Printed tickets. The desk link shows up here then.</p>
+            <p>Selling paper tickets at the venue? Create them in Paper tickets. The desk link shows up here then.</p>
             <Link href={`${base}/print`} className="font-semibold text-brand-strong hover:underline">
-              Printed tickets
+              Paper tickets
             </Link>
           </div>
         )}

@@ -98,11 +98,11 @@ export default async function EditEventPage({
           <CardContent className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-semibold text-navy">Ready to go live?</p>
-              <p className="text-sm text-muted-foreground">TickLO approves every event before it is published (ORG-06).</p>
+              <p className="text-sm text-muted-foreground">TickLO checks every event before it goes live. Most events are checked within a day.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <ActionButton variant="brand" action={submitEvent.bind(null, org.slug, event.id)}>
-                Submit for approval
+                Send for approval
               </ActionButton>
               <ActionButton
                 variant="ghost"

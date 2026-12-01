@@ -12,7 +12,7 @@ import { formatPKR, formatShortDateTime } from "@/lib/format";
 import { serverNow } from "@/lib/time";
 import { PrintSubnav } from "@/components/print/print-subnav";
 
-export const metadata: Metadata = { title: "Printed tickets" };
+export const metadata: Metadata = { title: "Paper tickets" };
 
 /** PRT-10: printed (paper) tickets of an event. */
 export default async function PrintedTicketsPage({ params }: { params: Promise<{ society: string; event: string }> }) {
@@ -34,7 +34,7 @@ export default async function PrintedTicketsPage({ params }: { params: Promise<{
     event.status === "cancelled"
       ? "This event is cancelled."
       : event.status !== "published"
-        ? "Printed tickets can be made once TickLO has approved the event."
+        ? "Paper tickets can be made once TickLO has approved the event."
         : ended
           ? "This event has ended."
           : null;

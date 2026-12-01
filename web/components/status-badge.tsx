@@ -24,7 +24,7 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
   // events
   draft: { label: "Draft", tone: "neutral" },
   pending_review: { label: "Waiting for approval", tone: "info" },
-  published: { label: "Published", tone: "success" },
+  published: { label: "Live", tone: "success" },
   // societies
   pending: { label: "Pending approval", tone: "info" },
   suspended: { label: "Suspended", tone: "danger" },
