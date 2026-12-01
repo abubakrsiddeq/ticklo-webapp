@@ -1599,3 +1599,56 @@ features stay; only the way to reach them changes. No database change.
 - Pure helpers in `lib/org-nav.ts` (unit tests `tests/unit/org-nav.test.ts`), the cached query
   `lib/queries/org-nav.ts` (events and payments waiting, shared by the layouts and the dashboard in
   one request) and the components in `components/org/org-nav.tsx`.
+
+## D-097 Modern organizer app shell (owner request, 2026-12-01)
+
+Builds on D-096. The organizer dashboard now looks and behaves like an app, not a page of the
+website. No database change.
+
+- **Own app shell:** `/org/<society>/...` no longer shows the website header and footer. The
+  sidebar runs the full height on the left edge and the page is white. `/org` (My societies) and
+  `/org/new` keep the website header (route group `app/org/(site)`, same URLs). The admin
+  announcement banner still shows, above the page.
+- **Light sidebar** (`#F7F9FB`, hairline border) instead of a navy one: navy sidebars read as
+  older admin templates; navy stays for headings and the money card.
+  - Top: **society switcher** (logo, name; menu lists every society the person runs with their
+    role, Your public page, Register a society, TickLO website). An admin working in a society they
+    are not a member of sees it there too.
+  - **Search** button (Ctrl K / Cmd K anywhere).
+  - Society pages, then **Your events** with a small poster thumbnail (or the format emoji) and a
+    status dot: green Live, amber Waiting for approval, grey Draft, red Sent back. A red badge
+    replaces the dot when payments wait. The open event expands into Overview, Setup, Sales,
+    Report (short fade-in).
+  - Bottom: Need help? WhatsApp us, the **account menu** (My profile, My tickets, Admin for admins,
+    Help on WhatsApp, TickLO website, Log out) and **Collapse**.
+- **Active item:** soft green background, green icon and a thin green bar on the left (no bar on
+  the nested event groups, where the indent line already shows the level). Icons 20 px, labels
+  14 px.
+- **Collapse to an icon rail** (72 px) with tooltips; the choice is kept in the `ticklo_sidebar`
+  cookie (1 year) so the server draws the right width on the first paint, no jump. The cookie name
+  lives in `lib/org-nav.ts`: a constant exported from a `"use client"` file is a client reference
+  on the server, so the layout could not read it (found in the visual check).
+- **Top bar** (sticky, blurred white): breadcrumbs on desktop ("Society › Event › Sales ›
+  Payments", each step a link, the page you are on in bold) and New event outside an event.
+  Phones: society switcher, search and the account menu. Inside an event on phones the
+  "← All events" and Switch event row stays; desktop has the breadcrumbs instead.
+- **Search (command palette):** jumps to the open event's pages (with the Event day guide), every
+  event, events with payments to check, the society pages, Create a new event, your public page
+  and WhatsApp help. Every typed word must match the name or a few extra words (e.g. "jazzcash"
+  finds Payment accounts for owners, "volunteers" finds Team and the Event day guide). Arrow keys,
+  Enter, Esc. No new library.
+- **Flat cards in the shell:** only the shadow part of `shadow-card` is replaced (`--tw-shadow`),
+  so a card keeps its own ring colour; boxes without a ring get a hairline border so they do not
+  melt into the white page. Public pages are unchanged.
+- **Dashboard home:** "Good morning / afternoon / evening, <first name>" (Pakistan time) and an
+  **At a glance** bento: a big navy card with the money collected (online + paper cash received)
+  for live events and those that ended in the last 7 days, and tiles for tickets sold, payments to
+  check (red, opens that event's Payments), live events and drafts. Shown once the society has had
+  an event live; before that "How TickLO works" shows instead.
+- **Phone bottom bar:** a green pill slides to the open tab (300 ms, off with reduced motion).
+- Simple English: the "Review baqi" labels on the Payments tab and the live numbers are now "To
+  check" and "Payments to check". The order status badge "Review mein hai" stays: students see it
+  too and it comes from the requirements.
+- Checked with a temporary preview page (sample data, removed) in Chromium at 1440 px (sidebar,
+  rail, switcher, account menu, search) and 390 px (top bar, bottom bar): no console errors. Not
+  yet seen with real data inside an event (needs an organizer login).

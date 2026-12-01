@@ -317,6 +317,20 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-12-01: modern organizer app shell (D-097)
+- The society dashboard is its own app: no website header or footer, full-height light sidebar,
+  white page with flat cards. `/org` and `/org/new` keep the website header.
+- Sidebar: society switcher, search (Ctrl K), society pages, Your events with poster thumbnails and
+  status dots, the open event's 4 groups, WhatsApp help, account menu (profile, tickets, log out),
+  Collapse to an icon rail (remembered in a cookie).
+- Top bar with breadcrumbs (desktop); society switcher, search and account on phones. Search box
+  jumps to pages, events and actions.
+- Dashboard: greeting and an At a glance bento (money collected, tickets sold, payments to check,
+  live events, drafts). Bottom bar pill slides to the open tab.
+- No migration. Unit tests in `tests/unit/org-nav.test.ts` (17 in total). Typecheck, lint, all 187
+  unit tests and the production build pass. Seen in Chromium with sample data at 1440 px and 390 px;
+  not yet with a real organizer login.
+
 ## Change 2026-12-01: easier organizer dashboard (D-096)
 - **Desktop:** left sidebar (society, its pages, Your events with the open event's 4 groups, New
   event, WhatsApp help). **Phones:** bottom bar (society pages, or the event's 4 groups inside an
@@ -713,6 +727,10 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 (things only you can provide – the app runs with placeholders until then)
+- **Modern app shell (D-097):** comes with the same deploy as D-096. On a laptop also try: the
+  society switcher, Ctrl K search (type "pay"), Collapse and reload (it stays folded), the account
+  menu's Log out, and breadcrumbs inside an event. On the phone: the top bar menus and the sliding
+  pill in the bottom bar.
 - **Easier dashboard (D-096):** deploy the new web build (no migration). Then log in as an organizer
   and check on a laptop (sidebar, badges, Overview next step on a draft, a live event and an ended
   one) and on your phone (bottom bar, Switch event, the bottom of the page is not hidden under the
