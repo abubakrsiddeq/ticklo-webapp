@@ -4,6 +4,7 @@
 .idea/
 .vscode/*
 !.vscode/extensions.json
+!.vscode/launch.json
 
 # Env files: never commit secrets (examples are allowed)
 .env

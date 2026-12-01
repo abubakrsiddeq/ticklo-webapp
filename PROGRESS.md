@@ -324,6 +324,8 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
   dark), app icon and name.
 - Checks: `flutter analyze` clean, 19 unit tests pass, iOS simulator build passes. The Android
   build could not run: the Mac's disk was full (148 MB free).
+- Structure (D-101): feature-first folders (`core/` + `features/<feature>/data|domain|presentation`),
+  package imports, stricter lints, tests mirror `lib/`, VS Code launch config. See `app/README.md`.
 - Next: My tickets with offline QR, gate scanner with offline check-in, then booking in the app
   (needs payment proof upload and booking emails reachable from the app, D-100).
 

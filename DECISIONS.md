@@ -1710,3 +1710,19 @@ website. No database change.
   gate scanner with offline check-in (left to the app in D-021), then booking in the app.
 - App icon from `brand/icon/ticklo-app-icon-1024.png`; Android adaptive icon uses the ticket on
   transparent over brand green `#0F9D58`. App name "TickLO" on both platforms.
+
+## D-101 Flutter app folder structure (owner request, 2026-12-01)
+
+- Before building more of the app, it was reorganised feature-first: `lib/core/` (config, router,
+  supabase, theme, utils, widgets) for shared code, and `lib/features/<feature>/` with three layers:
+  `data/` (repositories, the only code that talks to Supabase), `domain/` (models and errors, one
+  per file) and `presentation/` (`<feature>_providers.dart`, `screens/`, `widgets/`).
+- Screens go through providers to repositories; repositories get the client from one
+  `supabaseClientProvider` so tests can swap it.
+- All screen paths live in `AppRoutes`; `main.dart` only starts Supabase, `app.dart` holds the
+  MaterialApp; the bottom tabs are `AppShell`.
+- Lints added: package imports only, sorted imports, single quotes, final locals, unawaited
+  futures, strict casts. Line width 120. Tests mirror `lib/`.
+- `app/README.md` has a "Where does new code go?" table so new features (tickets, scanner,
+  booking) follow the same layout.
+- A shared `.vscode/launch.json` runs the app with `env.json` (F5).

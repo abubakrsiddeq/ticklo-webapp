@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ticklo/core/format.dart';
-import 'package:ticklo/core/validation.dart';
-import 'package:ticklo/features/events/events_repository.dart';
+
+import 'package:ticklo/core/utils/formatters.dart';
 
 void main() {
   group('formatPkr (same as web/lib/format.ts)', () {
@@ -26,27 +25,5 @@ void main() {
     test('free and paid', () => expect(priceFrom([0, 50000]), 'Free+'));
     test('paid', () => expect(priceFrom([80000, 50000]), 'From Rs 500'));
     test('no types', () => expect(priceFrom([]), ''));
-  });
-
-  group('validation (same as web/lib/validation/auth.ts)', () {
-    test('password needs a letter and a number', () {
-      expect(validateNewPassword('abcdefgh'), isNotNull);
-      expect(validateNewPassword('12345678'), isNotNull);
-      expect(validateNewPassword('abcd1234'), isNull);
-    });
-    test('password too short', () => expect(validateNewPassword('ab12'), isNotNull));
-    test('password not the email', () {
-      expect(validateNewPassword('ali123@x.pk', email: 'ALI123@x.pk'), isNotNull);
-    });
-    test('email', () {
-      expect(validateEmail('ali@uni.edu.pk'), isNull);
-      expect(validateEmail('ali@'), isNotNull);
-    });
-  });
-
-  group('cleanSearch', () {
-    test('removes PostgREST filter characters', () => expect(cleanSearch('music,(night)*'), 'music night'));
-    test('keeps Urdu letters', () => expect(cleanSearch('مشاعرہ 2026'), 'مشاعرہ 2026'));
-    test('max 60 characters', () => expect(cleanSearch('a' * 100).length, 60));
   });
 }

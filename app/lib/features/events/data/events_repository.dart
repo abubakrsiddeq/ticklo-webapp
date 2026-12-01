@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'event.dart';
+import 'package:ticklo/core/supabase/supabase_provider.dart';
+import 'package:ticklo/features/events/domain/event_details.dart';
+import 'package:ticklo/features/events/domain/event_summary.dart';
+import 'package:ticklo/features/events/domain/ticket_type.dart';
 
 const _eventCardSelect = '''
   id, slug, name, poster_url, venue, starts_at, ends_at, status, visibility, format,
@@ -35,11 +38,7 @@ class EventsRepository {
   }
 
   Future<EventDetails?> details(String eventId) async {
-    final row = await _db
-        .from('events')
-        .select('$_eventCardSelect, description')
-        .eq('id', eventId)
-        .maybeSingle();
+    final row = await _db.from('events').select('$_eventCardSelect, description').eq('id', eventId).maybeSingle();
     if (row == null) return null;
 
     final (types, availabilityRows) = await (
@@ -75,29 +74,8 @@ class EventsRepository {
 
 /// Remove characters that have meaning in PostgREST filters (same as the web).
 String cleanSearch(String q) {
-  final cleaned = q
-      .replaceAll(RegExp(r"[^\p{L}\p{N}\s'-]", unicode: true), ' ')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
+  final cleaned = q.replaceAll(RegExp(r"[^\p{L}\p{N}\s'-]", unicode: true), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   return String.fromCharCodes(cleaned.runes.take(60));
 }
 
-final eventsRepositoryProvider = Provider((ref) => EventsRepository(Supabase.instance.client));
-
-final eventSearchProvider = NotifierProvider<EventSearch, String>(EventSearch.new);
-
-class EventSearch extends Notifier<String> {
-  @override
-  String build() => '';
-
-  void set(String value) => state = value;
-}
-
-final upcomingEventsProvider = FutureProvider<List<EventSummary>>((ref) {
-  final search = ref.watch(eventSearchProvider);
-  return ref.watch(eventsRepositoryProvider).upcoming(search: search);
-});
-
-final eventDetailsProvider = FutureProvider.family<EventDetails?, String>((ref, id) {
-  return ref.watch(eventsRepositoryProvider).details(id);
-});
+final eventsRepositoryProvider = Provider((ref) => EventsRepository(ref.watch(supabaseClientProvider)));

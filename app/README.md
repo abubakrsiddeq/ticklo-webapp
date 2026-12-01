@@ -16,8 +16,6 @@ flutter run --dart-define-from-file=env.json
 `env.json` is git-ignored. Without it the app shows "TickLO needs its Supabase settings".
 The anon / publishable key is public by design; never put the service role key in the app.
 
-In VS Code add `"args": ["--dart-define-from-file=env.json"]` to the launch configuration.
-
 > If `dart` on your PATH is an older Homebrew version, use Flutter's own:
 > `/usr/local/share/flutter/bin/dart` (or put `/usr/local/share/flutter/bin` first on PATH).
 
@@ -32,23 +30,77 @@ In VS Code add `"args": ["--dart-define-from-file=env.json"]` to the launch conf
 
 ## Folder map
 
+Feature-first: everything for one feature sits in one folder, split into three layers.
+
 ```
 lib/
-├── main.dart                 starts Supabase, then the app
-├── core/                     env, theme (brand colours), router, formatting, form rules, shared widgets
+├── main.dart                     starts Supabase, then the app (nothing else)
+├── app.dart                      MaterialApp: theme + router
+├── core/                         shared by every feature, knows no feature
+│   ├── config/                   env.dart (settings from env.json), screen shown without them
+│   ├── router/
+│   │   ├── app_routes.dart       every screen's path (use these, never type a path)
+│   │   ├── app_router.dart       which path opens which screen
+│   │   └── app_shell.dart        bottom tabs
+│   ├── supabase/                 supabaseClientProvider (the one client)
+│   ├── theme/                    brand colours, light and dark theme
+│   ├── utils/                    formatters (Rs, PKT dates), form validators
+│   └── widgets/                  one shared widget per file (logo, poster, error box…)
 └── features/
-    ├── auth/                 login + signup (same rules and messages as the website)
-    ├── events/               events list with search, event page with ticket types
-    ├── tickets/              My tickets (next milestone)
-    └── account/              profile, links to the website, log out
-assets/brand/                 logo and app icon (copied from brand/)
+    ├── auth/                     login, signup, who is logged in
+    ├── events/                   events list, event page
+    ├── tickets/                  My tickets (next: offline QR)
+    └── account/                  profile, links to the website, log out
+
+Inside a feature:
+    data/                         repositories: the only code that talks to Supabase,
+                                  plus their Provider
+    domain/                       models (one per file) and errors; plain Dart,
+                                  no Flutter widgets, no Supabase calls
+    presentation/
+        <feature>_providers.dart  state the screens watch (Riverpod)
+        screens/                  one file per full screen, named *_screen.dart
+        widgets/                  pieces used only by this feature's screens
+
+test/                             mirrors lib/ (test/core/utils/formatters_test.dart
+                                  tests lib/core/utils/formatters.dart)
+assets/brand/                     logo and app icon (copied from brand/)
 ```
+
+## Where does new code go?
+
+| Adding… | Put it in |
+|---|---|
+| A new screen | `features/<feature>/presentation/screens/<name>_screen.dart`, its path in `app_routes.dart`, the route in `app_router.dart` |
+| A Supabase query or `rpc` / Edge Function call | a method on the feature's repository in `data/` |
+| A model for a table or RPC result | `features/<feature>/domain/<name>.dart` |
+| State a screen watches | `features/<feature>/presentation/<feature>_providers.dart` |
+| A widget used by one feature | that feature's `presentation/widgets/` |
+| A widget used by two or more features | `core/widgets/` |
+| A helper without UI (formatting, checks) | `core/utils/` with a test in `test/core/utils/` |
+| A whole new area (scanner, booking) | a new folder in `features/` with the same three layers |
+
+## Code rules
+
+- Imports are always `package:ticklo/...` (lint `always_use_package_imports`).
+- Screens never call Supabase directly: screen → provider → repository.
+- Repositories get the client from `supabaseClientProvider`, never `Supabase.instance`.
+- Navigation uses `AppRoutes`, never a typed path string.
+- One widget or model per file, file name = class name in snake_case (a Notifier sits next to
+  its provider).
+- `flutter analyze` clean and `flutter test` passing before every commit; format with
+  `dart format lib test` (line width 120, set in `analysis_options.yaml`).
+
+## VS Code
+
+The repo has `.vscode/launch.json`: pick **TickLO app (debug)** in Run and Debug and press F5.
+It passes `env.json` for you.
 
 ## Rules shared with the website
 
 - Money is paisa (integer), shown as `Rs 1,500`. Times are UTC, shown in Pakistan time (PKT).
-  `lib/core/format.dart` matches `web/lib/format.ts`.
-- Form rules in `lib/core/validation.dart` match `web/lib/validation/auth.ts`.
+  `lib/core/utils/formatters.dart` matches `web/lib/format.ts`.
+- Form rules in `lib/core/utils/validators.dart` match `web/lib/validation/auth.ts`.
 - No em dashes in any text (D-058).
 
 ## App icon

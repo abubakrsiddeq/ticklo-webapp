@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ticklo/core/config/env.dart';
+import 'package:ticklo/core/router/app_routes.dart';
+import 'package:ticklo/core/utils/validators.dart';
+import 'package:ticklo/core/widgets/error_box.dart';
+import 'package:ticklo/core/widgets/ticklo_logo.dart';
+import 'package:ticklo/features/auth/data/auth_repository.dart';
+import 'package:ticklo/features/auth/domain/auth_failure.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../../core/env.dart';
-import '../../core/validation.dart';
-import '../../core/widgets.dart';
-import 'auth_repository.dart';
 
 /// AUTH-01 login and signup in one screen, switched with a segmented button.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -47,8 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final auth = ref.read(authRepositoryProvider);
     try {
       if (_signup) {
-        final needsConfirmation =
-            await auth.signup(fullName: _name.text, email: _email.text, password: _password.text);
+        final needsConfirmation = await auth.signup(fullName: _name.text, email: _email.text, password: _password.text);
         if (needsConfirmation) {
           setState(() => _sentTo = _email.text.trim());
           return;
@@ -56,7 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       } else {
         await auth.login(email: _email.text, password: _password.text);
       }
-      if (mounted) context.go('/');
+      if (mounted) context.go(AppRoutes.events);
     } on AuthFailure catch (e) {
       setState(() {
         _error = e.message;
@@ -154,9 +155,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             onSelectionChanged: _busy
                 ? null
                 : (s) => setState(() {
-                      _signup = s.first;
-                      _error = null;
-                    }),
+                    _signup = s.first;
+                    _error = null;
+                  }),
           ),
           const SizedBox(height: 20),
           if (_signup) ...[

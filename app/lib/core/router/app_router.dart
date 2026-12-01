@@ -1,0 +1,38 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:ticklo/core/router/app_routes.dart';
+import 'package:ticklo/core/router/app_shell.dart';
+import 'package:ticklo/features/account/presentation/screens/account_screen.dart';
+import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/events_screen.dart';
+import 'package:ticklo/features/tickets/presentation/screens/my_tickets_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: AppRoutes.events,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.events, builder: (_, _) => const EventsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.tickets, builder: (_, _) => const MyTicketsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.account, builder: (_, _) => const AccountScreen())],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: AppRoutes.eventDetailsPattern,
+        builder: (_, state) => EventDetailsScreen(eventId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: AppRoutes.signup, builder: (_, _) => const LoginScreen(startWithSignup: true)),
+    ],
+  );
+});

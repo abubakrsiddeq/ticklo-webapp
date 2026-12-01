@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ticklo/core/config/env.dart';
+import 'package:ticklo/core/router/app_routes.dart';
+import 'package:ticklo/core/widgets/ticklo_logo.dart';
+import 'package:ticklo/features/auth/data/auth_repository.dart';
+import 'package:ticklo/features/auth/presentation/auth_providers.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../../core/env.dart';
-import '../../core/widgets.dart';
-import '../auth/auth_repository.dart';
 
 class AccountScreen extends ConsumerWidget {
   const AccountScreen({super.key});
@@ -34,9 +35,12 @@ class AccountScreen extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text('Log in to book tickets and keep them on your phone.', style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: () => context.push('/login'), child: const Text('Log in')),
+                    FilledButton(onPressed: () => context.push(AppRoutes.login), child: const Text('Log in')),
                     const SizedBox(height: 8),
-                    OutlinedButton(onPressed: () => context.push('/signup'), child: const Text('Create account')),
+                    OutlinedButton(
+                      onPressed: () => context.push(AppRoutes.signup),
+                      child: const Text('Create account'),
+                    ),
                   ],
                 ),
               ),
@@ -94,9 +98,7 @@ class AccountScreen extends ConsumerWidget {
           const SizedBox(height: 32),
           const Center(child: TickloLogo(height: 24)),
           const SizedBox(height: 8),
-          Center(
-            child: Text('TickLO by BKR Tech Solutions', style: theme.textTheme.bodySmall),
-          ),
+          Center(child: Text('TickLO by BKR Tech Solutions', style: theme.textTheme.bodySmall)),
         ],
       ),
     );

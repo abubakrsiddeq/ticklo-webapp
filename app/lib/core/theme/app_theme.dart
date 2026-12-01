@@ -1,19 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Brand colours from brand/README.md.
-class TickloColors {
-  static const navy = Color(0xFF0B1F3A);
-  static const green = Color(0xFF0F9D58);
+import 'package:ticklo/core/theme/app_colors.dart';
 
-  /// Darker green for buttons and text so white text passes WCAG AA (D-016).
-  static const greenDark = Color(0xFF0B7D47);
-
-  /// Accents on dark backgrounds only.
-  static const greenLight = Color(0xFF3DDC97);
-  static const danger = Color(0xFFC62828);
-}
-
+/// The app theme for light or dark mode, built from the brand colours.
 ThemeData buildTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final scheme = ColorScheme.fromSeed(
@@ -29,13 +19,15 @@ ThemeData buildTheme(Brightness brightness) {
 
   final body = GoogleFonts.interTextTheme(ThemeData(brightness: brightness).textTheme);
   final headings = GoogleFonts.spaceGroteskTextTheme(body);
-  final text = body.copyWith(
-    displaySmall: headings.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-    headlineMedium: headings.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-    headlineSmall: headings.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-    titleLarge: headings.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-    titleMedium: body.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-  ).apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
+  final text = body
+      .copyWith(
+        displaySmall: headings.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+        headlineMedium: headings.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+        headlineSmall: headings.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+        titleLarge: headings.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        titleMedium: body.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      )
+      .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
 
   final radius = BorderRadius.circular(14);
   return ThemeData(
@@ -80,7 +72,10 @@ ThemeData buildTheme(Brightness brightness) {
       fillColor: dark ? const Color(0xFF13233A) : const Color(0xFFF1F4F7),
       border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
       enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.primary, width: 2)),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: scheme.primary, width: 2),
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     ),
     navigationBarTheme: NavigationBarThemeData(

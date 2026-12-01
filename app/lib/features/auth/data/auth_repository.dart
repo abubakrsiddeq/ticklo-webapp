@@ -1,16 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/env.dart';
-
-/// Thrown with a message that is safe to show to the user.
-class AuthFailure implements Exception {
-  AuthFailure(this.message, {this.code});
-  final String message;
-  final String? code;
-  @override
-  String toString() => message;
-}
+import 'package:ticklo/core/config/env.dart';
+import 'package:ticklo/core/supabase/supabase_provider.dart';
+import 'package:ticklo/features/auth/domain/auth_failure.dart';
 
 /// Same rules and messages as web/app/(auth)/actions.ts. Supabase Auth's own
 /// rate limits protect these calls (the web's extra per-IP limits run in
@@ -79,17 +72,4 @@ class AuthRepository {
   Future<void> logout() => _db.auth.signOut();
 }
 
-final authRepositoryProvider = Provider((ref) => AuthRepository(Supabase.instance.client));
-
-/// The signed-in user, updated on login, logout and token refresh.
-final authStateProvider = StreamProvider<User?>((ref) async* {
-  final auth = Supabase.instance.client.auth;
-  yield auth.currentUser;
-  await for (final state in auth.onAuthStateChange) {
-    yield state.session?.user;
-  }
-});
-
-final currentUserProvider = Provider<User?>((ref) {
-  return ref.watch(authStateProvider).value ?? Supabase.instance.client.auth.currentUser;
-});
+final authRepositoryProvider = Provider((ref) => AuthRepository(ref.watch(supabaseClientProvider)));
