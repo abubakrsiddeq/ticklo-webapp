@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { AlertCircle, CalendarPlus, CheckCircle2, ChevronRight, Circle, Info, ListTodo } from "lucide-react";
+import { AlertCircle, Banknote, CalendarPlus, CheckCircle2, ChevronRight, Circle, FilePen, Hourglass, Info, ListTodo, Radio, Ticket } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { StatusBadge, Pill } from "@/components/status-badge";
 import { requireOrgStaff } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatEventRange, formatTime } from "@/lib/format";
-import { dashboardTasks, splitEvents, type DashboardTask, type EventSetupCounts } from "@/lib/org-nav";
+import { formatDate, formatEventRange, formatPKR, formatTime } from "@/lib/format";
+import { dashboardTasks, greeting, pktHour, splitEvents, type DashboardTask, type EventSetupCounts } from "@/lib/org-nav";
+import type { EventStats } from "./events/[event]/live-stats";
 import { getOrgNavData, type OrgNavEvent } from "@/lib/queries/org-nav";
 import { serverNow } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -26,10 +27,14 @@ export default async function OrgDashboardPage({
 }) {
   const { society } = await params;
   const sp = await searchParams;
-  const { org } = await requireOrgStaff(society, `/org/${society}`);
+  const { org, user } = await requireOrgStaff(society, `/org/${society}`);
   const supabase = await createClient();
-  const { events } = await getOrgNavData(org.id);
+  const { events, pendingTotal } = await getOrgNavData(org.id);
   const ids = events.map((e) => e.id);
+  const now = serverNow();
+  // D-097: "at a glance" numbers for live events and those that ended in the last 7 days
+  const glanceEvents = events.filter((e) => e.status === "published" && new Date(e.ends_at).getTime() > now - 7 * 24 * 3600 * 1000).slice(0, 8);
+  const glanceStats = (await Promise.all(glanceEvents.map((e) => supabase.rpc("event_stats", { p_event_id: e.id })))).map((r) => r.data as unknown as EventStats | null);
 
   const [{ data: tickets }, { data: sessionRows }, { data: typeRows }, { data: accountRows }] = ids.length
     ? await Promise.all([
@@ -62,7 +67,6 @@ export default async function OrgDashboardPage({
     };
   };
 
-  const now = serverNow();
   const base = `/org/${org.slug}`;
   // D-096: what needs doing, most urgent first, then the events in three lists
   const tasks = dashboardTasks(
@@ -73,12 +77,32 @@ export default async function OrgDashboardPage({
   );
   const { upcoming, drafts, past } = splitEvents(events, now);
   const everLive = events.some((e) => e.status === "published" || e.status === "cancelled");
+  const firstName = (user.profile.full_name ?? "").trim().split(/\s+/)[0];
+  const glance = {
+    collected: glanceStats.reduce((sum, x) => sum + (x ? Number(x.collected_paisa) + Number(x.printed_cash_paisa ?? 0) : 0), 0),
+    sold: glanceStats.reduce((sum, x) => sum + (x ? (x.online_tickets !== undefined ? x.online_tickets + (x.printed_sold ?? 0) : x.total_tickets) : 0), 0),
+    events: glanceEvents.length,
+    live: upcoming.filter((e) => e.status === "published").length,
+    drafts: drafts.length,
+    pending: pendingTotal,
+    pendingHref: (() => {
+      const e = events.find((x) => x.pending > 0);
+      return e ? `${base}/events/${e.slug}/payments` : undefined;
+    })(),
+  };
   const row = (e: OrgNavEvent) => (
     <EventRow key={e.id} e={e} href={`${base}/events/${e.slug}`} sold={soldByEvent.get(e.id) ?? 0} counts={sessionsByEvent.get(e.id) ?? { all: 0, competitions: 0 }} now={now} />
   );
 
   return (
     <div className="grid gap-6">
+      <div>
+        <h1 className="font-heading text-2xl font-bold text-navy sm:text-3xl">
+          {greeting(pktHour(now))}
+          {firstName ? `, ${firstName}` : ""} <span aria-hidden>👋</span>
+        </h1>
+        <p className="text-muted-foreground">Here is what is happening at {org.name}.</p>
+      </div>
       {sp.created ? (
         <Alert>
           <AlertDescription>Society registered! TickLO will review it soon. We&apos;ll email you.</AlertDescription>
@@ -89,6 +113,8 @@ export default async function OrgDashboardPage({
           <AlertDescription>Welcome to the team!</AlertDescription>
         </Alert>
       ) : null}
+
+      {everLive ? <AtAGlance {...glance} /> : null}
 
       {everLive ? null : <HowItWorks hasEvent={events.length > 0} submitted={events.some((e) => e.status === "pending_review")} base={base} />}
 
@@ -128,6 +154,53 @@ export default async function OrgDashboardPage({
         />
       )}
     </div>
+  );
+}
+
+/** D-097: bento of the numbers that matter, the money biggest. */
+function AtAGlance(g: { collected: number; sold: number; events: number; live: number; drafts: number; pending: number; pendingHref?: string }) {
+  return (
+    <section aria-label="At a glance" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="bg-grid-navy relative col-span-2 row-span-2 flex flex-col justify-between gap-6 overflow-hidden rounded-2xl bg-navy p-5 text-white sm:p-6">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-white/10">
+          <Banknote className="size-5 text-brand-light" aria-hidden />
+        </span>
+        <div>
+          <p className="text-sm text-white/70">Collected</p>
+          <p className="font-heading text-3xl font-bold tabular-nums sm:text-4xl">{formatPKR(g.collected)}</p>
+          <p className="mt-1 text-sm text-white/70">
+            {g.events
+              ? `From ${g.events} live or recent event${g.events === 1 ? "" : "s"}, online and paper tickets.`
+              : "Nothing live right now. Money from your next event shows up here."}
+          </p>
+        </div>
+      </div>
+      <GlanceTile icon={Ticket} label="Tickets sold" value={String(g.sold)} />
+      <GlanceTile icon={Hourglass} label="Payments to check" value={String(g.pending)} href={g.pendingHref} alert={g.pending > 0} />
+      <GlanceTile icon={Radio} label="Live events" value={String(g.live)} />
+      <GlanceTile icon={FilePen} label="Drafts" value={String(g.drafts)} />
+    </section>
+  );
+}
+
+function GlanceTile({ icon: Icon, label, value, href, alert }: { icon: typeof Ticket; label: string; value: string; href?: string; alert?: boolean }) {
+  const body = (
+    <div className={cn("flex h-full flex-col gap-3 rounded-2xl p-4 ring-1", alert ? "bg-red-50 ring-red-200" : "bg-white ring-navy/[0.08]")}>
+      <span className={cn("flex size-8 items-center justify-center rounded-lg", alert ? "bg-red-600 text-white" : "bg-secondary text-navy")}>
+        <Icon className="size-4" aria-hidden />
+      </span>
+      <div>
+        <p className={cn("font-heading text-2xl font-bold tabular-nums", alert ? "text-red-700" : "text-navy")}>{value}</p>
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      </div>
+    </div>
+  );
+  return href ? (
+    <Link href={href} className="block rounded-2xl hover:opacity-90">
+      {body}
+    </Link>
+  ) : (
+    body
   );
 }
 

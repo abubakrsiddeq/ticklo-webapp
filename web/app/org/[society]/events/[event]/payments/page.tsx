@@ -17,7 +17,7 @@ import { ReviewActions } from "./review-actions";
 export const metadata: Metadata = { title: "Payments" };
 
 const TABS = [
-  { key: "review", label: "Review baqi", statuses: ["under_review"] },
+  { key: "review", label: "To check", statuses: ["under_review"] },
   { key: "approved", label: "Approved", statuses: ["approved"] },
   { key: "rejected", label: "Rejected", statuses: ["rejected"] },
   { key: "waiting", label: "Awaiting payment", statuses: ["awaiting_payment"] },

@@ -95,7 +95,7 @@ export function LiveStats({
         {live ? "Live" : "Updating every 20 s"}
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Hourglass} label="Review baqi" value={String(stats.pending_review)} sub={`${stats.awaiting_payment} awaiting payment`} href={paymentsHref} />
+        <Stat icon={Hourglass} label="Payments to check" value={String(stats.pending_review)} sub={`${stats.awaiting_payment} awaiting payment`} href={paymentsHref} />
         <Stat
           icon={Ticket}
           label="Tickets sold"
