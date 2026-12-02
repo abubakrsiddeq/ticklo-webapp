@@ -415,7 +415,7 @@ class _EventView extends ConsumerWidget {
     final single = page.ticketTypes.where((t) => !t.allSessions && t.sessionIds.isNotEmpty).toList();
     final entry = page.ticketTypes.where((t) => !t.allSessions && t.sessionIds.isEmpty).toList();
     return [
-      if (passes.isNotEmpty) ('🎟 Festival passes', passes),
+      if (passes.isNotEmpty) ('🎟️ Festival passes', passes),
       if (single.isNotEmpty) ('Tickets for one session', single),
       if (entry.isNotEmpty) ('🚪 Entry tickets', entry),
     ];

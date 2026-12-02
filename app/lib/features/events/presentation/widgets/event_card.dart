@@ -11,11 +11,11 @@ import 'package:ticklo/core/widgets/poster.dart';
 import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/events/domain/event_summary.dart';
 
-/// "🎟 Event", "🎪 Festival" or "🏆 Competition".
+/// "🎟️ Event", "🎪 Festival" or "🏆 Competition".
 String formatBadge(EventSummary e) => switch (e.format) {
   'festival' => '🎪 Festival',
   'competition' => '🏆 Competition',
-  _ => '🎟 Event',
+  _ => '🎟️ Event',
 };
 
 String _societyLine(EventSummary e) =>

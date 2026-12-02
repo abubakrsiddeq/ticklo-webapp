@@ -48,10 +48,10 @@ class SessionSummary {
 
 /// Session kinds (same as web/lib/sessions.ts SESSION_KINDS).
 const sessionKinds = <String, (String, String)>{
-  'workshop': ('Workshop', '🛠'),
+  'workshop': ('Workshop', '🛠️'),
   'competition': ('Competition', '🏆'),
   'concert': ('Concert / night', '🎤'),
-  'talk': ('Talk / panel', '🎙'),
+  'talk': ('Talk / panel', '🎙️'),
   'other': ('Other', '📌'),
 };
 
