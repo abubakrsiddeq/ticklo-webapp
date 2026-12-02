@@ -35,5 +35,19 @@ Future<void> main() async {
     debug: false,
   );
   final prefs = AppPrefs(await SharedPreferences.getInstance());
-  runApp(ProviderScope(overrides: [appPrefsProvider.overrideWithValue(prefs)], child: const TickloApp()));
+  runApp(
+    ProviderScope(
+      overrides: [appPrefsProvider.overrideWithValue(prefs)],
+      retry: retryOnlyNetwork,
+      child: const TickloApp(),
+    ),
+  );
+}
+
+/// Riverpod retries failed loads by default for a long time, which kept screens
+/// spinning before showing an error. A refused query (database answer) is shown
+/// at once; a network problem is tried once more after a short pause.
+Duration? retryOnlyNetwork(int retryCount, Object error) {
+  if (error is PostgrestException || error is AuthException || retryCount >= 1) return null;
+  return const Duration(milliseconds: 800);
 }

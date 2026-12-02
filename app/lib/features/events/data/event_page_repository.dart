@@ -2,13 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:ticklo/core/supabase/supabase_provider.dart';
-import 'package:ticklo/features/events/data/events_repository.dart';
 import 'package:ticklo/features/events/domain/ambassador_info.dart';
 import 'package:ticklo/features/events/domain/event_page.dart';
 import 'package:ticklo/features/events/domain/event_summary.dart';
 import 'package:ticklo/features/events/domain/event_ticket_type.dart';
 import 'package:ticklo/features/events/domain/festival_session.dart';
 import 'package:ticklo/features/events/domain/waitlist_entry.dart';
+
+/// Card columns plus what the page needs. `organizations` may appear only once
+/// in a select (PostgREST refuses it twice), so its status columns are listed here.
+const _eventPageSelect = '''
+  id, slug, name, poster_url, venue, starts_at, ends_at, status, visibility, format,
+  description, max_tickets_per_order, sales_paused_at,
+  organizations!inner ( id, slug, name, logo_url, university_id, status, deleted_at,
+    universities ( id, name, short_name, city ) ),
+  ticket_types ( price_paisa, early_price_paisa, early_until )
+''';
 
 /// The event page (same data as getEventPage in web/lib/queries/public.ts),
 /// plus the visitor's own waitlist places and ambassador status. Joining a
@@ -19,13 +28,7 @@ class EventPageRepository {
   final SupabaseClient _db;
 
   Future<EventPage?> load(String eventId) async {
-    final row = await _db
-        .from('events')
-        .select(
-          '$eventCardSelect, description, max_tickets_per_order, sales_paused_at, organizations!inner ( status, deleted_at )',
-        )
-        .eq('id', eventId)
-        .maybeSingle();
+    final row = await _db.from('events').select(_eventPageSelect).eq('id', eventId).maybeSingle();
     if (row == null) return null;
     final loggedIn = _db.auth.currentUser != null;
 

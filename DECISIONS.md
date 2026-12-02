@@ -2031,3 +2031,13 @@ website. No database change.
   not make a provisioning profile. The project now uses the paid company team
   "BKR TECH SOLUTIONS (SMC-PRIVATE) LIMITED" (P6L37ZAQ5N) for Debug, Profile and Release, with automatic
   signing as before. Not built here: the Mac had about 200 MB free.
+
+## D-116 Event page did not open (owner report, 2026-12-02)
+
+- Tapping an event spun for a long time, then said "Could not load this event". The event page query
+  asked for `organizations` twice (once inside the shared card columns, once for status / deleted_at);
+  PostgREST refuses that ("table name specified more than once", 42712). The page now has its own select
+  with one `organizations` embed. Every other app query was run against TickLO Production with the anon
+  key and answers.
+- The long wait came from Riverpod 3's default retry. `main.dart` now retries only network problems,
+  once, after 0.8 s; a refused query (Postgrest / Auth error) shows its error screen at once.
