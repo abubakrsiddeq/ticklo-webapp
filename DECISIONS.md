@@ -1917,3 +1917,32 @@ website. No database change.
   script again gives new passwords (update Play Console / App Store Connect).
 - Still needed for review: the demo society and public demo event, the gate account added to its team
   as scanner, and one free ticket booked with the student account (app/store/review-notes.md).
+
+## D-110 Native app redesign brief for Google Stitch / Figma (owner request, 2026-12-02)
+
+- The owner wants an advanced, modern light-mode design for the native app, made in Google Stitch or
+  Figma, covering every feature, because the native app will be used more than the website from now
+  on. New folder `design/`:
+  - `design/DESIGN.md`: the design system "TickLO Daylight" in Google's DESIGN.md format (alpha spec:
+    YAML tokens for colours, typography, radii, spacing, motion and 28 components, then the prose
+    sections in the spec's order), so it can be imported into a Stitch project. Brand colours and
+    fonts from `brand/README.md`; every text colour pair passes WCAG AA (brand green #0F9D58 only for
+    the logo, ticks and large graphics, 3.5:1 on white). The npm linter `@google/design.md` was not run
+    (blocked in this session); tokens, references and section order were checked with a script.
+  - `design/stitch-prompts.md`: how to use it, Step 0 (design system message, full or compact),
+    Prompt 0 (project brief, creative freedom, rules that cannot change, roles, navigation, 5 hero
+    screens) and 23 batch prompts of 5 or 6 screens each (134 screens), follow-up prompts and a
+    coverage checklist. One area per prompt because design tools skip parts of very long prompts.
+- **Scope = everything.** Students and buyers (incl. waitlists, competitions, ambassador, history),
+  Event day (gate, desk, session doors), organizers (whole dashboard incl. paper ticket designer,
+  ambassadors, reports, team) and the TickLO admin panel. New native-only ideas are offered as
+  options, not features: push notifications that mirror today's emails, a live activity for the
+  60-minute hold, home-screen widgets, app icon quick actions.
+- **Proposed navigation:** role-aware floating bottom bar: Explore · Tickets · Event day (only with a
+  gate, desk, ambassador or session job) · Organize (only for Owners and Members) · Account (Admin
+  inside for the TickLO team). Students without roles see three tabs. Stitch may improve it.
+- **Fixed for the designer:** payments stay manual transfers with a reference code and screenshot
+  (no cards, no in-app purchases), TickLO is free, one fixed QR per ticket, online-only gate scanner,
+  green = entry / red = stop / amber = desk sale, navy-on-white QR, no em dashes, phones portrait.
+- A private claude.ai page with Copy buttons for every prompt was published for the owner
+  (generated from `design/stitch-prompts.md`).

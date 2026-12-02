@@ -317,6 +317,13 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-12-02: native app redesign brief for Google Stitch / Figma (D-110)
+- `design/DESIGN.md` (design system "TickLO Daylight" in Stitch's DESIGN.md format) and
+  `design/stitch-prompts.md` (Prompt 0 brief + 23 batch prompts, 134 screens, every website and app
+  feature, light mode). No code change.
+- Next (owner): run the prompts in Stitch, pick the look from the 5 hero screens, then the batches.
+  The chosen design later replaces the Flutter theme in `app/lib/core/theme/`.
+
 ## Change 2026-12-01: Flutter app started (D-100)
 - New `app/` folder: Flutter app for Android and iOS on the same Supabase project. See `app/README.md`.
 - Done: events list with search, event page with ticket types (booking opens the website), login
