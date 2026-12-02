@@ -3,9 +3,10 @@
 //   node brand/play-store/generate.js
 // Output: brand/play-store/screenshots/*.png
 //
-// Same shots in an iPhone frame for the App Store (6.9" display, 1290 x 2796 PNG):
-//   node brand/play-store/generate.js --ios
-// Output: brand/app-store/screenshots/*.png
+// Same shots in an iPhone frame for the App Store, one set per App Store Connect display slot:
+//   node brand/play-store/generate.js --ios        6.9" slot, 1290 x 2796 PNG
+//   node brand/play-store/generate.js --ios=6.3    6.1"/6.3" slot, 1206 x 2622 PNG
+// Output: brand/app-store/screenshots/<slot>/*.png
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('../../web/node_modules/playwright');
@@ -13,15 +14,20 @@ const QRCode = require('../../web/node_modules/qrcode');
 
 const ROOT = path.resolve(__dirname, '../..');
 const DESIGNS = path.join(ROOT, 'design/phase-a-b/stitch_ticklo_onboarding_and_authentication_flow');
-const IOS = process.argv.includes('--ios');
-const OUT = IOS ? path.join(ROOT, 'brand/app-store/screenshots') : path.join(__dirname, 'screenshots');
+const IOS_ARG = process.argv.find((a) => a === '--ios' || a.startsWith('--ios='));
+const IOS = Boolean(IOS_ARG);
+// App Store Connect only accepts these exact pixel sizes per slot.
+const IOS_SIZES = { '6.9': [1290, 2796], '6.3': [1206, 2622] };
+const IOS_SLOT = IOS ? (IOS_ARG.split('=')[1] || '6.9') : null;
+if (IOS && !IOS_SIZES[IOS_SLOT]) throw new Error(`--ios=${IOS_SLOT}: use one of ${Object.keys(IOS_SIZES).join(', ')}`);
+const OUT = IOS ? path.join(ROOT, 'brand/app-store/screenshots', IOS_SLOT + 'in') : path.join(__dirname, 'screenshots');
 const TMP = path.join(__dirname, IOS ? '.build-ios' : '.build');
 const MARK = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'brand/logo/ticklo-mark.png')).toString('base64');
 
 // Layout is done on a 1080 px wide canvas. iOS is taller (App Store 6.9" ratio) and the
 // whole canvas is scaled up to 1290 x 2796 when it is captured.
-const W = 1080, H = IOS ? 2341 : 1920;
-const OUT_W = IOS ? 1290 : W, OUT_H = IOS ? 2796 : H, ZOOM = OUT_W / W;
+const [OUT_W, OUT_H] = IOS ? IOS_SIZES[IOS_SLOT] : [1080, 1920];
+const W = 1080, ZOOM = OUT_W / W, H = Math.round(OUT_H / ZOOM);
 // Android: phone body width and bezel in canvas px. iPhone: metal rim + black bezel.
 const PHONE_W = IOS ? 780 : 640, RIM = IOS ? 5 : 0, BEZEL = IOS ? 13 : 11, FRAME = RIM + BEZEL;
 // design viewport, status bar and nav bar (iOS: home indicator strip) in CSS px

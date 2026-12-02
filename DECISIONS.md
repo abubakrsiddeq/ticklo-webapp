@@ -2104,10 +2104,12 @@ website. No database change.
   bezel, metal rim, Dynamic Island, iOS status bar (9:41), home indicator instead of Android nav
   buttons, action button and volume on the left, side button and camera control on the right. The
   frame is drawn in CSS, not Apple's device artwork, and does not name a model.
-- 1290 x 2796 PNG, one of the accepted sizes for the 6.9" iPhone display slot (App Store Connect
-  scales these down for smaller iPhones). In `brand/app-store/screenshots/`.
-- `node brand/play-store/generate.js --ios` builds them. Layout stays on a 1080 px wide canvas
-  (taller, 1080 x 2341) and is scaled to 1290 x 2796 on capture. The phone is larger than on Play
+- Two sets, because App Store Connect only takes exact pixel sizes per display slot:
+  1290 x 2796 for the 6.9" slot (`brand/app-store/screenshots/6.9in/`) and 1206 x 2622 for the
+  6.1"/6.3" slot (`brand/app-store/screenshots/6.3in/`). The owner's first upload of the 6.9" files
+  into the 6.1"/6.3" slot failed with "File dimensions are invalid", which is why both exist.
+- `node brand/play-store/generate.js --ios` (6.9") and `--ios=6.3` build them. Layout stays on a
+  1080 px wide canvas (taller, height from the slot's ratio) and is scaled to the slot size on capture. The phone is larger than on Play
   to use the extra height; chip positions are moved onto the same spot of the iPhone screen.
   Without `--ios` the script produces the Play set exactly as before.
 - Same caveat as D-121: check every shown screen is in the iOS release build before uploading.
