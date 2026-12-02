@@ -2084,3 +2084,16 @@ website. No database change.
   yet. You are a gate volunteer for <society>. The organizer also has to add you to each event…" and
   the Profile team card says "Not added to an event yet. Ask the organizer to add you." (amber)
   instead of "Scan tickets at the gate". Pull to refresh on Event day also reloads the team list.
+
+## D-121 Google Play phone screenshots from the phase A/B designs (2026-12-02)
+
+- 8 screenshots, 1080 x 1920 PNG (9:16, Play limits: PNG/JPEG, 8 MB, 320 to 3840 px per side), in
+  `brand/play-store/screenshots/`. Style follows the owner's reference: mint background, pill label,
+  two-line headline, one-line benefit, modern Android phone (punch-hole camera, 9:30 status bar).
+- Screens: Explore, Event page, Digital ticket (offline QR), Pay the society, Festival, Competition,
+  Verified societies, Gate scanner. Copy says "No booking fee, ever" (TickLO is free) and no em dashes.
+- `node brand/play-store/generate.js` rebuilds them from `design/phase-a-b` (Stitch HTML) with the web
+  workspace's Playwright. The Stitch poster image links have expired, so the script draws simple poster
+  art per event; the ticket QR is a real, scannable code with a dummy payload, not a production token.
+- The designs are ahead of the app in places; before uploading, check every shown screen exists in the
+  release build (Play asks that screenshots show the real app).
