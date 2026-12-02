@@ -2023,3 +2023,11 @@ website. No database change.
   long lists scroll without stutter. Light haptics on tab and quantity taps.
 - All animations are skipped when the phone asks for reduced motion (`Appear`), and nothing waits on
   an animation before it can be used.
+
+## D-115 iOS signing with the company team (owner report, 2026-12-02)
+
+- The iOS build failed: the Runner target was signed with "Abubakar Siddique (Personal Team)"
+  (8Y33C472FU). Free personal teams cannot use the Sign in with Apple capability (D-107), so Xcode could
+  not make a provisioning profile. The project now uses the paid company team
+  "BKR TECH SOLUTIONS (SMC-PRIVATE) LIMITED" (P6L37ZAQ5N) for Debug, Profile and Release, with automatic
+  signing as before. Not built here: the Mac had about 200 MB free.
