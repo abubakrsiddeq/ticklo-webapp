@@ -56,6 +56,22 @@ abstract final class AppRoutes {
   static String scanner(String eventId, {String? sessionId}) =>
       '/scan/$eventId${sessionId == null ? '' : '?session=$sessionId'}';
 
+  // Account (D-111)
+  static const editProfile = '/account/profile';
+  static const myHistory = '/account/history';
+  static const societyTeams = '/account/teams';
+  static const settings = '/account/settings';
+  static const accountAccess = '/account/access';
+
+  // Ambassador (D-111)
+  static const myAmbassador = '/ambassador';
+  static const promotePattern = '/ambassador/:eventId';
+  static String promote(String eventId) => '/ambassador/$eventId';
+  static const leaderboardPattern = '/ambassador/:eventId/leaderboard';
+  static String leaderboard(String eventId) => '/ambassador/$eventId/leaderboard';
+  static const shareKitPattern = '/ambassador/:eventId/share';
+  static String shareKit(String eventId) => '/ambassador/$eventId/share';
+
   static const login = '/login';
   static const signup = '/signup';
 

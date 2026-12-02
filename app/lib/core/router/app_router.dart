@@ -4,8 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/router/app_shell.dart';
 import 'package:ticklo/core/settings/app_prefs.dart';
+import 'package:ticklo/features/account/presentation/screens/account_access_screen.dart';
 import 'package:ticklo/features/account/presentation/screens/account_screen.dart';
 import 'package:ticklo/features/account/presentation/screens/complete_profile_screen.dart';
+import 'package:ticklo/features/account/presentation/screens/edit_profile_screen.dart';
+import 'package:ticklo/features/account/presentation/screens/my_history_screen.dart';
+import 'package:ticklo/features/account/presentation/screens/settings_screen.dart';
+import 'package:ticklo/features/account/presentation/screens/society_teams_screen.dart';
+import 'package:ticklo/features/ambassador/presentation/screens/leaderboard_screen.dart';
+import 'package:ticklo/features/ambassador/presentation/screens/my_ambassador_screen.dart';
+import 'package:ticklo/features/ambassador/presentation/screens/promote_screen.dart';
+import 'package:ticklo/features/ambassador/presentation/screens/share_kit_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/check_email_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/intro_screen.dart';
@@ -113,6 +122,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.scannerPattern,
         builder: (_, state) =>
             ScannerScreen(eventId: state.pathParameters['eventId']!, sessionId: state.uri.queryParameters['session']),
+      ),
+      GoRoute(path: AppRoutes.editProfile, builder: (_, _) => const EditProfileScreen()),
+      GoRoute(path: AppRoutes.myHistory, builder: (_, _) => const MyHistoryScreen()),
+      GoRoute(path: AppRoutes.societyTeams, builder: (_, _) => const SocietyTeamsScreen()),
+      GoRoute(path: AppRoutes.settings, builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: AppRoutes.accountAccess,
+        builder: (_, state) =>
+            AccountAccessScreen(initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0),
+      ),
+      GoRoute(path: AppRoutes.myAmbassador, builder: (_, _) => const MyAmbassadorScreen()),
+      GoRoute(
+        path: AppRoutes.promotePattern,
+        builder: (_, state) => PromoteScreen(eventId: state.pathParameters['eventId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.leaderboardPattern,
+        builder: (_, state) => LeaderboardScreen(eventId: state.pathParameters['eventId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.shareKitPattern,
+        builder: (_, state) => ShareKitScreen(eventId: state.pathParameters['eventId']!),
       ),
       GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
       GoRoute(
