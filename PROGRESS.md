@@ -317,6 +317,16 @@ Event dashboard → **Schedule** tab; managers use **/manage**; buyers see the s
 - **Not clicked through in a real browser yet.** Hostinger still runs the old build – it keeps
   working; deploy the new build to switch festivals on.
 
+## Change 2026-12-02: native app built to the Stitch designs, Phase A and B (D-111)
+- Design system from `design/phase-a-b/.../ticklo_design_system.md` in `app/lib/core/theme` and shared
+  widgets in `app/lib/core/widgets`. Every student and event-day screen of the 73 Stitch screens is built
+  (list in D-111), plus festival booking and team registration in the app.
+- Website: shared `lib/teams.ts`, `lib/sell.ts`, `lib/manage.ts` and new `/api/app/teams`, `/sell`,
+  `/manage/*`, `/contact` routes. Web typecheck, lint, 191 unit tests and the production build pass.
+- App: `flutter analyze` clean, 121 tests pass (new: festival cart, team form).
+- **Needs from Abubakar:** deploy the website (no migration) so team registration, desk selling, session
+  manager decisions/results and Contact us work from the app; then click through on a phone.
+
 ## Change 2026-12-02: native app redesign brief for Google Stitch / Figma (D-110)
 - `design/DESIGN.md` (design system "TickLO Daylight" in Stitch's DESIGN.md format) and
   `design/stitch-prompts.md` (Prompt 0 brief + 23 batch prompts, 134 screens, every website and app

@@ -1961,3 +1961,26 @@ website. No database change.
   BottomActionBar, InfoBanner, SegmentedTabs, ChipTabs, StepProgress, CopyChip, TicketFrame, Avatar.
 - Stitch showed sample-only toggles ("Preview state", "Preview empty campus", "Scan result preview");
   these are design aids and are not built.
+- **Built (2026-12-02), all Phase A and B screens:** intro, login, sign up, check email, reset, complete
+  profile with university picker; Explore with sections, search and filters, Societies tab and society
+  profile; event page with states, share sheet, waitlist, ambassador application; festival schedule,
+  session and competition pages with results; three-step booking with festival sessions and clash
+  warnings, promo code sheet; pay the society, upload proof, review mein hai, approved / free, rejected,
+  expired, decisions on an order, report a problem; competition team registration, change members,
+  withdraw; My tickets with In progress, Waitlists, Competitions and Past, ticket screen with swipe,
+  share / save QR and festival sessions; account with roles, edit profile, my history, society teams,
+  settings and help, log out / delete; ambassador page, promote, leaderboard, share kit, live cheer;
+  Event day hub, first-time guide, door picker, gate scanner, results, find by name, desk selling,
+  my sales, my sessions and session manager.
+- **Bottom tabs:** Explore, Tickets, Societies, Profile (Stitch). Event day opens from the home banner,
+  the Profile roles and the account menu.
+- **Website work, no change for website users.** Code the website runs after a request was moved into
+  shared modules (`web/lib/teams.ts`, `web/lib/sell.ts`, `web/lib/manage.ts`), the website's actions call
+  them as before, and new `/api/app/*` routes call the same code for the app: `teams` (register),
+  `teams/<id>/pay`, `teams/<id>/withdraw`, `sell` (desk sale by QR, signature checked on the server),
+  `manage/decide`, `manage/results`, `contact`. Until the website is deployed, these app features say
+  "not ready yet" (like D-105). No database change was needed.
+- **Not built / kept simple:** no fake notification toggles (updates are emails; the settings screen says
+  so); the organizer dashboard and society registration stay on the website (Phase C) and open in the
+  browser; form fields of type file upload still send the booking to the website; a seller cannot undo
+  a desk sale (the database allows organizers only), so Undo shows for organizers.
