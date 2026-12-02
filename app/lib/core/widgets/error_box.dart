@@ -22,7 +22,9 @@ class ErrorBox extends StatelessWidget {
         children: [
           Icon(Icons.error_outline, color: t.danger, size: 20),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: context.text.bodyMedium?.copyWith(color: t.danger))),
+          Expanded(
+            child: Text(message, style: context.text.bodyMedium?.copyWith(color: t.danger)),
+          ),
         ],
       ),
     );

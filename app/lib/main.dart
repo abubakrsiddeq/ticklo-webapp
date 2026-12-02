@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:ticklo/app.dart';
@@ -9,6 +10,7 @@ import 'package:ticklo/core/config/not_configured_app.dart';
 import 'package:ticklo/core/security/secure_pkce_storage.dart';
 import 'package:ticklo/core/security/secure_session_storage.dart';
 import 'package:ticklo/core/security/secure_store.dart';
+import 'package:ticklo/core/settings/app_prefs.dart';
 
 /// Starts Supabase, then the app. Nothing else belongs here.
 Future<void> main() async {
@@ -32,5 +34,6 @@ Future<void> main() async {
     // Supabase's debug logs can contain tokens; keep them off.
     debug: false,
   );
-  runApp(const ProviderScope(child: TickloApp()));
+  final prefs = AppPrefs(await SharedPreferences.getInstance());
+  runApp(ProviderScope(overrides: [appPrefsProvider.overrideWithValue(prefs)], child: const TickloApp()));
 }

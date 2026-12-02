@@ -43,7 +43,11 @@ class Pill extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.text.labelSmall?.copyWith(color: fg, fontSize: dense ? 11 : 12, fontWeight: FontWeight.w700),
+              style: context.text.labelSmall?.copyWith(
+                color: fg,
+                fontSize: dense ? 11 : 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

@@ -16,7 +16,9 @@ class OfflineBanner extends StatelessWidget {
         children: [
           Icon(Icons.wifi_off_rounded, size: 18, color: context.tokens.info),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: context.text.bodySmall?.copyWith(fontSize: 13, color: context.tokens.info))),
+          Expanded(
+            child: Text(message, style: context.text.bodySmall?.copyWith(fontSize: 13, color: context.tokens.info)),
+          ),
         ],
       ),
     );

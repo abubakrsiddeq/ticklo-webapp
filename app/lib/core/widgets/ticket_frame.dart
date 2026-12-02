@@ -42,7 +42,10 @@ class TicketFrame extends StatelessWidget {
               Container(
                 color: headerColor ?? t.night,
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
-                child: DefaultTextStyle.merge(style: TextStyle(color: t.onNight), child: header),
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: t.onNight),
+                  child: header,
+                ),
               ),
               SizedBox(
                 height: 34,
@@ -57,8 +60,14 @@ class TicketFrame extends StatelessWidget {
                         size: const Size(double.infinity, 2),
                       ),
                     ),
-                    Positioned(left: -13, child: _Notch(color: behind, border: t.cardBorder)),
-                    Positioned(right: -13, child: _Notch(color: behind, border: t.cardBorder)),
+                    Positioned(
+                      left: -13,
+                      child: _Notch(color: behind, border: t.cardBorder),
+                    ),
+                    Positioned(
+                      right: -13,
+                      child: _Notch(color: behind, border: t.cardBorder),
+                    ),
                   ],
                 ),
               ),
@@ -80,7 +89,11 @@ class _Notch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 26,
     height: 26,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: border)),
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      border: Border.all(color: border),
+    ),
   );
 }
 

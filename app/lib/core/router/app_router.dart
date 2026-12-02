@@ -3,8 +3,14 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/router/app_shell.dart';
+import 'package:ticklo/core/settings/app_prefs.dart';
 import 'package:ticklo/features/account/presentation/screens/account_screen.dart';
+import 'package:ticklo/features/account/presentation/screens/complete_profile_screen.dart';
+import 'package:ticklo/features/auth/presentation/screens/check_email_screen.dart';
+import 'package:ticklo/features/auth/presentation/screens/forgot_password_screen.dart';
+import 'package:ticklo/features/auth/presentation/screens/intro_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
+import 'package:ticklo/features/auth/presentation/screens/signup_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/book_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/order_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
@@ -16,8 +22,12 @@ import 'package:ticklo/features/tickets/presentation/screens/my_tickets_screen.d
 import 'package:ticklo/features/tickets/presentation/screens/ticket_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final prefs = ref.watch(appPrefsProvider);
   return GoRouter(
     initialLocation: AppRoutes.events,
+    // First launch shows the intro once (links opened from outside skip it).
+    redirect: (context, state) =>
+        !prefs.introSeen && state.matchedLocation == AppRoutes.events ? AppRoutes.intro : null,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -65,8 +75,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             ScannerScreen(eventId: state.pathParameters['eventId']!, sessionId: state.uri.queryParameters['session']),
       ),
-      GoRoute(path: AppRoutes.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: AppRoutes.signup, builder: (_, _) => const LoginScreen(startWithSignup: true)),
+      GoRoute(path: AppRoutes.intro, builder: (_, _) => const IntroScreen()),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (_, state) => LoginScreen(next: state.uri.queryParameters['next']),
+      ),
+      GoRoute(
+        path: AppRoutes.signup,
+        builder: (_, state) => SignupScreen(next: state.uri.queryParameters['next']),
+      ),
+      GoRoute(path: AppRoutes.forgotPassword, builder: (_, _) => const ForgotPasswordScreen()),
+      GoRoute(
+        path: AppRoutes.checkEmailPattern,
+        builder: (_, state) => CheckEmailScreen(email: state.uri.queryParameters['email'] ?? ''),
+      ),
+      GoRoute(
+        path: AppRoutes.completeProfilePattern,
+        builder: (_, state) => CompleteProfileScreen(next: state.uri.queryParameters['next']),
+      ),
     ],
   );
 });

@@ -19,7 +19,11 @@ class CircleIconButton extends StatelessWidget {
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onPressed,
-        child: SizedBox(width: size, height: size, child: Icon(icon, size: 20, color: context.colors.onSurface)),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(icon, size: 20, color: context.colors.onSurface),
+        ),
       ),
     );
     return tooltip == null ? button : Tooltip(message: tooltip!, child: button);

@@ -52,7 +52,9 @@ class _Chip extends StatelessWidget {
     final scheme = context.colors;
     return Material(
       color: selected ? scheme.secondary : context.tokens.surfaceLow,
-      shape: StadiumBorder(side: BorderSide(color: selected ? scheme.secondary : scheme.outlineVariant.withValues(alpha: 0.6))),
+      shape: StadiumBorder(
+        side: BorderSide(color: selected ? scheme.secondary : scheme.outlineVariant.withValues(alpha: 0.6)),
+      ),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,

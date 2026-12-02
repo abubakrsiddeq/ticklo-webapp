@@ -32,7 +32,13 @@ class SegmentedTabs extends StatelessWidget {
                     color: i == selected ? context.tokens.card : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: i == selected
-                        ? [BoxShadow(color: context.colors.shadow.withValues(alpha: 0.08), blurRadius: 6, offset: const Offset(0, 1))]
+                        ? [
+                            BoxShadow(
+                              color: context.colors.shadow.withValues(alpha: 0.08),
+                              blurRadius: 6,
+                              offset: const Offset(0, 1),
+                            ),
+                          ]
                         : null,
                   ),
                   alignment: Alignment.center,

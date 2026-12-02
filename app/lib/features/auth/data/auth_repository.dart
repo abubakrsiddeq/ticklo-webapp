@@ -142,6 +142,20 @@ class AuthRepository {
     }
   }
 
+  /// AUTH-03: reset link by email. The link opens the website, where the new
+  /// password is set (same redirect as the website's reset form). Same answer
+  /// whether or not the email exists.
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _db.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        redirectTo: Env.site('/auth/confirm?next=/reset-password/update').toString(),
+      );
+    } on AuthException catch (e) {
+      if (e.statusCode == '429') throw AuthFailure('Too many attempts. Please wait a few minutes and try again.');
+    }
+  }
+
   /// Ends the session on the server and deletes everything private from the
   /// phone (saved tickets and QR codes), even when there is no internet.
   Future<void> logout() async {

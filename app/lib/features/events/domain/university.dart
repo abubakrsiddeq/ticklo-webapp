@@ -9,6 +9,9 @@ class University {
 
   String get label => shortName?.isNotEmpty == true ? shortName! : name;
 
+  /// "LUMS (Lahore)": short name (or name) with the city, as the design shows it.
+  String get labelWithCity => city?.isNotEmpty == true ? '$label ($city)' : label;
+
   factory University.fromJson(Map<String, dynamic> json) => University(
     id: json['id'] as String,
     name: json['name'] as String,

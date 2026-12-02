@@ -31,4 +31,20 @@ abstract final class AppRoutes {
 
   static const login = '/login';
   static const signup = '/signup';
+
+  /// Log in, then return to [next] (a path inside the app).
+  static String loginNext(String? next) => next == null ? login : '$login?next=${Uri.encodeQueryComponent(next)}';
+  static String signupNext(String? next) => next == null ? signup : '$signup?next=${Uri.encodeQueryComponent(next)}';
+
+  // Auth (D-111)
+  static const intro = '/intro';
+  static const forgotPassword = '/forgot-password';
+  static const checkEmailPattern = '/check-email';
+  static String checkEmail(String email) => '/check-email?email=${Uri.encodeQueryComponent(email)}';
+  static const completeProfilePattern = '/complete-profile';
+  static String completeProfile(String? next) =>
+      next == null ? completeProfilePattern : '$completeProfilePattern?next=${Uri.encodeQueryComponent(next)}';
+
+  /// Only paths inside the app are followed after login (no open redirects).
+  static String? safeNext(String? next) => next != null && next.startsWith('/') && !next.startsWith('//') ? next : null;
 }

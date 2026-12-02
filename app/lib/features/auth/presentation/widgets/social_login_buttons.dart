@@ -49,8 +49,8 @@ class SocialLoginButtons extends StatelessWidget {
         else
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: dark ? Colors.white : Colors.black,
-              foregroundColor: dark ? Colors.black : Colors.white,
+              backgroundColor: dark ? Colors.white : const Color(0xFF0A1F33),
+              foregroundColor: dark ? const Color(0xFF0A1F33) : Colors.white,
             ),
             onPressed: busy ? null : onApple,
             icon: const Icon(Icons.apple, size: 22),

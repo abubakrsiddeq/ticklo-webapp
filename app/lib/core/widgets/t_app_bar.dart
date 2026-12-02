@@ -68,7 +68,9 @@ class TAppBar extends StatelessWidget implements PreferredSizeWidget {
           height: 64,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            border: border ? Border(bottom: BorderSide(color: context.colors.outlineVariant.withValues(alpha: 0.6))) : null,
+            border: border
+                ? Border(bottom: BorderSide(color: context.colors.outlineVariant.withValues(alpha: 0.6)))
+                : null,
           ),
           child: center
               ? Stack(
@@ -77,7 +79,10 @@ class TAppBar extends StatelessWidget implements PreferredSizeWidget {
                     Padding(padding: const EdgeInsets.symmetric(horizontal: 56), child: titleBlock),
                     if (back != null) Align(alignment: Alignment.centerLeft, child: back),
                     if (actions.isNotEmpty)
-                      Align(alignment: Alignment.centerRight, child: Row(mainAxisSize: MainAxisSize.min, children: actions)),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                      ),
                   ],
                 )
               : Row(

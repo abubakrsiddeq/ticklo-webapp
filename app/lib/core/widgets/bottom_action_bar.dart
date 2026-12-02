@@ -16,7 +16,9 @@ class BottomActionBar extends StatelessWidget {
     return Material(
       color: context.colors.surfaceContainerLowest,
       child: Container(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.outlineVariant.withValues(alpha: 0.6)))),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.colors.outlineVariant.withValues(alpha: 0.6))),
+        ),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -64,10 +66,7 @@ class PriceSummary extends StatelessWidget {
           )
         else
           Text(caption, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
-        Text(
-          value,
-          style: context.text.titleLarge?.copyWith(color: struck != null ? context.colors.primary : null),
-        ),
+        Text(value, style: context.text.titleLarge?.copyWith(color: struck != null ? context.colors.primary : null)),
       ],
     );
   }

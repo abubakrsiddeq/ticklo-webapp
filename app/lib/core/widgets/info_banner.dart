@@ -54,7 +54,10 @@ class InfoBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: context.text.titleSmall?.copyWith(color: tone == PillTone.night ? textColor : fg)),
+                    Text(
+                      title,
+                      style: context.text.titleSmall?.copyWith(color: tone == PillTone.night ? textColor : fg),
+                    ),
                     if (body != null) ...[
                       const SizedBox(height: 2),
                       Text(

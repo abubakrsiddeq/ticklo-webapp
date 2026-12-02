@@ -34,7 +34,10 @@ class Avatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(borderRadius: radius, border: Border.all(color: context.colors.outlineVariant)),
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: context.colors.outlineVariant),
+      ),
       child: ClipRRect(
         borderRadius: radius,
         child: url == null || url!.isEmpty
