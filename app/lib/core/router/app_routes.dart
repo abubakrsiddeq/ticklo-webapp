@@ -25,7 +25,16 @@ abstract final class AppRoutes {
 
   // Booking (D-105)
   static const bookPattern = '/book/:eventId';
-  static String book(String eventId) => '/book/$eventId';
+  static String book(String eventId, {String? ticketTypeId}) =>
+      '/book/$eventId${ticketTypeId == null ? '' : '?ticket=$ticketTypeId'}';
+
+  // Festivals and competitions (D-111)
+  static const schedulePattern = '/events/:id/schedule';
+  static String schedule(String eventId) => '/events/$eventId/schedule';
+  static const competitionPattern = '/events/:id/competition/:sessionId';
+  static String competition(String eventId, String sessionId) => '/events/$eventId/competition/$sessionId';
+  static const registerTeamPattern = '/events/:id/register/:sessionId';
+  static String registerTeam(String eventId, String sessionId) => '/events/$eventId/register/$sessionId';
   static const orderPattern = '/order/:orderId';
   static String order(String orderId, {bool existing = false}) => '/order/$orderId${existing ? '?existing=1' : ''}';
 

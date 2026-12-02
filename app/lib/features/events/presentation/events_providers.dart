@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ticklo/features/events/data/events_repository.dart';
 import 'package:ticklo/features/events/data/societies_repository.dart';
 import 'package:ticklo/features/events/domain/announcement.dart';
-import 'package:ticklo/features/events/domain/event_details.dart';
 import 'package:ticklo/features/events/domain/event_summary.dart';
 import 'package:ticklo/features/events/domain/session_summary.dart';
 import 'package:ticklo/features/events/domain/society_summary.dart';
@@ -46,11 +45,6 @@ final searchResultsProvider = FutureProvider.autoDispose
       final (events, sessions) = await (repo.list(filters), repo.sessions(filters, limit: 30)).wait;
       return (events: events, sessions: sessions);
     });
-
-/// One event with its ticket types, for the event page.
-final eventDetailsProvider = FutureProvider.family<EventDetails?, String>((ref, id) {
-  return ref.watch(eventsRepositoryProvider).details(id);
-});
 
 final societySearchProvider = NotifierProvider<EventSearch, String>(EventSearch.new);
 

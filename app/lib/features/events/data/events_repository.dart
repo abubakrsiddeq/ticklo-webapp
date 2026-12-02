@@ -3,10 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:ticklo/core/supabase/supabase_provider.dart';
 import 'package:ticklo/features/events/domain/announcement.dart';
-import 'package:ticklo/features/events/domain/event_details.dart';
 import 'package:ticklo/features/events/domain/event_summary.dart';
 import 'package:ticklo/features/events/domain/session_summary.dart';
-import 'package:ticklo/features/events/domain/ticket_type.dart';
 
 const eventCardSelect = '''
   id, slug, name, poster_url, venue, starts_at, ends_at, status, visibility, format,
@@ -138,40 +136,6 @@ class EventsRepository {
     final text = (row?['announcement'] as String?)?.trim();
     if (row == null || row['announcement_active'] != true || text == null || text.isEmpty) return null;
     return Announcement(text: text, warning: row['announcement_tone'] == 'warning');
-  }
-
-  Future<EventDetails?> details(String eventId) async {
-    final row = await _db.from('events').select('$eventCardSelect, description').eq('id', eventId).maybeSingle();
-    if (row == null) return null;
-
-    final (types, availabilityRows) = await (
-      _db
-          .from('ticket_types')
-          .select('id, name, description, price_paisa')
-          .eq('event_id', eventId)
-          .order('sort_order')
-          .order('created_at'),
-      _db.rpc<List<dynamic>>('event_availability', params: {'p_event_id': eventId}),
-    ).wait;
-    final availability = availabilityRows.cast<Map<String, dynamic>>();
-    final remaining = {
-      for (final a in availability) a['ticket_type_id'] as String: (a['remaining'] as num?)?.toInt() ?? 0,
-    };
-
-    return EventDetails(
-      event: EventSummary.fromJson(row),
-      description: row['description'] as String?,
-      ticketTypes: [
-        for (final t in types)
-          TicketType(
-            id: t['id'] as String,
-            name: t['name'] as String,
-            description: t['description'] as String?,
-            pricePaisa: (t['price_paisa'] as num).toInt(),
-            remaining: remaining[t['id']] ?? 0,
-          ),
-      ],
-    );
   }
 }
 

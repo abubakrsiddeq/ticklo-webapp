@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/router/app_shell.dart';
 import 'package:ticklo/core/settings/app_prefs.dart';
@@ -14,9 +13,12 @@ import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/signup_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/book_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/order_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/competition_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/explore_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/schedule_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/search_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/session_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/societies_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/society_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/door_picker_screen.dart';
@@ -86,6 +88,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             ScannerScreen(eventId: state.pathParameters['eventId']!, sessionId: state.uri.queryParameters['session']),
       ),
       GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
+      GoRoute(
+        path: AppRoutes.schedulePattern,
+        builder: (_, state) => ScheduleScreen(eventId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.sessionPattern,
+        builder: (_, state) =>
+            SessionScreen(eventId: state.pathParameters['id']!, sessionId: state.pathParameters['sessionId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.competitionPattern,
+        builder: (_, state) =>
+            CompetitionScreen(eventId: state.pathParameters['id']!, sessionId: state.pathParameters['sessionId']!),
+      ),
       GoRoute(
         path: AppRoutes.societyPattern,
         builder: (_, state) => SocietyScreen(idOrSlug: state.pathParameters['id']!),
