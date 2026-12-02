@@ -2041,3 +2041,13 @@ website. No database change.
   key and answers.
 - The long wait came from Riverpod 3's default retry. `main.dart` now retries only network problems,
   once, after 0.8 s; a refused query (Postgrest / Auth error) shows its error screen at once.
+
+## D-117 Poster on the event page follows its own shape (owner report, 2026-12-02)
+
+- The event, session and competition pages showed the poster in a fixed 320 px tall box, so a square
+  poster sat small in the middle, and the blurred backdrop ended in a hard line above the event name.
+- `PosterHero` now reads the poster's real width and height (same cached, 1080 px decode as `Poster`,
+  so it loads once) and draws it at the full screen width (20 px sides) in its own shape, capped at 60%
+  of the screen height so the name stays in view. Nothing is cropped: the box matches the poster.
+  The height eases in (260 ms) once the size is known; the old fixed height is the starting size.
+- The blurred backdrop fades into the page colour at the bottom instead of ending in a line.
