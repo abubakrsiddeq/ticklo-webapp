@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:ticklo/core/supabase/supabase_provider.dart';
 import 'package:ticklo/features/tickets/data/tickets_cache.dart';
 import 'package:ticklo/features/tickets/domain/my_tickets.dart';
 import 'package:ticklo/features/tickets/domain/pending_order.dart';
 import 'package:ticklo/features/tickets/domain/qr_token.dart';
 import 'package:ticklo/features/tickets/domain/ticket.dart';
+import 'package:ticklo/features/tickets/domain/ticket_session.dart';
 
 const _ticketSelect = '''
   id, code, status, checked_in_at, holder_name, order_id, created_at,
@@ -105,6 +105,40 @@ class TicketsRepository {
     } on FunctionException {
       return null;
     }
+  }
+
+  /// The sessions a festival ticket opens, with the time each one was entered
+  /// (needs internet; same queries as the website's ticket page).
+  Future<List<TicketSession>> sessionsOf(String ticketId) async {
+    final t = await _db
+        .from('tickets')
+        .select('id, ticket_type_id, event_id, ticket_types!inner ( all_sessions )')
+        .eq('id', ticketId)
+        .maybeSingle();
+    if (t == null) return const [];
+    final (sessions, links, scans) = await (
+      _db
+          .from('event_sessions')
+          .select('id, name, kind, starts_at, venue, pass_access')
+          .eq('event_id', t['event_id'] as String)
+          .order('starts_at'),
+      _db.from('ticket_type_sessions').select('session_id').eq('ticket_type_id', t['ticket_type_id'] as String),
+      _db.from('session_checkins').select('session_id, checked_in_at').eq('ticket_id', ticketId),
+    ).wait;
+    final linked = {for (final l in links) l['session_id'] as String};
+    final all = (t['ticket_types'] as Map<String, dynamic>)['all_sessions'] == true;
+    final scanned = {for (final c in scans) c['session_id'] as String: DateTime.parse(c['checked_in_at'] as String)};
+    return [
+      for (final x in sessions)
+        if (x['kind'] != 'competition' && (linked.contains(x['id']) || (all && x['pass_access'] == true)))
+          TicketSession(
+            id: x['id'] as String,
+            name: x['name'] as String,
+            startsAt: DateTime.parse(x['starts_at'] as String),
+            venue: x['venue'] as String?,
+            enteredAt: scanned[x['id']],
+          ),
+    ];
   }
 }
 

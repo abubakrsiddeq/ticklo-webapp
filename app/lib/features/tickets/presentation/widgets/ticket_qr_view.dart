@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:ticklo/core/theme/app_colors.dart';
+import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
 import 'package:ticklo/features/tickets/domain/ticket.dart';
 
@@ -13,92 +14,95 @@ class TicketQrView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final t = context.tokens;
     return switch (ticket.display) {
-      TicketDisplay.qr => Column(
-        children: [
-          Container(
-            constraints: const BoxConstraints(maxWidth: 340),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              // Always white behind the QR, also in dark mode, so every scanner reads it.
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: TickloColors.green, width: 4),
-            ),
-            child: QrImageView(
-              data: ticket.qrToken!,
-              // Same settings as web/lib/qr.ts
-              errorCorrectionLevel: QrErrorCorrectLevel.M,
-              backgroundColor: Colors.white,
-              padding: const EdgeInsets.all(8),
-              eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: TickloColors.navy),
-              dataModuleStyle: const QrDataModuleStyle(
-                dataModuleShape: QrDataModuleShape.square,
-                color: TickloColors.navy,
-              ),
-              semanticsLabel: 'Ticket QR code, show this at the gate',
-            ),
-          ),
-          const SizedBox(height: 12),
-          SelectableText(
-            ticket.code,
-            style: theme.textTheme.titleMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 3),
-          ),
-        ],
+      TicketDisplay.qr => Container(
+        constraints: const BoxConstraints(maxWidth: 260),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          // Always white behind the QR, also in dark mode, so every scanner reads it.
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: TickloColors.outlineVariant),
+        ),
+        child: QrImageView(
+          data: ticket.qrToken!,
+          // Same settings as web/lib/qr.ts
+          errorCorrectionLevel: QrErrorCorrectLevel.M,
+          backgroundColor: Colors.white,
+          padding: const EdgeInsets.all(6),
+          eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: TickloColors.navy),
+          dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: TickloColors.navy),
+          semanticsLabel: 'Ticket QR code, show this at the gate',
+        ),
       ),
       TicketDisplay.used => _StateBox(
-        icon: Icons.check_circle_outline,
-        title: ticket.checkedInAt != null ? 'Used at ${formatTime(ticket.checkedInAt!)}' : 'Used',
-        body: 'This ticket has been checked in.',
-        color: theme.colorScheme.onSurfaceVariant,
+        icon: Icons.check_rounded,
+        title: 'Checked in',
+        body: ticket.checkedInAt != null ? 'Used at ${formatTime(ticket.checkedInAt!)}' : 'This ticket was used.',
+        bg: t.surfaceLow,
+        fg: context.colors.primary,
+        filledIcon: true,
       ),
       TicketDisplay.cancelled => _StateBox(
-        icon: Icons.cancel_outlined,
-        title: 'Cancelled',
-        body: ticket.event.isCancelled
-            ? 'The event was cancelled. This ticket is not valid.'
-            : 'This ticket was cancelled and is not valid.',
-        color: theme.colorScheme.error,
+        icon: Icons.block_rounded,
+        title: 'Not valid',
+        body: ticket.event.isCancelled ? 'The event was cancelled.' : 'This ticket was cancelled.',
+        bg: t.dangerContainer,
+        fg: t.danger,
       ),
       TicketDisplay.qrMissing => _StateBox(
         icon: Icons.cloud_download_outlined,
         title: 'QR not saved yet',
-        body:
-            'Connect to the internet once and pull down on My tickets. After that the QR '
-            'stays on this phone and works without internet.',
-        color: theme.colorScheme.primary,
+        body: 'Connect to the internet once and pull down on My tickets. Then it works offline.',
+        bg: t.infoContainer,
+        fg: t.info,
       ),
     };
   }
 }
 
 class _StateBox extends StatelessWidget {
-  const _StateBox({required this.icon, required this.title, required this.body, required this.color});
+  const _StateBox({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.bg,
+    required this.fg,
+    this.filledIcon = false,
+  });
   final IconData icon;
   final String title;
   final String body;
-  final Color color;
+  final Color bg;
+  final Color fg;
+  final bool filledIcon;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AspectRatio(
-      aspectRatio: 1,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 340),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(24)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 64, color: color),
-            const SizedBox(height: 12),
-            Text(title, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
-            const SizedBox(height: 6),
-            Text(body, style: theme.textTheme.bodyMedium, textAlign: TextAlign.center),
-          ],
-        ),
+    return Container(
+      width: 220,
+      height: 220,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: context.colors.outlineVariant),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: filledIcon ? fg : Colors.transparent, shape: BoxShape.circle),
+            child: Icon(icon, size: filledIcon ? 30 : 48, color: filledIcon ? Colors.white : fg),
+          ),
+          const SizedBox(height: 12),
+          Text(title, style: context.text.titleLarge, textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          Text(body, style: context.text.bodySmall, textAlign: TextAlign.center),
+        ],
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:ticklo/core/supabase/supabase_provider.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
 import 'package:ticklo/features/tickets/data/tickets_repository.dart';
 import 'package:ticklo/features/tickets/domain/my_tickets.dart';
+import 'package:ticklo/features/tickets/domain/ticket_session.dart';
 
 /// My tickets, offline first: the copy saved on the phone shows at once, then
 /// a refresh from the server replaces it. Without internet the saved copy
@@ -100,4 +101,9 @@ final ticketLiveUpdatesProvider = StreamProvider.autoDispose.family<Map<String, 
     unawaited(controller.close());
   });
   return controller.stream;
+});
+
+/// Sessions a festival ticket opens, with entry times (online).
+final ticketSessionsProvider = FutureProvider.autoDispose.family<List<TicketSession>, String>((ref, ticketId) {
+  return ref.watch(ticketsRepositoryProvider).sessionsOf(ticketId);
 });

@@ -9,6 +9,8 @@ class WaitlistEntry {
     required this.sessionId,
     required this.targetName,
     required this.eventName,
+    this.eventSlug,
+    this.orgSlug,
   });
 
   final String id;
@@ -21,6 +23,8 @@ class WaitlistEntry {
   final String? sessionId;
   final String targetName;
   final String eventName;
+  final String? eventSlug;
+  final String? orgSlug;
 
   bool get isOffered => status == 'offered' && offerExpiresAt != null && offerExpiresAt!.isAfter(DateTime.now());
 
@@ -33,5 +37,7 @@ class WaitlistEntry {
     sessionId: row['session_id'] as String?,
     targetName: row['target_name'] as String? ?? '',
     eventName: row['event_name'] as String? ?? '',
+    eventSlug: row['event_slug'] as String?,
+    orgSlug: row['org_slug'] as String?,
   );
 }

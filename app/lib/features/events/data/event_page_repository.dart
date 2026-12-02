@@ -94,6 +94,17 @@ class EventPageRepository {
     return rows.cast<Map<String, dynamic>>().map(WaitlistEntry.fromRow).toList();
   }
 
+  /// The event id behind a waitlist place (my_waitlist returns slugs).
+  Future<String?> eventIdOf(String orgSlug, String eventSlug) async {
+    final row = await _db
+        .from('events')
+        .select('id, organizations!inner ( slug )')
+        .eq('slug', eventSlug)
+        .eq('organizations.slug', orgSlug)
+        .maybeSingle();
+    return row?['id'] as String?;
+  }
+
   /// AMB-11: "Become an ambassador" (the society accepts or declines).
   Future<void> applyAmbassador(String eventId, String? message) =>
       _db.rpc<dynamic>('apply_ambassador', params: {'p_event_id': eventId, 'p_message': message});
@@ -111,6 +122,11 @@ String friendlyDbError(Object e, {String fallback = 'Something went wrong. Pleas
 }
 
 final eventPageRepositoryProvider = Provider((ref) => EventPageRepository(ref.watch(supabaseClientProvider)));
+
+final myWaitlistProvider = FutureProvider.autoDispose<List<WaitlistEntry>>((ref) async {
+  if (ref.watch(supabaseClientProvider).auth.currentUser == null) return const [];
+  return ref.watch(eventPageRepositoryProvider).myWaitlist();
+});
 
 final eventPageProvider = FutureProvider.autoDispose.family<EventPage?, String>((ref, id) {
   return ref.watch(eventPageRepositoryProvider).load(id);
