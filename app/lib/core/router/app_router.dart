@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,29 +15,38 @@ import 'package:ticklo/features/auth/presentation/screens/signup_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/book_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/order_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
-import 'package:ticklo/features/events/presentation/screens/events_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/explore_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/search_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/societies_screen.dart';
+import 'package:ticklo/features/events/presentation/screens/society_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/door_picker_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/event_day_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/scanner_screen.dart';
 import 'package:ticklo/features/tickets/presentation/screens/my_tickets_screen.dart';
 import 'package:ticklo/features/tickets/presentation/screens/ticket_screen.dart';
 
+/// Debug builds only: open the app on this path (screenshots, design checks).
+const _debugStart = String.fromEnvironment('TICKLO_START');
+
 final routerProvider = Provider<GoRouter>((ref) {
   final prefs = ref.watch(appPrefsProvider);
   return GoRouter(
-    initialLocation: AppRoutes.events,
+    initialLocation: kDebugMode && _debugStart.isNotEmpty ? _debugStart : AppRoutes.events,
     // First launch shows the intro once (links opened from outside skip it).
     redirect: (context, state) =>
-        !prefs.introSeen && state.matchedLocation == AppRoutes.events ? AppRoutes.intro : null,
+        !prefs.introSeen && _debugStart.isEmpty && state.matchedLocation == AppRoutes.events ? AppRoutes.intro : null,
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: AppRoutes.events, builder: (_, _) => const EventsScreen())],
+            routes: [GoRoute(path: AppRoutes.events, builder: (_, _) => const ExploreScreen())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: AppRoutes.tickets, builder: (_, _) => const MyTicketsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.societiesTab, builder: (_, _) => const SocietiesScreen())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: AppRoutes.account, builder: (_, _) => const AccountScreen())],
@@ -74,6 +84,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.scannerPattern,
         builder: (_, state) =>
             ScannerScreen(eventId: state.pathParameters['eventId']!, sessionId: state.uri.queryParameters['session']),
+      ),
+      GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
+      GoRoute(
+        path: AppRoutes.societyPattern,
+        builder: (_, state) => SocietyScreen(idOrSlug: state.pathParameters['id']!),
       ),
       GoRoute(path: AppRoutes.intro, builder: (_, _) => const IntroScreen()),
       GoRoute(

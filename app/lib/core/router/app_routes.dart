@@ -4,11 +4,21 @@ abstract final class AppRoutes {
   // Bottom tabs
   static const events = '/';
   static const tickets = '/tickets';
+  static const societiesTab = '/societies';
   static const account = '/account';
 
   // Full screen pages (shown above the tabs)
   static const eventDetailsPattern = '/events/:id';
   static String eventDetails(String eventId) => '/events/$eventId';
+
+  // Festival session page (D-070)
+  static const sessionPattern = '/events/:id/session/:sessionId';
+  static String session(String eventId, String sessionId) => '/events/$eventId/session/$sessionId';
+
+  // Explore (D-111)
+  static const search = '/search';
+  static const societyPattern = '/society/:id';
+  static String society(String idOrSlug) => '/society/$idOrSlug';
 
   static const ticketPattern = '/ticket/:id';
   static String ticket(String ticketId) => '/ticket/$ticketId';

@@ -15,6 +15,7 @@ class EventSummary {
     required this.format,
     required this.society,
     required this.prices,
+    this.hasEarlyBird = false,
   });
 
   final String id;
@@ -27,15 +28,29 @@ class EventSummary {
   final String status;
   final String? format;
   final Society society;
+
+  /// Price of each ticket type right now (early-bird price while it runs).
   final List<int> prices;
+
+  /// A ticket type is selling at its early-bird price right now.
+  final bool hasEarlyBird;
+
+  bool get isFestival => format == 'festival';
+  bool get isCompetition => format == 'competition';
 
   bool get isCancelled => status == 'cancelled';
 
   /// Path of the event page on the website: `/e/<society>/<event>`
   String get webPath => '/e/${society.slug}/$slug';
 
-  factory EventSummary.fromJson(Map<String, dynamic> json) {
+  factory EventSummary.fromJson(Map<String, dynamic> json, {DateTime? now}) {
     final types = (json['ticket_types'] as List? ?? const []).cast<Map<String, dynamic>>();
+    final at = now ?? DateTime.now().toUtc();
+    bool early(Map<String, dynamic> t) {
+      final until = t['early_until'];
+      return t['early_price_paisa'] != null && until is String && DateTime.parse(until).isAfter(at);
+    }
+
     return EventSummary(
       id: json['id'] as String,
       slug: json['slug'] as String,
@@ -47,7 +62,8 @@ class EventSummary {
       status: json['status'] as String,
       format: json['format'] as String?,
       society: Society.fromJson(json['organizations'] as Map<String, dynamic>),
-      prices: types.map((t) => (t['price_paisa'] as num).toInt()).toList(),
+      prices: types.map((t) => ((early(t) ? t['early_price_paisa'] : t['price_paisa']) as num).toInt()).toList(),
+      hasEarlyBird: types.any(early),
     );
   }
 }

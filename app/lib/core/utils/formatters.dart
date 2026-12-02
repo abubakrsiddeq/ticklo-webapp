@@ -49,3 +49,26 @@ String priceFrom(List<int> prices) {
 
 /// "14 Dec, 6:00 PM" (compact, like the web's formatShortDateTime)
 String formatShortDateTime(DateTime utc) => '${DateFormat('d MMM', 'en_US').format(toPkt(utc))}, ${formatTime(utc)}';
+
+/// "Sat, 19 Dec" (cards, no year)
+String formatDay(DateTime utc) => DateFormat('EEE, d MMM', 'en_US').format(toPkt(utc));
+
+/// Card line: "Sat, 19 Dec · 6:00 PM", or "9 to 11 Jan" for an event over several days.
+String formatWhen(DateTime start, DateTime end) {
+  final s = toPkt(start);
+  final e = toPkt(end);
+  final sameDay = s.year == e.year && s.month == e.month && s.day == e.day;
+  if (sameDay || e.difference(s).inHours < 20) return '${formatDay(start)} · ${formatTime(start)}';
+  if (s.month == e.month) return '${s.day} to ${e.day} ${DateFormat('MMM', 'en_US').format(e)}';
+  return '${DateFormat('d MMM', 'en_US').format(s)} to ${DateFormat('d MMM', 'en_US').format(e)}';
+}
+
+/// "Today · 6:00 PM", "Tomorrow · 6:00 PM" or the day, for things happening soon.
+String formatRelativeDay(DateTime utc, DateTime now) {
+  final d = toPkt(utc);
+  final n = toPkt(now);
+  final days = DateTime(d.year, d.month, d.day).difference(DateTime(n.year, n.month, n.day)).inDays;
+  if (days == 0) return 'Today · ${formatTime(utc)}';
+  if (days == 1) return 'Tomorrow · ${formatTime(utc)}';
+  return '${formatDay(utc)} · ${formatTime(utc)}';
+}
