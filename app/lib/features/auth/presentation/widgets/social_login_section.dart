@@ -82,7 +82,7 @@ class _SocialLoginSectionState extends ConsumerState<SocialLoginSection> {
   Widget build(BuildContext context) {
     ref.listen(authStateProvider, (previous, next) {
       final user = next.value;
-      if (_waitingForBrowser && user != null && previous?.value == null) _finishBrowserLogin(user);
+      if (_waitingForBrowser && user != null) _finishBrowserLogin(user);
     });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -3,19 +3,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ticklo/core/router/app_router.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/features/auth/presentation/after_login.dart';
+import 'package:ticklo/features/auth/presentation/auth_providers.dart';
 
 class TickloApp extends ConsumerWidget {
   const TickloApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    // Logged in (also when Google / Apple login finishes in the browser and the
+    // app opens again): leave the login screens for where the person was going.
+    ref.listen(authStateProvider, (previous, next) {
+      if (next.value == null) return;
+      final uri = router.routerDelegate.currentConfiguration.uri;
+      if (isAuthRoute(uri.path)) goAfterLoginWith(router, ref, uri.queryParameters['next']);
+    });
     return MaterialApp.router(
       title: 'TickLO',
       debugShowCheckedModeBanner: false,
       // D-112: always light, even when the phone is in dark mode.
       theme: buildTheme(Brightness.light),
       themeMode: ThemeMode.light,
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
     );
   }
 }

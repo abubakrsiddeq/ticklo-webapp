@@ -1994,3 +1994,17 @@ website. No database change.
 - The gate and desk scanner screens keep their navy camera chrome: that is part of the Stitch design
   (screens 64 to 70), not the phone's dark mode. The dark theme code stays in `app_theme.dart` unused,
   in case dark mode is wanted later.
+
+## D-113 Profile and browser login fixes (owner report, 2026-12-02)
+
+- **Edit profile showed "No internet"** although the phone was online: the profile query embedded
+  `universities`, which `profiles` reaches through two foreign keys (`university_id` and the
+  university requests' `requested_by`), so PostgREST refused it (PGRST201). The app now names the key
+  (`universities!profiles_university_id_fkey`). The error screens now say "Could not load your profile"
+  instead of blaming the internet.
+- **After Google / Apple login in the browser the app stayed on the login screen** although it was
+  logged in. Now the whole app listens for the login: whenever someone is logged in while a login /
+  sign-up / reset / intro screen is open, it goes on to where they were heading (via Complete your
+  profile when the mobile number is missing), with the router itself so it works even if the screen is
+  rebuilt. The Android activity uses `singleTask` so the login link comes back to the running app
+  instead of starting a second copy.

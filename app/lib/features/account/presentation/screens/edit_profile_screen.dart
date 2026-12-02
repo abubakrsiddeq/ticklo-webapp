@@ -19,8 +19,9 @@ class EditProfileScreen extends ConsumerWidget {
       body: profile.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => MessageView(
-          icon: Icons.wifi_off_rounded,
-          title: 'No internet',
+          icon: Icons.error_outline,
+          title: 'Could not load your profile',
+          body: 'Check your connection and try again.',
           action: FilledButton(onPressed: () => ref.invalidate(profileProvider), child: const Text('Try again')),
         ),
         data: (p) => p == null

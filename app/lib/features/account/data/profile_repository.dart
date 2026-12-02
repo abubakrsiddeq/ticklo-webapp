@@ -20,7 +20,7 @@ class ProfileRepository {
         .from('profiles')
         .select(
           'id, email, full_name, phone, university_id, avatar_url, deletion_requested_at, '
-          'universities ( id, name, short_name, city )',
+          'universities!profiles_university_id_fkey ( id, name, short_name, city )',
         )
         .eq('id', userId)
         .maybeSingle();
