@@ -27,6 +27,8 @@ import 'package:ticklo/features/booking/presentation/screens/order_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/register_team_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/report_problem_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/upload_proof_screen.dart';
+import 'package:ticklo/features/desk/presentation/screens/desk_screen.dart';
+import 'package:ticklo/features/desk/presentation/screens/my_sales_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/competition_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/explore_screen.dart';
@@ -35,8 +37,11 @@ import 'package:ticklo/features/events/presentation/screens/search_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/session_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/societies_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/society_screen.dart';
+import 'package:ticklo/features/manage/presentation/screens/manage_session_screen.dart';
+import 'package:ticklo/features/manage/presentation/screens/my_sessions_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/door_picker_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/event_day_screen.dart';
+import 'package:ticklo/features/scanner/presentation/screens/job_guide_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/scanner_screen.dart';
 import 'package:ticklo/features/tickets/presentation/screens/my_tickets_screen.dart';
 import 'package:ticklo/features/tickets/presentation/screens/ticket_screen.dart';
@@ -109,6 +114,24 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.reportProblemPattern,
         builder: (_, state) => ReportProblemScreen(orderId: state.pathParameters['orderId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.jobGuidePattern,
+        builder: (_, state) =>
+            JobGuideScreen(job: state.pathParameters['job']!, eventId: state.pathParameters['eventId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.deskPattern,
+        builder: (_, state) => DeskScreen(eventId: state.pathParameters['eventId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.mySalesPattern,
+        builder: (_, state) => MySalesScreen(eventId: state.pathParameters['eventId']!),
+      ),
+      GoRoute(path: AppRoutes.mySessions, builder: (_, _) => const MySessionsScreen()),
+      GoRoute(
+        path: AppRoutes.manageSessionPattern,
+        builder: (_, state) => ManageSessionScreen(sessionId: state.pathParameters['sessionId']!),
       ),
       GoRoute(path: AppRoutes.eventDay, builder: (_, _) => const EventDayScreen()),
       GoRoute(

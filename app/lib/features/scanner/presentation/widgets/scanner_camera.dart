@@ -4,13 +4,22 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 /// SCN-02: the camera with a green frame. Shows a clear message when the
 /// camera permission is blocked or there is no camera.
 class ScannerCamera extends StatelessWidget {
-  const ScannerCamera({super.key, required this.controller, required this.onCode, required this.checking});
+  const ScannerCamera({
+    super.key,
+    required this.controller,
+    required this.onCode,
+    required this.checking,
+    this.frameColor = const Color(0xFF64DE8C),
+  });
 
   final MobileScannerController controller;
   final ValueChanged<String> onCode;
 
   /// A scan is being checked on the server.
   final bool checking;
+
+  /// Green at the gate, amber at the desk (D-086).
+  final Color frameColor;
 
   @override
   Widget build(BuildContext context) {
@@ -39,12 +48,7 @@ class ScannerCamera extends StatelessWidget {
                 child: FractionallySizedBox(
                   widthFactor: 0.68,
                   heightFactor: 0.68,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xFF4ADE80), width: 4),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
+                  child: CustomPaint(painter: _CornersPainter(frameColor)),
                 ),
               ),
             ),
@@ -124,4 +128,44 @@ class _CameraError extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Four corner brackets of the scanning frame.
+class _CornersPainter extends CustomPainter {
+  _CornersPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final l = size.shortestSide * 0.18;
+    const r = 14.0;
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(0, l)
+      ..lineTo(0, r)
+      ..quadraticBezierTo(0, 0, r, 0)
+      ..lineTo(l, 0)
+      ..moveTo(w - l, 0)
+      ..lineTo(w - r, 0)
+      ..quadraticBezierTo(w, 0, w, r)
+      ..lineTo(w, l)
+      ..moveTo(w, h - l)
+      ..lineTo(w, h - r)
+      ..quadraticBezierTo(w, h, w - r, h)
+      ..lineTo(w - l, h)
+      ..moveTo(l, h)
+      ..lineTo(r, h)
+      ..quadraticBezierTo(0, h, 0, h - r)
+      ..lineTo(0, h - l);
+    canvas.drawPath(path, p);
+  }
+
+  @override
+  bool shouldRepaint(covariant _CornersPainter old) => old.color != color;
 }

@@ -52,6 +52,21 @@ abstract final class AppRoutes {
   static String scanDoors(String eventId, {bool pick = false}) => '/event-day/$eventId${pick ? '?pick=1' : ''}';
   static const scannerPattern = '/scan/:eventId';
 
+  /// First-time guide for a job ('gate' or 'desk').
+  static const jobGuidePattern = '/event-day/guide/:job/:eventId';
+  static String jobGuide(String job, String eventId) => '/event-day/guide/$job/$eventId';
+
+  // Desk: sell paper tickets (D-111)
+  static const deskPattern = '/desk/:eventId';
+  static String desk(String eventId) => '/desk/$eventId';
+  static const mySalesPattern = '/desk/:eventId/sales';
+  static String mySales(String eventId) => '/desk/$eventId/sales';
+
+  // Session managers (D-111)
+  static const mySessions = '/manage';
+  static const manageSessionPattern = '/manage/:sessionId';
+  static String manageSession(String sessionId) => '/manage/$sessionId';
+
   /// [sessionId] null = main gate.
   static String scanner(String eventId, {String? sessionId}) =>
       '/scan/$eventId${sessionId == null ? '' : '?session=$sessionId'}';

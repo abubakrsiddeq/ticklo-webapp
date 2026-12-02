@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
+import 'package:ticklo/core/widgets/pill.dart';
+import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/scanner/data/scanner_repository.dart';
 import 'package:ticklo/features/scanner/domain/attendee.dart';
 import 'package:ticklo/features/scanner/domain/recent_entry.dart';
@@ -122,10 +124,17 @@ class _FindByNameSheetState extends ConsumerState<FindByNameSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final muted = buildTheme(Brightness.light).colorScheme.onSurfaceVariant;
     final rows = (_rows ?? const <Attendee>[]).where((r) => r.matches(_query)).take(100).toList();
 
+    return Theme(
+      data: buildTheme(Brightness.light),
+      child: Builder(builder: (context) => _sheet(context, rows, muted)),
+    );
+  }
+
+  Widget _sheet(BuildContext context, List<Attendee> rows, Color muted) {
+    final theme = Theme.of(context);
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.9,
@@ -178,49 +187,70 @@ class _FindByNameSheetState extends ConsumerState<FindByNameSheet> {
                   )
                 : ListView.separated(
                     controller: scroll,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                     itemCount: rows.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, i) {
                       final r = rows[i];
                       final busy = _busyId == r.ticketId;
                       final details = [
-                        if (r.phoneLast4 != null) 'Phone ···${r.phoneLast4}',
+                        if (r.phoneLast4 != null) 'Mobile ···${r.phoneLast4}',
                         if (r.university?.isNotEmpty == true) r.university!,
+                        if (r.requiresStudentCard) 'Student card',
                       ].join(' · ');
-                      return ListTile(
-                        title: Text(r.holderName, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(
-                          [
-                            '${r.ticketType} · ${r.serial != null ? 'Printed ${r.serial}' : r.code}',
-                            if (details.isNotEmpty) details,
-                            if (r.requiresStudentCard) 'Student card',
-                          ].join('\n'),
-                          style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                        ),
-                        isThreeLine: details.isNotEmpty || r.requiresStudentCard,
-                        trailing: !r.isUsed
-                            ? FilledButton(
-                                style: FilledButton.styleFrom(minimumSize: const Size(96, 40)),
+                      return TCard(
+                        color: r.isUsed ? context.tokens.surfaceLow : null,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    r.holderName,
+                                    style: context.text.titleMedium,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Pill(
+                                  r.isUsed
+                                      ? 'Used${r.checkedInAt != null ? ' at ${formatTime(r.checkedInAt!)}' : ''}'
+                                      : 'Valid',
+                                  tone: r.isUsed ? PillTone.neutral : PillTone.success,
+                                  dense: true,
+                                ),
+                              ],
+                            ),
+                            if (details.isNotEmpty)
+                              Text(details, style: context.text.bodySmall?.copyWith(color: muted)),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(child: Text(r.ticketType, style: context.text.bodySmall)),
+                                Text(
+                                  r.serial != null ? 'Printed ${r.serial}' : '#${r.code}',
+                                  style: monoStyle(size: 12, color: muted),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            if (!r.isUsed)
+                              FilledButton(
                                 onPressed: busy ? null : () => _checkIn(r),
                                 child: busy
                                     ? const SizedBox.square(
-                                        dimension: 16,
+                                        dimension: 18,
                                         child: CircularProgressIndicator(strokeWidth: 2),
                                       )
-                                    : const Text('Check in'),
+                                    : const Text('Let in (logged with your name)'),
                               )
-                            : Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    'Used${r.checkedInAt != null ? ' ${formatTime(r.checkedInAt!)}' : ''}',
-                                    style: TextStyle(color: muted),
-                                  ),
-                                  if (widget.organizer)
-                                    TextButton(onPressed: busy ? null : () => _undo(r), child: const Text('Undo')),
-                                ],
+                            else if (widget.organizer)
+                              OutlinedButton(
+                                onPressed: busy ? null : () => _undo(r),
+                                child: const Text('Undo check-in (organizer)'),
                               ),
+                          ],
+                        ),
                       );
                     },
                   ),

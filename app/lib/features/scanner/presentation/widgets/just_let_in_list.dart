@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:ticklo/core/theme/app_colors.dart';
+import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/core/utils/formatters.dart';
 import 'package:ticklo/features/scanner/domain/recent_entry.dart';
 
 /// D-093: people this phone just let in, each with Undo (volunteers: within
@@ -21,52 +24,69 @@ class JustLetInList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty) return const SizedBox.shrink();
-    final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Just let in on this phone${organizer ? '' : ' · let someone in by mistake? Undo within 2 minutes'}',
-          style: text.bodySmall?.copyWith(color: Colors.white70),
-        ),
-        const SizedBox(height: 8),
-        for (final e in entries)
-          Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-            decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(12)),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        e.name,
-                        style: text.titleSmall?.copyWith(color: Colors.white),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      if (e.ticketType != null)
-                        Text(
-                          e.ticketType!,
-                          style: text.bodySmall?.copyWith(color: Colors.white70),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
+    final now = DateTime.now();
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Just let in on this phone',
+                  style: context.text.titleSmall?.copyWith(color: TickloColors.navy),
                 ),
-                TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: Colors.white),
-                  onPressed: undoingId == e.ticketId ? null : () => onUndo(e),
-                  icon: undoingId == e.ticketId
-                      ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.undo, size: 18),
-                  label: const Text('Undo'),
-                ),
-              ],
-            ),
+              ),
+              Text(
+                organizer ? 'Undo any time' : '2 min Undo',
+                style: context.text.labelSmall?.copyWith(color: TickloColors.onSurfaceVariant),
+              ),
+            ],
           ),
-      ],
+          const Divider(color: TickloColors.outlineVariant),
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          e.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.text.titleSmall?.copyWith(color: TickloColors.navy),
+                        ),
+                        Text(
+                          [
+                            ?e.ticketType,
+                            formatTime(e.at.toUtc()),
+                            if (!organizer) '(${(120 - now.difference(e.at).inSeconds).clamp(0, 120)}s left)',
+                          ].join(' · '),
+                          style: context.text.bodySmall?.copyWith(color: TickloColors.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(70, 38),
+                      backgroundColor: TickloColors.dangerContainer,
+                      foregroundColor: TickloColors.danger,
+                    ),
+                    onPressed: undoingId == e.ticketId ? null : () => onUndo(e),
+                    child: undoingId == e.ticketId
+                        ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Undo'),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

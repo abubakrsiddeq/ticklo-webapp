@@ -8,9 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/supabase/supabase_provider.dart';
+import 'package:ticklo/core/theme/app_colors.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
-import 'package:ticklo/features/auth/presentation/auth_providers.dart';
 import 'package:ticklo/features/scanner/data/scanner_repository.dart';
 import 'package:ticklo/features/scanner/domain/recent_entry.dart';
 import 'package:ticklo/features/scanner/domain/scan_counts.dart';
@@ -25,7 +25,6 @@ import 'package:ticklo/features/scanner/presentation/widgets/gate_sale_picker.da
 import 'package:ticklo/features/scanner/presentation/widgets/just_let_in_list.dart';
 import 'package:ticklo/features/scanner/presentation/widgets/scan_result_overlay.dart';
 import 'package:ticklo/features/scanner/presentation/widgets/scanner_camera.dart';
-import 'package:ticklo/features/scanner/presentation/widgets/scanner_offline_bar.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 /// The gate scanner (SCN-02..SCN-10), online only (D-104): every QR is sent
@@ -248,6 +247,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   Future<void> _openFindByName({required bool organizer}) async {
     _guard.forgetAll();
     await showModalBottomSheet<void>(
+      backgroundColor: Colors.white,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -269,133 +269,206 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     final event = ref.watch(scanEventProvider(widget.eventId)).value;
     final doors = ref.watch(scanDoorsProvider(widget.eventId)).value;
     final hasPrinted = ref.watch(eventHasPrintedProvider(widget.eventId)).value ?? false;
-    final user = ref.watch(currentUserProvider);
     final organizer = event?.isOrganizer ?? false;
     final session = widget.sessionId == null ? null : doors?.session(widget.sessionId!);
     final canSwitch = (doors?.count ?? 0) > 1;
     final now = DateTime.now();
     final undoable = _recent.where((r) => r.canUndo(organizer: organizer, now: now)).toList();
-    final scannerName = (user?.userMetadata?['full_name'] as String?) ?? user?.email ?? '';
-    final doorName = session?.name ?? (canSwitch ? 'Main gate' : null);
+    final doorName = session?.name ?? 'Main Gate';
+    const green = Color(0xFF006A36);
 
     return Theme(
       data: buildTheme(Brightness.dark),
       child: Stack(
         children: [
           Scaffold(
-            appBar: AppBar(
-              title: Text(doorName ?? 'Scan tickets'),
-              actions: [
-                IconButton(
-                  tooltip: 'Flashlight',
-                  icon: const Icon(Icons.flashlight_on_outlined),
-                  onPressed: () => unawaited(_camera.toggleTorch()),
-                ),
-              ],
-            ),
-            body: Stack(
+            backgroundColor: TickloColors.scannerBackground,
+            body: Column(
               children: [
-                ListView(
-                  padding: EdgeInsets.zero,
-                  children: [
-                    // D-086: green "Entry" band, this phone lets people in
-                    Container(
-                      color: const Color(0xFF16A34A),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      child: const Text(
-                        'ENTRY · this phone lets people in',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, letterSpacing: 1),
-                      ),
-                    ),
-                    if (_offline) const ScannerOfflineBar(),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                // D-086: green ENTRY band (red while offline: nothing can be checked)
+                Container(
+                  color: _offline ? const Color(0xFFBA1A1A) : green,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 12, 12),
                       child: Row(
                         children: [
+                          IconButton(
+                            tooltip: 'Back',
+                            onPressed: () => context.pop(),
+                            icon: const Icon(Icons.arrow_back, color: Colors.white),
+                          ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  event?.name ?? '',
-                                  style: Theme.of(context).textTheme.titleMedium,
-                                  overflow: TextOverflow.ellipsis,
+                                Row(
+                                  children: [
+                                    Icon(
+                                      _offline ? Icons.wifi_off_rounded : Icons.verified_user_outlined,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        _offline ? 'No internet, scan nahi ho rahe' : 'ENTRY · $doorName',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 17,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 Text(
-                                  'Signed in as $scannerName',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
-                                  overflow: TextOverflow.ellipsis,
+                                  _offline
+                                      ? 'Scanning is paused so duplicate tickets do not slip through.'
+                                      : (session != null
+                                            ? 'Only tickets that include this session'
+                                            : 'People go in when the screen turns green'),
+                                  style: const TextStyle(color: Colors.white70, fontSize: 12),
                                 ),
                               ],
                             ),
                           ),
-                          Semantics(
-                            liveRegion: true,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  _counts == null ? '-' : '${_counts!.checkedIn}/${_counts!.total}',
-                                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                    fontFeatures: const [FontFeature.tabularFigures()],
+                          if (canSwitch && !_offline)
+                            Material(
+                              color: Colors.white,
+                              shape: const StadiumBorder(),
+                              child: InkWell(
+                                customBorder: const StadiumBorder(),
+                                onTap: () => context.replace(AppRoutes.scanDoors(widget.eventId, pick: true)),
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                  child: Text(
+                                    'Change door',
+                                    style: TextStyle(
+                                      color: TickloColors.navy,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  'inside · ${_counts?.percent ?? 0}%',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white70),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 480),
-                          child: ScannerCamera(controller: _camera, onCode: _onCode, checking: _checking),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                  child: Row(
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          _counts == null ? '- inside' : '${_counts!.checkedIn} / ${_counts!.total} inside',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (hasPrinted) ...[
-                            GateSalePicker(method: _gateSale, onChanged: _setGateSale),
-                            const SizedBox(height: 16),
-                          ],
-                          JustLetInList(
-                            entries: undoable,
-                            organizer: organizer,
-                            undoingId: _undoingId,
-                            onUndo: (e) => unawaited(_undo(e.ticketId, e.name)),
-                          ),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            onPressed: () => _openFindByName(organizer: organizer),
-                            icon: const Icon(Icons.checklist),
-                            label: const Text('QR not working? Find by name'),
-                          ),
-                          if (canSwitch) ...[
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: () => context.replace(AppRoutes.scanDoors(widget.eventId, pick: true)),
-                              child: const Text('Change door'),
+                      const Spacer(),
+                      const Icon(Icons.phonelink_lock_outlined, size: 15, color: TickloColors.greenLight),
+                      const SizedBox(width: 4),
+                      const Text('Screen stays awake', style: TextStyle(color: TickloColors.greenLight, fontSize: 12)),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _offline
+                      ? _OfflinePaused(counts: _counts, onRetry: _refreshCounts)
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          children: [
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 480),
+                                child: Stack(
+                                  children: [
+                                    ScannerCamera(controller: _camera, onCode: _onCode, checking: _checking),
+                                    Positioned(
+                                      bottom: 14,
+                                      left: 0,
+                                      right: 0,
+                                      child: Center(
+                                        child: ValueListenableBuilder(
+                                          valueListenable: _camera,
+                                          builder: (context, state, _) {
+                                            final on = state.torchState == TorchState.on;
+                                            return Material(
+                                              color: on ? Colors.white : const Color(0xFF243447),
+                                              shape: const StadiumBorder(),
+                                              child: InkWell(
+                                                customBorder: const StadiumBorder(),
+                                                onTap: () => unawaited(_camera.toggleTorch()),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                                  child: Row(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    children: [
+                                                      Icon(
+                                                        Icons.flashlight_on_outlined,
+                                                        size: 16,
+                                                        color: on ? TickloColors.navy : Colors.white,
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Text(
+                                                        on ? 'Flashlight: On' : 'Flashlight: Off',
+                                                        style: TextStyle(
+                                                          color: on ? TickloColors.navy : Colors.white,
+                                                          fontWeight: FontWeight.w600,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: TickloColors.navy,
+                              ),
+                              onPressed: () => _openFindByName(organizer: organizer),
+                              icon: const Icon(Icons.person_search_outlined),
+                              label: const Text('QR not working? Find by name'),
+                            ),
+                            if (hasPrinted) ...[
+                              const SizedBox(height: 14),
+                              GateSalePicker(method: _gateSale, onChanged: _setGateSale),
+                            ],
+                            const SizedBox(height: 14),
+                            JustLetInList(
+                              entries: undoable,
+                              organizer: organizer,
+                              undoingId: _undoingId,
+                              onUndo: (e) => unawaited(_undo(e.ticketId, e.name)),
                             ),
                           ],
-                        ],
-                      ),
-                    ),
-                  ],
+                        ),
                 ),
               ],
             ),
           ),
-          // SCN-04: over everything, also the top bar
+          // SCN-04: over everything
           if (_result != null)
             Material(
               type: MaterialType.transparency,
@@ -403,6 +476,44 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                 children: [ScanResultOverlay(view: _result!, onClose: _closeResult)],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Offline: scanning is paused (never green without the server, D-104).
+class _OfflinePaused extends StatelessWidget {
+  const _OfflinePaused({required this.counts, required this.onRetry});
+  final ScanCounts? counts;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        children: [
+          const Spacer(),
+          Container(
+            width: 76,
+            height: 76,
+            decoration: const BoxDecoration(color: Color(0xFFFFDAD6), shape: BoxShape.circle),
+            child: const Icon(Icons.pause_circle_outline, size: 40, color: Color(0xFFBA1A1A)),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Gate scanning paused',
+            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Reconnect to campus Wi-Fi or mobile data.${counts == null ? '' : ' Your count (${counts!.checkedIn} / ${counts!.total}) is saved safely.'}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70),
+          ),
+          const Spacer(),
+          FilledButton(onPressed: onRetry, child: const Text('Retry connection')),
         ],
       ),
     );

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ticklo/core/router/app_routes.dart';
+import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
+import 'package:ticklo/core/widgets/pill.dart';
+import 'package:ticklo/core/widgets/t_app_bar.dart';
+import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/scanner/domain/scan_doors.dart';
 import 'package:ticklo/features/scanner/domain/scanner_failure.dart';
 import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
@@ -24,7 +27,7 @@ class DoorPickerScreen extends ConsumerWidget {
     final event = ref.watch(scanEventProvider(eventId)).value;
 
     return Scaffold(
-      appBar: AppBar(title: Text(event?.name ?? 'Scan tickets')),
+      appBar: TAppBar(title: 'Which door are you at?', subtitle: event?.name),
       body: switch (doors) {
         AsyncData(:final value) when value.isEmpty => const MessageView(
           icon: Icons.block,
@@ -63,65 +66,98 @@ class _DoorList extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final theme = Theme.of(context);
     final now = DateTime.now();
-    final muted = theme.colorScheme.onSurfaceVariant;
-
+    final sessions = doors.sortedSessions(now);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        Text('Which door are you at?', style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 4),
-        Text(
-          'The scanner only lets in tickets that are valid for this door.',
-          style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-        ),
-        const SizedBox(height: 16),
-        if (doors.mainGate)
-          Card(
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: Icon(Icons.door_front_door_outlined, color: theme.colorScheme.primary, size: 32),
-              title: const Text('Main gate'),
-              subtitle: const Text('Everyone with a ticket · once per ticket'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.replace(AppRoutes.scanner(eventId)),
-            ),
-          ),
-        for (final s in doors.sortedSessions(now)) ...[
-          const SizedBox(height: 10),
-          Opacity(
-            opacity: s.hasEnded(now) ? 0.6 : 1,
-            child: Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                title: Row(
-                  children: [
-                    Flexible(child: Text(s.name, overflow: TextOverflow.ellipsis)),
-                    if (s.isHappening(now)) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF16A34A),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: const Text('Now', style: TextStyle(color: Colors.white, fontSize: 12)),
+        if (doors.mainGate) ...[
+          Text('Campus entry', style: context.text.titleSmall?.copyWith(color: context.colors.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          TCard(
+            onTap: () => context.replace(AppRoutes.scanner(eventId)),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: context.tokens.successContainer, shape: BoxShape.circle),
+                  child: Icon(Icons.door_front_door_outlined, color: context.colors.onSurface),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Main gate', style: context.text.titleMedium),
+                      Text(
+                        'Everyone with a ticket · once per ticket',
+                        style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-                subtitle: Text(
-                  'Only tickets that include this session\n'
-                  '${formatShortDateTime(s.startsAt)} to ${formatTime(s.endsAt)}'
-                  '${s.venue?.isNotEmpty == true ? ' · ${s.venue}' : ''}${s.hasEnded(now) ? ' · ended' : ''}',
-                ),
-                isThreeLine: true,
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.replace(AppRoutes.scanner(eventId, sessionId: s.id)),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+        if (sessions.isNotEmpty) ...[
+          Text(
+            'Festival session doors',
+            style: context.text.titleSmall?.copyWith(color: context.colors.onSurfaceVariant),
+          ),
+          Text(
+            'Only tickets that include this session',
+            style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 8),
+        ],
+        for (final s in sessions) ...[
+          Opacity(
+            opacity: s.hasEnded(now) ? 0.6 : 1,
+            child: TCard(
+              color: s.hasEnded(now) ? context.tokens.surfaceLow : null,
+              borderColor: s.isHappening(now) ? context.colors.primary : null,
+              borderWidth: s.isHappening(now) ? 1.5 : 1,
+              onTap: () => context.replace(AppRoutes.scanner(eventId, sessionId: s.id)),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            if (s.isHappening(now)) ...[
+                              const Pill('Now', tone: PillTone.brand, dense: true, icon: Icons.circle),
+                              const SizedBox(width: 8),
+                            ],
+                            Text(
+                              '${formatTime(s.startsAt)} to ${formatTime(s.endsAt)}',
+                              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          [s.name, if (s.venue?.isNotEmpty == true) s.venue!].join(' · '),
+                          style: context.text.titleMedium,
+                        ),
+                        Text(
+                          s.hasEnded(now) ? 'Ended' : formatDay(s.startsAt),
+                          style: context.text.bodySmall?.copyWith(color: context.colors.primary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
               ),
             ),
           ),
+          const SizedBox(height: 10),
         ],
       ],
     );
