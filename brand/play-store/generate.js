@@ -7,6 +7,9 @@
 //   node brand/play-store/generate.js --ios        6.9" slot, 1290 x 2796 PNG
 //   node brand/play-store/generate.js --ios=6.3    6.1"/6.3" slot, 1206 x 2622 PNG
 // Output: brand/app-store/screenshots/<slot>/*.png
+//
+// --bare (with --ios) renders only the iPhone, on a transparent background at 2x, for
+// brand/app-store/banners.js. --only=01-explore,... limits the shots, --out=<dir> sets the folder.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('../../web/node_modules/playwright');
@@ -20,8 +23,12 @@ const IOS = Boolean(IOS_ARG);
 const IOS_SIZES = { '6.9': [1290, 2796], '6.3': [1206, 2622] };
 const IOS_SLOT = IOS ? (IOS_ARG.split('=')[1] || '6.9') : null;
 if (IOS && !IOS_SIZES[IOS_SLOT]) throw new Error(`--ios=${IOS_SLOT}: use one of ${Object.keys(IOS_SIZES).join(', ')}`);
-const OUT = IOS ? path.join(ROOT, 'brand/app-store/screenshots', IOS_SLOT + 'in') : path.join(__dirname, 'screenshots');
-const TMP = path.join(__dirname, IOS ? '.build-ios' : '.build');
+const argVal = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=')[1];
+const BARE = IOS && process.argv.includes('--bare');
+const ONLY = argVal('only') ? argVal('only').split(',') : null;
+const OUT = argVal('out') ? path.resolve(argVal('out'))
+  : IOS ? path.join(ROOT, 'brand/app-store/screenshots', IOS_SLOT + 'in') : path.join(__dirname, 'screenshots');
+const TMP = path.join(__dirname, BARE ? '.build-bare' : IOS ? '.build-ios' : '.build');
 const MARK = 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'brand/logo/ticklo-mark.png')).toString('base64');
 
 // Layout is done on a 1080 px wide canvas. iOS is taller (App Store 6.9" ratio) and the
@@ -239,7 +246,8 @@ function composer(shot, dark) {
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:${OUT_W}px;height:${OUT_H}px;overflow:hidden}
-body{background:${T.bg};font-family:'Instrument Sans',sans-serif;color:${T.ink}}
+body{background:${BARE ? 'transparent' : T.bg};font-family:'Instrument Sans',sans-serif;color:${T.ink}}
+${BARE ? '.dots,.glow,.head,.chip{display:none!important}.phone{box-shadow:none!important}' : ''}
 .stage{position:relative;width:${W}px;height:${H}px;transform:scale(${ZOOM});transform-origin:0 0;--shadow:${T.shadow}}
 .dots{position:absolute;inset:0 0 auto 0;height:760px;background:radial-gradient(circle,${T.dot} 1.7px,transparent 2px) 0 0/30px 30px;-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 100%);pointer-events:none}
 .glow{position:absolute;left:50%;top:${PHONE_TOP - 40}px;width:900px;height:900px;transform:translateX(-50%);background:radial-gradient(circle,${T.glow} 0%,transparent 62%);pointer-events:none}
@@ -342,7 +350,7 @@ async function prepDesign({ posters, qrSvg, screen, scroll, societies, logos }) 
   return { top: colourAt(2), bottom: colourAt(window.innerHeight - 2) };
 }
 
-(async () => {
+if (require.main === module) (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   fs.mkdirSync(TMP, { recursive: true });
   const qrSvg = await QRCode.toString('TL-048213.3f9a6c1e8b2d4a7f90c5e1b37d62a8f4', {
@@ -350,10 +358,11 @@ async function prepDesign({ posters, qrSvg, screen, scroll, societies, logos }) 
   });
 
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: OUT_W, height: OUT_H }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: OUT_W, height: OUT_H }, deviceScaleFactor: BARE ? 2 : 1 });
 
   const logos = logoOverrides();
   for (const [i, shot] of SHOTS.entries()) {
+    if (ONLY && !ONLY.includes(shot.file)) continue;
     const file = path.join(TMP, shot.file + '.html');
     fs.writeFileSync(file, composer(shot, i % 2 === 1));
     await page.goto('file://' + file, { waitUntil: 'networkidle', timeout: 90000 });
@@ -381,9 +390,19 @@ async function prepDesign({ posters, qrSvg, screen, scroll, societies, logos }) 
     await frame.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(700);
     const out = path.join(OUT, shot.file + '.png');
-    await page.screenshot({ path: out, type: 'png' });
+    if (BARE) {
+      // phone box plus the side buttons that stick out of it
+      const b = await page.locator('.phone').boundingBox();
+      const pad = 12;
+      await page.screenshot({ path: out, type: 'png', omitBackground: true,
+        clip: { x: b.x - pad, y: b.y - pad, width: b.width + pad * 2, height: b.height + pad * 2 } });
+    } else {
+      await page.screenshot({ path: out, type: 'png' });
+    }
     console.log('wrote', path.relative(ROOT, out));
   }
   await browser.close();
   fs.rmSync(TMP, { recursive: true, force: true });
 })();
+
+module.exports = { posterSvg, ROOT, MARK };

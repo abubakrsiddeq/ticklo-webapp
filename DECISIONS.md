@@ -2113,3 +2113,20 @@ website. No database change.
   to use the extra height; chip positions are moved onto the same spot of the iPhone screen.
   Without `--ios` the script produces the Play set exactly as before.
 - Same caveat as D-121: check every shown screen is in the iOS release build before uploading.
+
+## D-123 App Store product page header and search result artwork (owner request, 2026-12-03)
+
+- App Store Connect's iOS 27 creative assets. Header 3840 x 1646 and Search Result 3840 x 2560
+  (the largest accepted 3:2 size), opaque PNGs, in `brand/app-store/banners/`.
+- Safe areas follow the template figures quoted by third-party guides (Apple's own page not checked):
+  header x 1097..2743, y 493..1154; search x 836..3004, y 765..1795. Everything important sits
+  inside them; the rest is background that can be cropped.
+- Header has no text, because the app name, icon and Get button sit right under it: one big
+  digital ticket (Winter Gala poster, real-looking QR with the dummy payload from D-121) in the
+  safe area, other event posters and brand dots around it.
+- Search Result is a billboard: green background (shows on both light and dark mode), short
+  headline "Every campus event, one app." and one large iPhone on the Explore screen.
+- No prices or "free" claims in either (App Store rule for these assets).
+- `node brand/app-store/banners.js` builds both. It reuses the poster art from the Play generator
+  and gets the iPhone from `generate.js --ios --bare` (phone only, transparent, 2x).
+- Before submitting, check both in App Store Connect's preview, since the crop differs per device.
