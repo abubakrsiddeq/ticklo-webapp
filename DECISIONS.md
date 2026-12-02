@@ -2097,3 +2097,17 @@ website. No database change.
   art per event; the ticket QR is a real, scannable code with a dummy payload, not a production token.
 - The designs are ahead of the app in places; before uploading, check every shown screen exists in the
   release build (Play asks that screenshots show the real app).
+
+## D-122 App Store iPhone screenshots from the same designs (owner request, 2026-12-03)
+
+- The 8 Play shots, same copy, chips and themes, in a current iPhone Pro style frame: thin black
+  bezel, metal rim, Dynamic Island, iOS status bar (9:41), home indicator instead of Android nav
+  buttons, action button and volume on the left, side button and camera control on the right. The
+  frame is drawn in CSS, not Apple's device artwork, and does not name a model.
+- 1290 x 2796 PNG, one of the accepted sizes for the 6.9" iPhone display slot (App Store Connect
+  scales these down for smaller iPhones). In `brand/app-store/screenshots/`.
+- `node brand/play-store/generate.js --ios` builds them. Layout stays on a 1080 px wide canvas
+  (taller, 1080 x 2341) and is scaled to 1290 x 2796 on capture. The phone is larger than on Play
+  to use the extra height; chip positions are moved onto the same spot of the iPhone screen.
+  Without `--ios` the script produces the Play set exactly as before.
+- Same caveat as D-121: check every shown screen is in the iOS release build before uploading.
