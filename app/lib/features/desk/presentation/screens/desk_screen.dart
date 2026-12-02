@@ -83,14 +83,19 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
   Future<void> _onCode(String code) async {
     if (_busy || !_guard.tryStart(code)) return;
     final choice = await showSaleSheet(context, method: _method);
+    if (!mounted) return;
     if (choice == null) {
-      _guard.forget(code);
+      // Cancelled: ready for the next QR at once. The same QR stays ignored
+      // for a few seconds so the sheet does not pop up again while it is
+      // still in front of the camera (D-119).
+      _guard.release();
       return;
     }
     setState(() {
       _busy = true;
       _method = choice.method;
     });
+    var showed = false;
     try {
       final o = await ref
           .read(deskRepositoryProvider)
@@ -103,11 +108,20 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
           );
       if (o.ok) _recent.insert(0, o);
       ref.invalidate(stockProvider(widget.eventId));
-      _show(o);
+      if (!mounted) return;
+      _show(o); // closing the result releases the guard
+      showed = true;
     } on DeskFailure catch (e) {
       _guard.forget(code);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } on Object {
+      _guard.forget(code);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not sell. Try again.')));
+      }
     } finally {
+      // No result on screen (failed or left the screen): free the scanner.
+      if (!showed) _guard.release();
       if (mounted) setState(() => _busy = false);
     }
   }

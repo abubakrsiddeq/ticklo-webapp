@@ -2063,3 +2063,13 @@ website. No database change.
   off screen for one frame and turns it into a PNG at 3x (380 px wide card, 1140 px image), with text
   scaling fixed so it looks the same on every phone. The logo is precached first.
 - No secret is added: the picture holds the same signed QR token the screen already shows.
+
+## D-119 Desk scanner froze after a cancelled sale (owner report, 2026-12-02)
+
+- At the desk, scanning a paper ticket and then cancelling the sale sheet left the scanner dead: no QR
+  was read again until the screen was reopened. The scan guard (one scan at a time) was only freed when
+  a result was closed, and a cancel or a failed sale shows no result.
+- Now a cancel frees the scanner at once; the same QR stays ignored for the guard's 5 seconds so the
+  sheet does not pop up again while that ticket is still in front of the camera (another ticket scans
+  straight away). A failed sale (desk error, network, anything else) frees the scanner and lets the same
+  QR be tried again at once. The gate scanner was not affected: every scan there ends in a result.
