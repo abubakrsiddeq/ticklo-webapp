@@ -1984,3 +1984,13 @@ website. No database change.
   so); the organizer dashboard and society registration stay on the website (Phase C) and open in the
   browser; form fields of type file upload still send the booking to the website; a seller cannot undo
   a desk sale (the database allows organizers only), so Undo shows for organizers.
+
+## D-112 The app is always light (owner request, 2026-12-02)
+
+- The app stays in light mode even when the phone is set to dark mode: `themeMode: ThemeMode.light`
+  in `app/lib/app.dart` (no dark theme passed), `UIUserInterfaceStyle = Light` in the iOS Info.plist
+  (keyboard, date pickers, share sheets stay light) and the Android night launch / window theme set to
+  the light one.
+- The gate and desk scanner screens keep their navy camera chrome: that is part of the Stitch design
+  (screens 64 to 70), not the phone's dark mode. The dark theme code stays in `app_theme.dart` unused,
+  in case dark mode is wanted later.

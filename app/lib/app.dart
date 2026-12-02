@@ -12,8 +12,9 @@ class TickloApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'TickLO',
       debugShowCheckedModeBanner: false,
+      // D-112: always light, even when the phone is in dark mode.
       theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      themeMode: ThemeMode.light,
       routerConfig: ref.watch(routerProvider),
     );
   }
