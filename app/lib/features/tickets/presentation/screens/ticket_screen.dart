@@ -1,16 +1,13 @@
 import 'dart:async';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screen_brightness/screen_brightness.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'package:ticklo/core/theme/app_colors.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
+import 'package:ticklo/core/utils/widget_png.dart';
 import 'package:ticklo/core/widgets/circle_icon_button.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/offline_banner.dart';
@@ -20,6 +17,7 @@ import 'package:ticklo/core/widgets/ticket_frame.dart';
 import 'package:ticklo/features/tickets/domain/ticket.dart';
 import 'package:ticklo/features/tickets/presentation/tickets_providers.dart';
 import 'package:ticklo/features/tickets/presentation/widgets/ticket_qr_view.dart';
+import 'package:ticklo/features/tickets/presentation/widgets/ticket_share_card.dart';
 
 /// TKT-02..TKT-05: a ticket with its QR, from the saved copy (no internet
 /// needed). Swipe between the tickets of the same order. The screen goes to
@@ -66,34 +64,33 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
     }());
   }
 
-  /// The QR as a PNG (white background, navy modules) for sharing or saving.
-  Future<void> _shareQr(Ticket t, {required bool save}) async {
-    final token = t.qrToken;
-    if (token == null) return;
-    final painter = QrPainter(
-      data: token,
-      version: QrVersions.auto,
-      errorCorrectionLevel: QrErrorCorrectLevel.M,
-      eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: TickloColors.navy),
-      dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: TickloColors.navy),
-    );
-    const size = 900.0;
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..drawRect(const Rect.fromLTWH(0, 0, size, size), Paint()..color = Colors.white);
-    canvas.translate(60, 60);
-    painter.paint(canvas, const Size(size - 120, size - 120));
-    final image = await recorder.endRecording().toImage(size.toInt(), size.toInt());
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (bytes == null) return;
-    final file = XFile.fromData(bytes.buffer.asUint8List(), name: 'ticket-${t.code}.png', mimeType: 'image/png');
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [file],
-        text: save
-            ? null
-            : '${t.event.name}: ticket for ${t.holderName ?? t.ticketTypeName}. Show this QR at the gate. Each ticket works once.',
-      ),
-    );
+  bool _sharing = false;
+
+  /// The whole digital ticket (logo, event, QR, holder, code) as one PNG for
+  /// sharing or saving to Photos (D-118).
+  Future<void> _shareTicket(Ticket t, {required bool save}) async {
+    if (t.qrToken == null || _sharing) return;
+    setState(() => _sharing = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await precacheImage(TicketShareCard.logo, context);
+      if (!mounted) return;
+      final png = await widgetPng(context, TicketShareCard(ticket: t));
+      if (png == null) throw StateError('no image');
+      final file = XFile.fromData(png, name: 'ticklo-ticket-${t.code}.png', mimeType: 'image/png');
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [file],
+          text: save
+              ? null
+              : '${t.event.name}: ticket for ${t.holderName ?? t.ticketTypeName}. Show this QR at the gate.',
+        ),
+      );
+    } on Object {
+      messenger.showSnackBar(const SnackBar(content: Text('Could not make the ticket image. Try again.')));
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
   }
 
   @override
@@ -242,15 +239,15 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: current.qrToken == null ? null : () => _shareQr(current, save: false),
+                      onPressed: current.qrToken == null || _sharing ? null : () => _shareTicket(current, save: false),
                       icon: const Icon(Icons.share_outlined),
-                      label: const Text('Share QR'),
+                      label: const Text('Share ticket'),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: current.qrToken == null ? null : () => _shareQr(current, save: true),
+                      onPressed: current.qrToken == null || _sharing ? null : () => _shareTicket(current, save: true),
                       icon: const Icon(Icons.download_rounded),
                       label: const Text('Save image'),
                     ),

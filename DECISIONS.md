@@ -2051,3 +2051,15 @@ website. No database change.
   of the screen height so the name stays in view. Nothing is cropped: the box matches the poster.
   The height eases in (260 ms) once the size is known; the old fixed height is the starting size.
 - The blurred backdrop fades into the page colour at the bottom instead of ending in a line.
+
+## D-118 Share and save the whole ticket, not only the QR (owner report, 2026-12-02)
+
+- "Share QR" and "Save image" on the ticket screen made a bare QR picture. Both now make one picture of
+  the whole digital ticket: TickLO logo and "Digital ticket", the navy header (status, society, event,
+  dates, venue), the tear line, the QR, holder name, ticket type, code, the student card note when
+  needed, a one-line gate hint and the website address. The button now says "Share ticket".
+- `TicketShareCard` is a normal widget (same TicketFrame and TicketQrView as the screen, so the QR is
+  identical to the one the gate scans). `core/utils/widget_png.dart` draws it in the root overlay far
+  off screen for one frame and turns it into a PNG at 3x (380 px wide card, 1140 px image), with text
+  scaling fixed so it looks the same on every phone. The logo is precached first.
+- No secret is added: the picture holds the same signed QR token the screen already shows.
