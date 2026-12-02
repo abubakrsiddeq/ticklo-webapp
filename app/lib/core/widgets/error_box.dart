@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:ticklo/core/theme/app_colors.dart';
+import 'package:ticklo/core/theme/app_theme.dart';
 
 /// A red message box for form and loading errors.
 class ErrorBox extends StatelessWidget {
@@ -9,19 +9,20 @@ class ErrorBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: TickloColors.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        color: t.dangerContainer,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: t.danger.withValues(alpha: 0.25)),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, color: TickloColors.danger, size: 20),
+          Icon(Icons.error_outline, color: t.danger, size: 20),
           const SizedBox(width: 10),
-          Expanded(
-            child: Text(message, style: const TextStyle(color: TickloColors.danger)),
-          ),
+          Expanded(child: Text(message, style: context.text.bodyMedium?.copyWith(color: t.danger))),
         ],
       ),
     );

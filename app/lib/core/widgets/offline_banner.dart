@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:ticklo/core/theme/app_theme.dart';
+
 /// "No internet" strip above content that comes from the phone's saved copy.
 class OfflineBanner extends StatelessWidget {
   const OfflineBanner({super.key, required this.message});
@@ -7,18 +9,14 @@ class OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: BoxDecoration(color: context.tokens.infoContainer, borderRadius: BorderRadius.circular(12)),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_outlined, size: 20, color: theme.colorScheme.onSurfaceVariant),
+          Icon(Icons.wifi_off_rounded, size: 18, color: context.tokens.info),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: theme.textTheme.bodySmall)),
+          Expanded(child: Text(message, style: context.text.bodySmall?.copyWith(fontSize: 13, color: context.tokens.info))),
         ],
       ),
     );

@@ -2,32 +2,45 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:ticklo/core/theme/app_colors.dart';
+import 'package:ticklo/core/theme/app_theme.dart';
 
 /// Event poster with a branded placeholder when there is none (or it fails).
+/// [fit] contain keeps the whole poster visible (event page), cover fills a
+/// thumbnail.
 class Poster extends StatelessWidget {
-  const Poster({super.key, required this.url, required this.name});
+  const Poster({super.key, required this.url, required this.name, this.fit = BoxFit.cover, this.compact = false});
   final String? url;
   final String name;
+  final BoxFit fit;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
-      color: TickloColors.navy,
-      alignment: Alignment.center,
-      padding: const EdgeInsets.all(16),
-      child: Text(
-        name,
-        textAlign: TextAlign.center,
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(color: TickloColors.greenLight),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [TickloColors.navy, Color(0xFF123A4E), Color(0xFF0B5A3A)],
+        ),
       ),
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(compact ? 6 : 16),
+      child: compact
+          ? const Icon(Icons.confirmation_number_outlined, color: TickloColors.greenLight)
+          : Text(
+              name,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: context.text.headlineSmall?.copyWith(color: Colors.white),
+            ),
     );
     if (url == null || url!.isEmpty) return placeholder;
     return CachedNetworkImage(
       imageUrl: url!,
-      fit: BoxFit.cover,
-      placeholder: (_, _) => Container(color: TickloColors.navy.withValues(alpha: 0.08)),
+      fit: fit,
+      placeholder: (_, _) => Container(color: context.tokens.surfaceLow),
       errorWidget: (_, _, _) => placeholder,
     );
   }

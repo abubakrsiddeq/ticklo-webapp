@@ -1,34 +1,43 @@
 import 'package:flutter/material.dart';
 
-/// Full screen message with an optional action (empty lists, errors).
+import 'package:ticklo/core/theme/app_theme.dart';
+
+/// Full screen message with an optional action (empty lists, errors): a mint
+/// circle with the icon, a title, a line of text and one button.
 class MessageView extends StatelessWidget {
-  const MessageView({super.key, required this.icon, required this.title, this.body, this.action});
+  const MessageView({super.key, required this.icon, required this.title, this.body, this.action, this.danger = false});
   final IconData icon;
   final String title;
   final String? body;
   final Widget? action;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final t = context.tokens;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(title, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(color: danger ? t.dangerContainer : t.successContainer, shape: BoxShape.circle),
+              child: Icon(icon, size: 32, color: danger ? t.danger : context.colors.onSurface),
+            ),
+            const SizedBox(height: 18),
+            Text(title, style: context.text.headlineSmall, textAlign: TextAlign.center),
             if (body != null) ...[
               const SizedBox(height: 8),
               Text(
                 body!,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
             ],
-            if (action != null) ...[const SizedBox(height: 20), action!],
+            if (action != null) ...[const SizedBox(height: 22), action!],
           ],
         ),
       ),

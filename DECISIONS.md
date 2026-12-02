@@ -1946,3 +1946,18 @@ website. No database change.
   green = entry / red = stop / amber = desk sale, navy-on-white QR, no em dashes, phones portrait.
 - A private claude.ai page with Copy buttons for every prompt was published for the owner
   (generated from `design/stitch-prompts.md`).
+
+## D-111 Native app built to the Stitch designs (owner request, 2026-12-02)
+
+- The owner made Phase A and B in Google Stitch (`design/phase-a-b/`, 73 screens, exported HTML) and
+  asked to build the app to them, fill gaps and adjust where needed, with database changes only if
+  required and without any effect on the website.
+- **Stitch's own design system wins over D-110's DESIGN.md** where they differ, because the owner
+  approved these screens: fonts Wix Madefor Display (headings), Instrument Sans (text), Source Code Pro
+  (codes and phone numbers); primary green #006A36, brand green #089B52, navy #0A1F33, mint-white
+  background #F7FAF8, white cards with #C9D4CD hairlines, dark amber #9A5000 for desk selling.
+  Implemented in `app/lib/core/theme/` (Material scheme + `TickloTokens` extension, light and dark).
+- Shared pieces in `app/lib/core/widgets/`: TCard, Pill, TAppBar, CircleIconButton, SectionHeader,
+  BottomActionBar, InfoBanner, SegmentedTabs, ChipTabs, StepProgress, CopyChip, TicketFrame, Avatar.
+- Stitch showed sample-only toggles ("Preview state", "Preview empty campus", "Scan result preview");
+  these are design aids and are not built.
