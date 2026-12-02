@@ -13,6 +13,8 @@ class BookingTicketType {
     required this.requiresStudentCard,
     required this.saleStartsAt,
     required this.saleEndsAt,
+    this.allSessions = true,
+    this.sessionIds = const [],
   });
 
   final String id;
@@ -25,6 +27,10 @@ class BookingTicketType {
   final bool requiresStudentCard;
   final DateTime? saleStartsAt;
   final DateTime? saleEndsAt;
+
+  /// Festival pass (opens every session in passes) or the sessions it opens.
+  final bool allSessions;
+  final List<String> sessionIds;
 
   bool isEarlyBird(DateTime now) => earlyPricePaisa != null && earlyUntil != null && now.isBefore(earlyUntil!);
 
@@ -42,7 +48,11 @@ class BookingTicketType {
   bool canBuy(DateTime now, {required DateTime eventStartsAt}) =>
       remaining > 0 && saleState(now, eventStartsAt: eventStartsAt) == SaleState.on;
 
-  factory BookingTicketType.fromRow(Map<String, dynamic> row, {required int remaining}) {
+  factory BookingTicketType.fromRow(
+    Map<String, dynamic> row, {
+    required int remaining,
+    List<String> sessionIds = const [],
+  }) {
     DateTime? date(String key) => row[key] is String ? DateTime.parse(row[key] as String) : null;
     return BookingTicketType(
       id: row['id'] as String,
@@ -55,6 +65,8 @@ class BookingTicketType {
       requiresStudentCard: row['requires_student_card'] == true,
       saleStartsAt: date('sale_starts_at'),
       saleEndsAt: date('sale_ends_at'),
+      allSessions: row['all_sessions'] != false,
+      sessionIds: sessionIds,
     );
   }
 }

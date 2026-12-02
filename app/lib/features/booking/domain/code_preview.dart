@@ -23,6 +23,16 @@ class CodePreview {
   final num discountValue;
   final int minTickets;
 
+  /// "Remove code" from the code sheet.
+  static const none = CodePreview(
+    kind: 'promo',
+    code: '',
+    name: null,
+    discountType: 'none',
+    discountValue: 0,
+    minTickets: 1,
+  );
+
   /// e.g. "Promo code EARLY10 added: 10% off"
   String get label {
     final what = kind == 'ambassador' ? 'Code $code${name != null ? ' ($name)' : ''}' : 'Promo code $code';

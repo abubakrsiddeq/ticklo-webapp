@@ -205,8 +205,8 @@ void main() {
   });
 
   group('BookingEvent', () {
-    test('festivals and file uploads are booked on the website', () {
-      expect(event(sessions: true).webOnlyReason, WebOnlyReason.festival);
+    test('file uploads are booked on the website, festivals in the app (D-111)', () {
+      expect(event(sessions: true).webOnlyReason, isNull);
       expect(event(fields: [field('cv', 'file')]).webOnlyReason, WebOnlyReason.fileUpload);
       expect(event(fields: [field('cv', 'file', hidden: true)]).webOnlyReason, isNull);
     });

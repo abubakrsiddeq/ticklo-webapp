@@ -1,11 +1,10 @@
+import 'package:ticklo/features/booking/domain/booking_session.dart';
 import 'package:ticklo/features/booking/domain/booking_ticket_type.dart';
 import 'package:ticklo/features/booking/domain/form_field_def.dart';
 
 /// Why this event is booked on the website instead of in the app (D-105).
+/// Festivals are booked in the app since D-111.
 enum WebOnlyReason {
-  /// Festival with sessions: session tickets, session forms and clashes (D-044).
-  festival,
-
   /// The ticket form asks for a file upload.
   fileUpload,
 }
@@ -25,6 +24,7 @@ class BookingEvent {
     required this.hasSessions,
     required this.fields,
     required this.ticketTypes,
+    this.sessions = const [],
   });
 
   final String id;
@@ -46,19 +46,35 @@ class BookingEvent {
   final List<FormFieldDef> fields;
   final List<BookingTicketType> ticketTypes;
 
+  /// Festival sessions (empty for a single event).
+  final List<BookingSession> sessions;
+
+  /// The sessions a ticket type opens (competitions never: they take team registrations).
+  List<BookingSession> sessionsOf(BookingTicketType t) => [
+    for (final s in sessions)
+      if (!s.isCompetition && (t.allSessions ? s.passAccess : t.sessionIds.contains(s.id))) s,
+  ];
+
   WebOnlyReason? get webOnlyReason {
-    if (hasSessions) return WebOnlyReason.festival;
-    if (fields.any((f) => f.type == 'file' && !f.hidden)) return WebOnlyReason.fileUpload;
+    bool file(List<FormFieldDef> list) => list.any((f) => f.type == 'file' && !f.hidden);
+    if (file(fields) || sessions.any((s) => !s.isCompetition && file(s.fields))) return WebOnlyReason.fileUpload;
     return null;
   }
 
   bool get isCancelled => status == 'cancelled';
 
+  /// When online booking of a ticket closes without its own end: the event start,
+  /// or for festivals the start of the last session it opens (web: ticketSaleEnd).
+  DateTime saleEndFor(BookingTicketType t) {
+    final starts = sessionsOf(t).map((s) => s.startsAt).toList()..sort();
+    return starts.isEmpty ? startsAt : starts.last;
+  }
+
+  bool canBuy(BookingTicketType t, DateTime now) => t.canBuy(now, eventStartsAt: saleEndFor(t));
+  SaleState saleState(BookingTicketType t, DateTime now) => t.saleState(now, eventStartsAt: saleEndFor(t));
+
   bool onSale(DateTime now) =>
-      status == 'published' &&
-      !paused &&
-      endsAt.isAfter(now) &&
-      ticketTypes.any((t) => t.canBuy(now, eventStartsAt: startsAt));
+      status == 'published' && !paused && endsAt.isAfter(now) && ticketTypes.any((t) => canBuy(t, now));
 
   /// Same wording as the website's closedReason.
   String closedReason(DateTime now) {
@@ -67,8 +83,8 @@ class BookingEvent {
     if (paused) return 'Ticket sales are paused for now. Tickets already bought still work.';
     if (status != 'published') return 'Tickets go on sale after TickLO approves this event.';
     if (ticketTypes.every((t) => t.remaining <= 0)) return 'Sold out.';
-    if (!startsAt.isAfter(now)) return 'Online booking closed when the event started.';
-    if (ticketTypes.any((t) => t.saleState(now, eventStartsAt: startsAt) == SaleState.notStarted)) {
+    if (sessions.isEmpty && !startsAt.isAfter(now)) return 'Online booking closed when the event started.';
+    if (ticketTypes.any((t) => saleState(t, now) == SaleState.notStarted)) {
       return 'Ticket sale has not started yet.';
     }
     return 'Ticket sale is closed.';

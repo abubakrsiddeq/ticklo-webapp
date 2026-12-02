@@ -12,7 +12,10 @@ import 'package:ticklo/features/auth/presentation/screens/intro_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/signup_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/book_screen.dart';
+import 'package:ticklo/features/booking/presentation/screens/order_decisions_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/order_screen.dart';
+import 'package:ticklo/features/booking/presentation/screens/report_problem_screen.dart';
+import 'package:ticklo/features/booking/presentation/screens/upload_proof_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/competition_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/event_details_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/explore_screen.dart';
@@ -65,7 +68,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.bookPattern,
-        builder: (_, state) => BookScreen(eventId: state.pathParameters['eventId']!),
+        builder: (_, state) =>
+            BookScreen(eventId: state.pathParameters['eventId']!, preselect: state.uri.queryParameters['ticket']),
       ),
       GoRoute(
         path: AppRoutes.orderPattern,
@@ -73,6 +77,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           orderId: state.pathParameters['orderId']!,
           existing: state.uri.queryParameters['existing'] == '1',
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.uploadProofPattern,
+        builder: (_, state) => UploadProofScreen(orderId: state.pathParameters['orderId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.orderDecisionsPattern,
+        builder: (_, state) => OrderDecisionsScreen(orderId: state.pathParameters['orderId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.reportProblemPattern,
+        builder: (_, state) => ReportProblemScreen(orderId: state.pathParameters['orderId']!),
       ),
       GoRoute(path: AppRoutes.eventDay, builder: (_, _) => const EventDayScreen()),
       GoRoute(

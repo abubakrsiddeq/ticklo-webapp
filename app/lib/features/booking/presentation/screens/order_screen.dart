@@ -3,27 +3,32 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ticklo/core/config/env.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
 import 'package:ticklo/core/router/app_routes.dart';
-import 'package:ticklo/core/theme/app_colors.dart';
+import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
-import 'package:ticklo/core/widgets/error_box.dart';
+import 'package:ticklo/core/widgets/bottom_action_bar.dart';
+import 'package:ticklo/core/widgets/copy_chip.dart';
+import 'package:ticklo/core/widgets/info_banner.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
+import 'package:ticklo/core/widgets/pill.dart';
 import 'package:ticklo/core/widgets/status_chip.dart';
+import 'package:ticklo/core/widgets/t_app_bar.dart';
+import 'package:ticklo/core/widgets/t_card.dart';
+import 'package:ticklo/core/widgets/timeline_step.dart';
 import 'package:ticklo/features/booking/data/booking_repository.dart';
 import 'package:ticklo/features/booking/domain/booking_failure.dart';
 import 'package:ticklo/features/booking/domain/checkout_order.dart';
 import 'package:ticklo/features/booking/presentation/booking_providers.dart';
-import 'package:ticklo/features/booking/presentation/widgets/copy_row.dart';
 import 'package:ticklo/features/booking/presentation/widgets/hold_timer.dart';
 import 'package:ticklo/features/booking/presentation/widgets/payment_account_card.dart';
-import 'package:ticklo/features/booking/presentation/widgets/proof_form.dart';
+import 'package:ticklo/features/tickets/domain/ticket.dart';
 import 'package:ticklo/features/tickets/presentation/tickets_providers.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-/// Checkout and order status in one screen (PAY-03..PAY-08): how to pay and
-/// the upload form while waiting for payment, then "Review mein hai",
-/// approved, rejected (with the reason and a new upload when allowed) or expired.
+/// Checkout and order status (PAY-03..PAY-08): pay the society, then
+/// "Review mein hai", approved (or "You're in!" for free tickets), rejected
+/// with the reason, or expired.
 class OrderScreen extends ConsumerStatefulWidget {
   const OrderScreen({super.key, required this.orderId, this.existing = false});
   final String orderId;
@@ -38,6 +43,7 @@ class OrderScreen extends ConsumerStatefulWidget {
 class _OrderScreenState extends ConsumerState<OrderScreen> {
   Timer? _poll;
   bool _cancelling = false;
+  DateTime _checkedAt = DateTime.now();
 
   @override
   void initState() {
@@ -56,6 +62,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   }
 
   void _reload() {
+    setState(() => _checkedAt = DateTime.now());
     ref
       ..invalidate(checkoutOrderProvider(widget.orderId))
       ..invalidate(myTicketsProvider);
@@ -91,264 +98,618 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   @override
   Widget build(BuildContext context) {
     final order = ref.watch(checkoutOrderProvider(widget.orderId));
-    return Scaffold(
-      appBar: AppBar(title: const Text('Your booking')),
-      body: switch (order) {
-        AsyncData(:final value) when value == null => const MessageView(
-          icon: Icons.block,
-          title: 'Order not found',
-          body: 'It is not one of your bookings.',
-        ),
-        AsyncData(:final value) => RefreshIndicator(
-          onRefresh: () async {
-            _reload();
-            await ref.read(checkoutOrderProvider(widget.orderId).future);
-          },
-          child: _body(value!),
-        ),
-        AsyncError() => MessageView(
+    return switch (order) {
+      AsyncData(:final value) when value == null => const Scaffold(
+        appBar: TAppBar(title: 'Your booking'),
+        body: MessageView(icon: Icons.block, title: 'Order not found', body: 'It is not one of your bookings.'),
+      ),
+      AsyncData(:final value) => _view(value!),
+      AsyncError() => Scaffold(
+        appBar: const TAppBar(title: 'Your booking'),
+        body: MessageView(
           icon: Icons.wifi_off_outlined,
           title: 'Could not load your booking',
           body: 'Check your internet and try again.',
-          action: OutlinedButton(onPressed: _reload, child: const Text('Try again')),
+          action: FilledButton(onPressed: _reload, child: const Text('Try again')),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      ),
+      _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
+    };
+  }
+
+  Widget _view(CheckoutOrder o) {
+    final now = DateTime.now();
+    final status = o.effectiveStatus(now);
+    final free = !o.isPaid && status == 'approved';
+    final title = switch (status) {
+      'awaiting_payment' => 'Pay ${o.societyName}',
+      'approved' => free ? '' : 'Order approved',
+      'rejected' => 'Payment not approved',
+      'expired' => 'Hold ended',
+      'cancelled' => 'Booking cancelled',
+      _ => 'Order status',
+    };
+    final body = switch (status) {
+      'awaiting_payment' => _pay(o),
+      'under_review' => _review(o),
+      'approved' => free ? _free(o) : _approved(o),
+      'rejected' => _rejected(o, now),
+      'expired' => _expired(o),
+      _ => MessageView(icon: Icons.cancel_outlined, title: 'This booking was cancelled', body: o.itemsSummary),
+    };
+    final bottom = switch (status) {
+      'awaiting_payment' when o.isPaid => BottomActionBar(
+        child: FilledButton.icon(
+          onPressed: () => context.push(AppRoutes.uploadProof(o.id)).then((_) => _reload()),
+          icon: const Icon(Icons.upload_rounded),
+          label: const Text('Upload screenshot'),
+        ),
+      ),
+      'under_review' => BottomActionBar(
+        below: Text(
+          'Last checked ${_ago(_checkedAt)}',
+          style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+        ),
+        child: FilledButton.icon(
+          onPressed: _reload,
+          icon: const Icon(Icons.refresh_rounded),
+          label: const Text('Check status now'),
+        ),
+      ),
+      'approved' => BottomActionBar(
+        below: free
+            ? null
+            : OutlinedButton.icon(
+                onPressed: () => context.push(AppRoutes.orderDecisions(o.id)),
+                icon: const Icon(Icons.history_rounded),
+                label: const Text('Decisions on this order'),
+              ),
+        child: FilledButton.icon(
+          onPressed: () {
+            ref.invalidate(myTicketsProvider);
+            context.go(AppRoutes.tickets);
+          },
+          icon: const Icon(Icons.confirmation_number_outlined),
+          label: Text(free ? 'Open my tickets' : 'Open tickets'),
+        ),
+      ),
+      'rejected' when o.canUpload(now) => BottomActionBar(
+        child: FilledButton.icon(
+          onPressed: () => context.push(AppRoutes.uploadProof(o.id)).then((_) => _reload()),
+          icon: const Icon(Icons.upload_rounded),
+          label: const Text('Upload a new screenshot'),
+        ),
+      ),
+      _ => null,
+    };
+    return Scaffold(
+      appBar: free
+          ? const TAppBar(closeIcon: true, border: false)
+          : TAppBar(
+              title: title,
+              subtitle: status == 'awaiting_payment' ? null : 'Ref ${o.refCode}',
+              center: status == 'awaiting_payment',
+              actions: [if (status != 'awaiting_payment') StatusChip(status: status)],
+            ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          _reload();
+          await ref.read(checkoutOrderProvider(widget.orderId).future);
+        },
+        child: body,
+      ),
+      bottomNavigationBar: bottom,
     );
   }
 
-  Widget _body(CheckoutOrder o) {
-    final theme = Theme.of(context);
-    final now = DateTime.now();
-    final status = o.effectiveStatus(now);
-    final muted = theme.colorScheme.onSurfaceVariant;
+  String _ago(DateTime t) {
+    final s = DateTime.now().difference(t).inSeconds;
+    return s < 20 ? 'just now' : (s < 90 ? 'a minute ago' : '${s ~/ 60} minutes ago');
+  }
 
+  // ------------------------------------------------------------ awaiting payment
+
+  Widget _pay(CheckoutOrder o) {
+    final now = DateTime.now();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        Text('${o.eventName} · ${o.societyName}', style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            Expanded(
-              child: Text(switch (status) {
-                'awaiting_payment' => 'Complete your payment',
-                'under_review' => 'Review mein hai',
-                'approved' => 'Your tickets are ready!',
-                'rejected' => 'Payment not approved',
-                'expired' => 'Hold expired',
-                _ => status,
-              }, style: theme.textTheme.headlineSmall),
-            ),
-            StatusChip(status: status),
-          ],
-        ),
-        Text(formatEventRange(o.eventStartsAt, o.eventEndsAt), style: theme.textTheme.bodySmall),
-        const SizedBox(height: 16),
-        if (widget.existing && status == 'awaiting_payment') ...[
-          const ErrorBox(
-            message:
-                'You already have a booking in progress for this event. Finish paying for it, or cancel it below to book something else.',
+        if (widget.existing) ...[
+          const InfoBanner(
+            tone: PillTone.warning,
+            icon: Icons.info_outline,
+            title: 'You already have a booking for this event',
+            body: 'Finish paying for it, or cancel it below to book something else.',
           ),
           const SizedBox(height: 12),
         ],
-        ...switch (status) {
-          'under_review' => [
-            const _Info(
-              icon: Icons.hourglass_top,
-              text:
-                  'Your payment is with the organizer for review. Your tickets stay reserved until they decide. '
-                  "We'll email you, and your tickets appear in My tickets once approved.",
-            ),
-            if (o.lastProof?.status == 'pending') ...[
-              const SizedBox(height: 8),
-              Text('Reference ${o.refCode}', style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-            ],
-          ],
-          'approved' => [
-            const _Info(
-              icon: Icons.check_circle_outline,
-              text: 'Payment approved. Your tickets with QR codes are in My tickets.',
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-              onPressed: () {
-                ref.invalidate(myTicketsProvider);
-                context.go(AppRoutes.tickets);
-              },
-              icon: const Icon(Icons.confirmation_number_outlined),
-              label: const Text('Open My tickets'),
-            ),
-          ],
-          'expired' => [
-            _Info(
-              icon: Icons.timer_off_outlined,
-              text:
-                  "We didn't receive a payment screenshot within 60 minutes, so the tickets went back on sale "
-                  '(order ${o.refCode}). If you already sent money, book again and upload the same screenshot.',
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => context.pushReplacement(AppRoutes.book(o.eventId)),
-              child: const Text('Book again'),
-            ),
-          ],
-          'rejected' => [
-            ErrorBox(
-              message: 'Reason from the organizer: ${o.rejectReason ?? o.lastProof?.rejectReason ?? 'Not given'}',
-            ),
-            if (!o.canRetry(now)) ...[
+        TCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              if (o.holdExpiresAt != null) HoldRing(until: o.holdExpiresAt!, onExpired: _reload, size: 104),
               const SizedBox(height: 12),
-              const _Info(
-                icon: Icons.info_outline,
-                text: 'Ticket sale for this event is closed, so a new screenshot cannot be uploaded.',
+              Text('Amount to pay', style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(formatPkr(o.totalPaisa), style: context.text.displayMedium),
+                  const SizedBox(width: 8),
+                  CopyChip(value: (o.totalPaisa / 100).round().toString()),
+                ],
+              ),
+              if (o.discountPaisa > 0)
+                Text(
+                  'Includes ${formatPkr(o.discountPaisa)} discount',
+                  style: context.text.bodySmall?.copyWith(color: context.colors.primary),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: context.tokens.successContainer.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: context.colors.primary.withValues(alpha: 0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Reference code', style: context.text.labelMedium),
+                        Text(o.refCode, style: monoStyle(size: 22, weight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                  CopyChip(value: o.refCode, label: 'Copy code', filled: true),
+                ],
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
-                onPressed: () =>
-                    unawaited(launchUrl(Env.site('/checkout/${o.id}/status'), mode: LaunchMode.externalApplication)),
-                icon: const Icon(Icons.open_in_new),
-                label: const Text('Report a problem on the website'),
+              Text(
+                'Write this code in the remarks of your transfer so the society matches it fast.',
+                style: context.text.bodySmall?.copyWith(fontSize: 13),
               ),
             ],
-            const SizedBox(height: 12),
-          ],
-          _ => const <Widget>[],
-        },
-        if (status == 'awaiting_payment' && o.holdExpiresAt != null) ...[
-          HoldTimer(until: o.holdExpiresAt!, onExpired: _reload),
-          const SizedBox(height: 16),
-        ],
-        if (o.canUpload(now)) ..._payAndUpload(o),
-        if (o.canCancel(now)) ...[
-          const SizedBox(height: 16),
-          Center(
-            child: TextButton(
-              onPressed: _cancelling ? null : () => _cancel(o),
-              child: Text(_cancelling ? 'Cancelling…' : 'Cancel this booking'),
-            ),
           ),
-        ],
+        ),
+        const SizedBox(height: 12),
+        TCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('3 quick steps', style: context.text.titleSmall),
+              const SizedBox(height: 10),
+              for (final (i, s) in [
+                'Copy the account number and the reference ${o.refCode}.',
+                'Send ${formatPkr(o.totalPaisa)} in your banking or wallet app.',
+                'Come back here and upload your screenshot.',
+              ].indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: 11,
+                        backgroundColor: context.tokens.successContainer,
+                        child: Text('${i + 1}', style: context.text.labelSmall),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(s, style: context.text.bodySmall?.copyWith(fontSize: 13))),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Expanded(child: Text('Society accounts', style: context.text.headlineSmall)),
+            Text('Verified', style: context.text.labelMedium?.copyWith(color: context.colors.primary)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        const InfoBanner(
+          tone: PillTone.warning,
+          icon: Icons.shield_outlined,
+          title: 'Pay only into these accounts',
+          body: 'Never pay a personal number that is not listed here.',
+        ),
+        const SizedBox(height: 10),
+        if (o.accounts.isEmpty)
+          Text(
+            'The society has not added an account yet. Contact them before paying.',
+            style: context.text.bodyMedium?.copyWith(color: context.colors.error),
+          ),
+        for (final a in o.accounts) ...[PaymentAccountCard(account: a), const SizedBox(height: 10)],
+        if (o.canCancel(now))
+          TextButton(
+            onPressed: _cancelling ? null : () => _cancel(o),
+            child: Text(_cancelling ? 'Cancelling…' : 'Cancel booking'),
+          ),
       ],
     );
   }
 
-  List<Widget> _payAndUpload(CheckoutOrder o) {
-    final theme = Theme.of(context);
-    return [
-      Text('1. Send ${o.isPaid ? 'the payment' : 'your details'}', style: theme.textTheme.titleMedium),
-      const SizedBox(height: 8),
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: TickloColors.navy, borderRadius: BorderRadius.circular(16)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Total amount', style: TextStyle(color: Colors.white70)),
-            Text(
-              formatPkr(o.totalPaisa, freeLabel: 'Free'),
-              style: theme.textTheme.headlineMedium?.copyWith(color: Colors.white),
-            ),
-            Text(
-              '${o.ticketCount} ticket${o.ticketCount == 1 ? '' : 's'}: ${o.itemsSummary}',
-              style: const TextStyle(color: Colors.white70),
-            ),
-            if (o.discountPaisa > 0)
-              Text(
-                'Discount applied: -${formatPkr(o.discountPaisa)}',
-                style: const TextStyle(color: TickloColors.greenLight, fontWeight: FontWeight.w600),
+  // ------------------------------------------------------------ under review
+
+  Widget _review(CheckoutOrder o) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      children: [
+        TCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: context.tokens.warningContainer, shape: BoxShape.circle),
+                    child: Icon(Icons.hourglass_top_rounded, color: context.tokens.warning),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text('Review mein hai', style: context.text.headlineSmall)),
+                ],
               ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 12),
-      Container(
-        padding: const EdgeInsets.fromLTRB(14, 6, 6, 10),
-        decoration: BoxDecoration(
-          color: TickloColors.green.withValues(alpha: 0.08),
-          border: Border.all(color: TickloColors.green, width: 2),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CopyRow(label: 'Reference code', value: o.refCode),
-            if (o.isPaid)
-              Text.rich(
-                TextSpan(
-                  text: 'Transfer ke remarks mein reference code likhein: ',
+              const SizedBox(height: 10),
+              Text(
+                'Your seats are safely held. ${o.societyName} is matching your screenshot with their account.',
+                style: context.text.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: context.tokens.surfaceLow, borderRadius: BorderRadius.circular(12)),
+                child: Row(
                   children: [
-                    TextSpan(
-                      text: o.refCode,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
+                    Icon(Icons.sync_rounded, size: 18, color: context.colors.primary),
+                    const SizedBox(width: 8),
+                    const Expanded(child: Text('We check again automatically')),
+                    Text('Usually 1 to 4 hrs', style: context.text.bodySmall),
                   ],
                 ),
               ),
-          ],
+            ],
+          ),
         ),
-      ),
-      if (o.isPaid) ...[
         const SizedBox(height: 12),
-        if (o.accounts.isEmpty)
-          const ErrorBox(message: 'The organizer has not added payment accounts. Please contact the society.')
-        else
-          for (final a in o.accounts) ...[PaymentAccountCard(account: a), const SizedBox(height: 10)],
-      ],
-      if (o.requiresStudentCard) ...[
-        const SizedBox(height: 4),
-        const _Info(
-          icon: Icons.badge_outlined,
-          text: 'You must upload your student card photo and show the card at the gate.',
-        ),
-      ],
-      const SizedBox(height: 20),
-      Text(
-        '2. Upload ${o.isPaid ? 'the payment screenshot' : 'your student card'}',
-        style: theme.textTheme.titleMedium,
-      ),
-      const SizedBox(height: 10),
-      ProofForm(
-        order: o,
-        onSent: (duplicate) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                duplicate
-                    ? 'Sent. This screenshot looks like one already used, so the organizer will check it carefully.'
-                    : 'Sent! The organizer will review your payment.',
+        TCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('What happens next', style: context.text.titleMedium),
+              const SizedBox(height: 14),
+              TimelineStep(title: 'Booked', body: o.itemsSummary, state: TimelineState.done),
+              const TimelineStep(
+                title: 'Proof uploaded',
+                body: 'Your screenshot reached the society.',
+                state: TimelineState.done,
               ),
-            ),
-          );
-          _reload();
-        },
-      ),
-    ];
+              const TimelineStep(
+                title: 'Society checks',
+                body: 'We tell you as soon as they decide.',
+                state: TimelineState.current,
+                trailing: 'In progress',
+              ),
+              const TimelineStep(
+                title: 'Tickets ready',
+                body: 'Your offline QR passes open in the Tickets tab.',
+                state: TimelineState.next,
+                trailing: 'Next',
+                last: true,
+                icon: Icons.qr_code_2_rounded,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _eventCard(o),
+        const SizedBox(height: 12),
+        _helpCard(o),
+      ],
+    );
   }
-}
 
-class _Info extends StatelessWidget {
-  const _Info({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
+  Widget _eventCard(CheckoutOrder o) => TCard(
+    onTap: () => context.push(AppRoutes.eventDetails(o.eventId)),
+    child: Row(
+      children: [
+        Icon(Icons.event_outlined, color: context.colors.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(o.eventName, style: context.text.titleSmall),
+              Text(
+                '${o.societyName} · ${o.ticketCount} ticket${o.ticketCount == 1 ? '' : 's'}',
+                style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              ),
+              if (o.isPaid)
+                Text(formatPkr(o.totalPaisa), style: context.text.labelMedium?.copyWith(color: context.colors.primary)),
+            ],
+          ),
+        ),
+        const Icon(Icons.chevron_right),
+      ],
+    ),
+  );
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  Widget _helpCard(CheckoutOrder o) {
+    final reports = ref.watch(orderReportsProvider(o.id)).value ?? const [];
+    final open = reports.where((r) => r.isOpen).firstOrNull;
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: context.tokens.infoContainer, borderRadius: BorderRadius.circular(18)),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: theme.colorScheme.primary),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text)),
+          Row(
+            children: [
+              Icon(Icons.help_outline, size: 20, color: context.tokens.info),
+              const SizedBox(width: 8),
+              Text('Taking longer than expected?', style: context.text.titleSmall),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            open != null
+                ? 'You reported this order on ${formatShortDateTime(open.createdAt)}. TickLO is looking into it.'
+                : 'Most societies check transfers within 4 hours, or up to 24 hours on busy days. You do not need to '
+                      'upload again. After 24 hours you can report a problem so the TickLO team can step in.',
+            style: context.text.bodySmall?.copyWith(fontSize: 13),
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+                onPressed: () => context.push(AppRoutes.orderDecisions(o.id)),
+                icon: const Icon(Icons.history_rounded, size: 18),
+                label: const Text('Decisions on this order'),
+              ),
+              if (open == null)
+                TextButton(
+                  onPressed: () => context.push(AppRoutes.reportProblem(o.id)).then((_) {
+                    ref.invalidate(orderReportsProvider(o.id));
+                  }),
+                  child: const Text('Report a problem'),
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  // ------------------------------------------------------------ approved
+
+  List<Ticket> _ticketsOf(CheckoutOrder o) =>
+      (ref.watch(myTicketsProvider).value?.tickets ?? const []).where((t) => t.orderId == o.id).toList();
+
+  Widget _approved(CheckoutOrder o) {
+    final tickets = _ticketsOf(o);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(color: context.tokens.successContainer, borderRadius: BorderRadius.circular(22)),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 28,
+                backgroundColor: context.colors.primary,
+                child: Icon(Icons.celebration_rounded, color: context.colors.onPrimary),
+              ),
+              const SizedBox(height: 12),
+              Text('You are going!', style: context.text.headlineMedium),
+              const SizedBox(height: 6),
+              Text(
+                '${o.societyName} confirmed your ${formatPkr(o.totalPaisa)} transfer. '
+                '${tickets.length == 1 ? 'Your ticket is' : 'Your tickets are'} ready and saved offline on your phone.',
+                textAlign: TextAlign.center,
+                style: context.text.bodyMedium,
+              ),
+              const SizedBox(height: 10),
+              const Pill(
+                'QR codes work without internet at the gate',
+                tone: PillTone.outline,
+                icon: Icons.wifi_off_rounded,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _eventCard(o),
+        const SizedBox(height: 18),
+        Row(
+          children: [
+            Expanded(child: Text('Your tickets (${tickets.length})', style: context.text.headlineSmall)),
+            Text('Tap to enlarge QR', style: context.text.bodySmall),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (tickets.isEmpty)
+          Text(
+            'Your tickets are on their way. Pull down to refresh.',
+            style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+          ),
+        for (final (i, t) in tickets.indexed) ...[_ticketTile(t, i + 1, tickets.length), const SizedBox(height: 10)],
+      ],
+    );
+  }
+
+  Widget _ticketTile(Ticket t, int n, int of) => TCard(
+    padding: EdgeInsets.zero,
+    onTap: () => context.push(AppRoutes.ticket(t.id)),
+    child: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Pill(t.ticketTypeName, tone: PillTone.success, dense: true),
+                    const SizedBox(height: 6),
+                    Text(t.holderName ?? 'Ticket $n', style: context.text.titleMedium),
+                    if (t.requiresStudentCard)
+                      Text(
+                        'Student card required at gate',
+                        style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      ),
+                    Text('#${t.code}', style: monoStyle(size: 13, color: context.colors.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: context.colors.outlineVariant),
+                ),
+                child: t.qrToken == null
+                    ? const SizedBox(width: 56, height: 56, child: Icon(Icons.qr_code_2_rounded, size: 40))
+                    : QrImageView(data: t.qrToken!, size: 56, padding: EdgeInsets.zero, backgroundColor: Colors.white),
+              ),
+            ],
+          ),
+        ),
+        const Divider(),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              Text('Ticket $n of $of', style: context.text.bodySmall),
+              const Spacer(),
+              Text('Ready to scan', style: context.text.labelSmall?.copyWith(color: context.colors.primary)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _free(CheckoutOrder o) {
+    final tickets = _ticketsOf(o);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 40, 20, 28),
+      children: [
+        Center(
+          child: Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(color: context.tokens.successContainer, shape: BoxShape.circle),
+            child: Icon(Icons.check_circle_rounded, size: 46, color: context.colors.primary),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text("You're in!", style: context.text.displaySmall, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        Text(
+          'Your free tickets for ${o.eventName} are confirmed and saved offline on this phone.',
+          textAlign: TextAlign.center,
+          style: context.text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant),
+        ),
+        const SizedBox(height: 24),
+        for (final t in tickets) ...[
+          TCard(
+            color: context.tokens.surfaceLow,
+            onTap: () => context.push(AppRoutes.ticket(t.id)),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: context.tokens.successContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.qr_code_2_rounded),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t.holderName ?? t.ticketTypeName, style: context.text.titleSmall),
+                      Text(
+                        '${t.ticketTypeName} · ${formatShortDateTime(t.event.startsAt)}',
+                        style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                const Pill('Ready', tone: PillTone.success, dense: true),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------ rejected / expired
+
+  Widget _rejected(CheckoutOrder o, DateTime now) {
+    final reason = o.rejectReason ?? o.lastProof?.rejectReason ?? 'No reason given.';
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      children: [
+        InfoBanner(
+          tone: PillTone.danger,
+          icon: Icons.cancel_outlined,
+          title: 'Reason from ${o.societyName}',
+          body: reason,
+        ),
+        const SizedBox(height: 12),
+        if (!o.canRetry(now))
+          const InfoBanner(
+            icon: Icons.info_outline,
+            title: 'Ticket sale is closed',
+            body: 'A new screenshot cannot be uploaded for this event. Report a problem if you already paid.',
+          )
+        else
+          const InfoBanner(
+            icon: Icons.lightbulb_outline,
+            title: 'Fix it and upload again',
+            body: 'Make sure the screenshot shows the amount, the date, the transaction ID and the reference code.',
+          ),
+        const SizedBox(height: 12),
+        _eventCard(o),
+        const SizedBox(height: 12),
+        _helpCard(o),
+      ],
+    );
+  }
+
+  Widget _expired(CheckoutOrder o) => MessageView(
+    icon: Icons.timer_off_outlined,
+    danger: true,
+    title: 'Your hold ended and the tickets went back on sale',
+    body:
+        'Reference ${o.refCode} has expired. If you already transferred money, contact ${o.societyName} with your '
+        'receipt, or book again and upload the same screenshot.',
+    action: FilledButton(
+      onPressed: () => context.pushReplacement(AppRoutes.book(o.eventId)),
+      child: const Text('Book again'),
+    ),
+  );
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// − 2 + for one ticket type.
+import 'package:ticklo/core/theme/app_theme.dart';
+
+/// − 2 + for one ticket type: outlined minus, green plus.
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     super.key,
@@ -19,18 +21,39 @@ class QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = context.colors;
+    Widget circle(IconData icon, VoidCallback? onTap, {required bool filled, required String tip}) => Tooltip(
+      message: tip,
+      child: Material(
+        color: filled ? (onTap == null ? scheme.surfaceContainerHigh : scheme.primary) : context.tokens.card,
+        shape: CircleBorder(side: BorderSide(color: filled ? Colors.transparent : scheme.outlineVariant)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(
+              icon,
+              size: 20,
+              color: filled ? scheme.onPrimary : (onTap == null ? scheme.outline : scheme.onSurface),
+            ),
+          ),
+        ),
+      ),
+    );
     return Semantics(
       label: 'Quantity for $label',
       value: '$value',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton.outlined(tooltip: 'One less', onPressed: onMinus, icon: const Icon(Icons.remove)),
+          circle(Icons.remove, onMinus, filled: false, tip: 'One less'),
           SizedBox(
-            width: 32,
-            child: Text('$value', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+            width: 36,
+            child: Text('$value', textAlign: TextAlign.center, style: context.text.titleMedium),
           ),
-          IconButton.filled(tooltip: 'One more', onPressed: onPlus, icon: const Icon(Icons.add)),
+          circle(Icons.add, onPlus, filled: true, tip: 'One more'),
         ],
       ),
     );

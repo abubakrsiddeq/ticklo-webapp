@@ -23,6 +23,40 @@ List<FormFieldDef> ticketFieldsOf(Object? ticketForm, {String? names, String? un
   ];
 }
 
+/// A session's older settings as a form (web: legacyTicketFields with questions).
+List<FormFieldDef> legacySessionFields({String? names, String? university, Object? questions}) {
+  final qs = questions is List ? questions.whereType<Map<String, dynamic>>() : const <Map<String, dynamic>>[];
+  return [
+    ...ticketFieldsOf(null, names: names, university: university),
+    for (final q in qs)
+      FormFieldDef(
+        id: q['id'] as String? ?? '',
+        type: q['type'] == 'text' ? 'short_text' : (q['type'] as String? ?? 'short_text'),
+        label: q['label'] as String? ?? '',
+        required: q['required'] == true,
+        hidden: false,
+        options: q['type'] == 'select' ? [for (final o in q['options'] as List? ?? const []) '$o'] : const [],
+      ),
+  ];
+}
+
+int _rank(FormFieldDef? f) => f == null || f.hidden ? 0 : (f.required ? 2 : 1);
+
+/// The strictest version of each built-in detail across several forms, visible
+/// ones only (web: mergeBuiltins). A pass asks what its strictest session asks.
+List<FormFieldDef> mergeBuiltins(List<List<FormFieldDef>> lists) => [
+  for (final id in FormFieldDef.builtinIds)
+    ?() {
+      FormFieldDef? best;
+      for (final list in lists) {
+        for (final f in list.where((f) => f.id == id)) {
+          if (_rank(f) > _rank(best)) best = f;
+        }
+      }
+      return best == null || best.hidden ? null : best;
+    }(),
+];
+
 /// The built-in details asked on each ticket, in the website's order, visible ones only
 /// (web: mergeBuiltins with the event's one form).
 List<FormFieldDef> builtinFieldsOf(List<FormFieldDef> fields) => [

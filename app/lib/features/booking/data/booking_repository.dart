@@ -10,9 +10,11 @@ import 'package:ticklo/features/booking/domain/booked_order.dart';
 import 'package:ticklo/features/booking/domain/booking_cart.dart';
 import 'package:ticklo/features/booking/domain/booking_event.dart';
 import 'package:ticklo/features/booking/domain/booking_failure.dart';
+import 'package:ticklo/features/booking/domain/booking_session.dart';
 import 'package:ticklo/features/booking/domain/booking_ticket_type.dart';
 import 'package:ticklo/features/booking/domain/checkout_order.dart';
 import 'package:ticklo/features/booking/domain/code_preview.dart';
+import 'package:ticklo/features/booking/domain/order_report.dart';
 import 'package:ticklo/features/booking/domain/payment_account.dart';
 import 'package:ticklo/features/booking/domain/ticket_form.dart';
 
@@ -50,19 +52,29 @@ class BookingRepository {
         .maybeSingle();
     if (event == null) return null;
 
-    final (types, availability, sessions) = await (
+    final (types, availability, schedule, access) = await (
       _db
           .from('ticket_types')
           .select(
             'id, name, description, price_paisa, early_price_paisa, early_until, requires_student_card, '
-            'sale_starts_at, sale_ends_at, registration_session_id',
+            'sale_starts_at, sale_ends_at, registration_session_id, all_sessions',
           )
           .eq('event_id', eventId)
           .order('sort_order')
           .order('created_at'),
       _db.rpc<List<dynamic>>('event_availability', params: {'p_event_id': eventId}),
-      _db.from('event_sessions').select('id').eq('event_id', eventId).limit(1),
+      _db.rpc<List<dynamic>>('event_schedule', params: {'p_event_id': eventId}),
+      _db
+          .from('ticket_type_sessions')
+          .select('ticket_type_id, session_id, ticket_types!inner ( event_id )')
+          .eq('ticket_types.event_id', eventId),
     ).wait;
+    final sessionIdsOf = <String, List<String>>{};
+    for (final a in access.cast<Map<String, dynamic>>()) {
+      sessionIdsOf.putIfAbsent(a['ticket_type_id'] as String, () => []).add(a['session_id'] as String);
+    }
+    final sessions = schedule.cast<Map<String, dynamic>>().map(BookingSession.fromRow).toList()
+      ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
 
     final remaining = {
       for (final a in availability.cast<Map<String, dynamic>>())
@@ -80,6 +92,7 @@ class BookingRepository {
       maxPerOrder: (event['max_tickets_per_order'] as num?)?.toInt() ?? 10,
       paused: event['sales_paused_at'] != null || org['status'] == 'suspended' || org['deleted_at'] != null,
       hasSessions: event['format'] == 'festival' || sessions.isNotEmpty,
+      sessions: sessions,
       fields: ticketFieldsOf(
         event['ticket_form'],
         names: event['attendee_names'] as String?,
@@ -88,7 +101,12 @@ class BookingRepository {
       ticketTypes: [
         // D-044: competition entry fees are paid through team registration, not here
         for (final t in types)
-          if (t['registration_session_id'] == null) BookingTicketType.fromRow(t, remaining: remaining[t['id']] ?? 0),
+          if (t['registration_session_id'] == null)
+            BookingTicketType.fromRow(
+              t,
+              remaining: remaining[t['id']] ?? 0,
+              sessionIds: sessionIdsOf[t['id']] ?? const [],
+            ),
       ],
     );
   }
@@ -217,6 +235,27 @@ class BookingRepository {
     );
     final data = res.data;
     return data is Map<String, dynamic> && data['possibleDuplicate'] == true;
+  }
+
+  /// ADM-04 reports on this order, newest first (RLS: only my own).
+  Future<List<OrderReport>> reports(String orderId) async {
+    final rows = await _db
+        .from('disputes')
+        .select('status, message, admin_note, created_at')
+        .eq('order_id', orderId)
+        .order('created_at', ascending: false);
+    return rows.map(OrderReport.fromRow).toList();
+  }
+
+  /// "I sent the money but it is not approved": the TickLO team looks into it.
+  /// One open report per order (database rule); 10 to 2000 characters.
+  Future<void> report({required String orderId, required String userId, required String message}) async {
+    try {
+      await _db.from('disputes').insert({'order_id': orderId, 'user_id': userId, 'message': message.trim()});
+    } on PostgrestException catch (e) {
+      if (e.code == '23505') throw BookingFailure('You already reported this order. TickLO will get back to you.');
+      throw BookingFailure('Could not send your report. Please try again.');
+    }
   }
 
   Future<void> cancel(String orderId) => _call(() => _api.postJson('/orders/$orderId/cancel', const {}));

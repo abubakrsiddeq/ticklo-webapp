@@ -37,6 +37,12 @@ abstract final class AppRoutes {
   static String registerTeam(String eventId, String sessionId) => '/events/$eventId/register/$sessionId';
   static const orderPattern = '/order/:orderId';
   static String order(String orderId, {bool existing = false}) => '/order/$orderId${existing ? '?existing=1' : ''}';
+  static const uploadProofPattern = '/order/:orderId/upload';
+  static String uploadProof(String orderId) => '/order/$orderId/upload';
+  static const orderDecisionsPattern = '/order/:orderId/decisions';
+  static String orderDecisions(String orderId) => '/order/$orderId/decisions';
+  static const reportProblemPattern = '/order/:orderId/report';
+  static String reportProblem(String orderId) => '/order/$orderId/report';
 
   // Event day: gate scanner (D-104)
   static const eventDay = '/event-day';
