@@ -8,7 +8,7 @@ import 'package:ticklo/core/widgets/poster.dart';
 /// Event or session poster at the top of a page: the whole poster on a
 /// blurred, tinted copy of itself (the frame follows the poster, D-094).
 class PosterHero extends StatelessWidget {
-  const PosterHero({super.key, required this.url, required this.name, this.height = 320, this.top});
+  const PosterHero({super.key, required this.url, required this.name, this.height = 320, this.top, this.heroTag});
 
   final String? url;
   final String name;
@@ -16,6 +16,9 @@ class PosterHero extends StatelessWidget {
 
   /// Buttons over the hero (back, share).
   final Widget? top;
+
+  /// Shared with the event card so the poster flies into place.
+  final String? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +63,12 @@ class PosterHero extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(18),
-                  child: Poster(url: url, name: name, fit: BoxFit.contain),
+                  child: heroTag == null
+                      ? Poster(url: url, name: name, fit: BoxFit.contain)
+                      : Hero(
+                          tag: heroTag!,
+                          child: Poster(url: url, name: name, fit: BoxFit.contain),
+                        ),
                 ),
               ),
             ),

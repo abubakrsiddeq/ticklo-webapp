@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -177,6 +178,13 @@ ThemeData buildTheme(Brightness brightness) {
     extensions: [tokens],
     scaffoldBackgroundColor: scheme.surface,
     splashFactory: InkSparkle.splashFactory,
+    // Smooth screen changes: iOS swipe-back slide, Android fade-forward with predictive back.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
       foregroundColor: scheme.onSurface,

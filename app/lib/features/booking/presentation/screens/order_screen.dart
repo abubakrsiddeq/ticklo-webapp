@@ -196,7 +196,11 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           _reload();
           await ref.read(checkoutOrderProvider(widget.orderId).future);
         },
-        child: body,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          switchInCurve: Curves.easeOutCubic,
+          child: KeyedSubtree(key: ValueKey(status), child: body),
+        ),
       ),
       bottomNavigationBar: bottom,
     );

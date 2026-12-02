@@ -57,7 +57,10 @@ class EventCard extends StatelessWidget {
                   imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                   child: Poster(url: e.posterUrl, name: e.name),
                 ),
-                Poster(url: e.posterUrl, name: e.name, fit: BoxFit.contain),
+                Hero(
+                  tag: 'poster-${e.id}',
+                  child: Poster(url: e.posterUrl, name: e.name, fit: BoxFit.contain),
+                ),
                 Positioned(left: 12, top: 12, child: Pill(subtitle ?? formatBadge(e), tone: PillTone.outline)),
                 if (e.isCancelled || ended)
                   Positioned(
@@ -150,7 +153,10 @@ class EventRowCard extends StatelessWidget {
             child: SizedBox(
               width: 84,
               height: 84,
-              child: Poster(url: e.posterUrl, name: e.name, compact: true),
+              child: Hero(
+                tag: 'poster-${e.id}',
+                child: Poster(url: e.posterUrl, name: e.name, compact: true),
+              ),
             ),
           ),
           const SizedBox(width: 14),

@@ -202,16 +202,27 @@ class _RegisterFlowState extends ConsumerState<_RegisterFlow> {
               child: StepProgress(step: visible, total: _steps),
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                children: [
-                  ...switch (_step) {
-                    0 => _membersStep(),
-                    1 => _questionsStep(),
-                    _ => _reviewStep(),
-                  },
-                  if (_error != null) ...[const SizedBox(height: 12), ErrorBox(message: _error!)],
-                ],
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: ListView(
+                  key: ValueKey(_step),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  children: [
+                    ...switch (_step) {
+                      0 => _membersStep(),
+                      1 => _questionsStep(),
+                      _ => _reviewStep(),
+                    },
+                    if (_error != null) ...[const SizedBox(height: 12), ErrorBox(message: _error!)],
+                  ],
+                ),
               ),
             ),
           ],

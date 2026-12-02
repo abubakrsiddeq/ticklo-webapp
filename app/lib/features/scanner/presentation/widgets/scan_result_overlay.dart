@@ -65,112 +65,123 @@ class _ScanResultOverlayState extends State<ScanResultOverlay> with SingleTicker
         label: [v.title, ?v.name, ?v.subtitle].join('. '),
         child: GestureDetector(
           onTap: widget.onClose,
-          child: ColoredBox(
-            color: bg,
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    const Spacer(),
-                    Container(
-                      width: 120,
-                      height: 120,
-                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                      child: Icon(_icon(v), size: 64, color: bg),
-                    ),
-                    const SizedBox(height: 22),
-                    if (badge != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
-                        child: Text(
-                          badge,
-                          style: context.text.labelMedium?.copyWith(
-                            color: bg,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 160),
+            builder: (context, t, child) => Opacity(opacity: t, child: child),
+            child: ColoredBox(
+              color: bg,
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      const Spacer(),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0.6, end: 1),
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutBack,
+                        builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+                        child: Container(
+                          width: 120,
+                          height: 120,
+                          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                          child: Icon(_icon(v), size: 64, color: bg),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      if (badge != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(99)),
+                          child: Text(
+                            badge,
+                            style: context.text.labelMedium?.copyWith(
+                              color: bg,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      Text(
+                        v.name ?? v.title,
+                        textAlign: TextAlign.center,
+                        style: context.text.displaySmall?.copyWith(color: fg),
+                      ),
+                      if (v.name != null && !v.ok) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          v.title,
+                          textAlign: TextAlign.center,
+                          style: context.text.headlineSmall?.copyWith(color: fg),
+                        ),
+                      ],
+                      if (v.ticketType != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          v.ticketType!,
+                          textAlign: TextAlign.center,
+                          style: context.text.titleLarge?.copyWith(color: fg),
+                        ),
+                      ],
+                      if (widget.extra != null) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          widget.extra!,
+                          textAlign: TextAlign.center,
+                          style: monoStyle(size: 14, color: fg.withValues(alpha: 0.9)),
+                        ),
+                      ],
+                      if (v.checkStudentCard) ...[
+                        const SizedBox(height: 18),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.badge_outlined, color: bg),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Check student card',
+                                style: context.text.titleMedium?.copyWith(color: bg, fontWeight: FontWeight.w800),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (v.subtitle != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          v.subtitle!,
+                          textAlign: TextAlign.center,
+                          style: context.text.titleMedium?.copyWith(color: fg.withValues(alpha: 0.95)),
+                        ),
+                      ],
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Text('Closes automatically', style: context.text.bodySmall?.copyWith(color: fg)),
+                          const Spacer(),
+                          Text('Tap anywhere to dismiss', style: context.text.bodySmall?.copyWith(color: fg)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      AnimatedBuilder(
+                        animation: _bar,
+                        builder: (_, _) => ClipRRect(
+                          borderRadius: BorderRadius.circular(99),
+                          child: LinearProgressIndicator(
+                            value: 1 - _bar.value,
+                            minHeight: 8,
+                            color: Colors.white,
+                            backgroundColor: Colors.white.withValues(alpha: 0.25),
                           ),
                         ),
                       ),
-                    const SizedBox(height: 12),
-                    Text(
-                      v.name ?? v.title,
-                      textAlign: TextAlign.center,
-                      style: context.text.displaySmall?.copyWith(color: fg),
-                    ),
-                    if (v.name != null && !v.ok) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        v.title,
-                        textAlign: TextAlign.center,
-                        style: context.text.headlineSmall?.copyWith(color: fg),
-                      ),
                     ],
-                    if (v.ticketType != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        v.ticketType!,
-                        textAlign: TextAlign.center,
-                        style: context.text.titleLarge?.copyWith(color: fg),
-                      ),
-                    ],
-                    if (widget.extra != null) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        widget.extra!,
-                        textAlign: TextAlign.center,
-                        style: monoStyle(size: 14, color: fg.withValues(alpha: 0.9)),
-                      ),
-                    ],
-                    if (v.checkStudentCard) ...[
-                      const SizedBox(height: 18),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.badge_outlined, color: bg),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Check student card',
-                              style: context.text.titleMedium?.copyWith(color: bg, fontWeight: FontWeight.w800),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (v.subtitle != null) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        v.subtitle!,
-                        textAlign: TextAlign.center,
-                        style: context.text.titleMedium?.copyWith(color: fg.withValues(alpha: 0.95)),
-                      ),
-                    ],
-                    const Spacer(),
-                    Row(
-                      children: [
-                        Text('Closes automatically', style: context.text.bodySmall?.copyWith(color: fg)),
-                        const Spacer(),
-                        Text('Tap anywhere to dismiss', style: context.text.bodySmall?.copyWith(color: fg)),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    AnimatedBuilder(
-                      animation: _bar,
-                      builder: (_, _) => ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: 1 - _bar.value,
-                          minHeight: 8,
-                          color: Colors.white,
-                          backgroundColor: Colors.white.withValues(alpha: 0.25),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

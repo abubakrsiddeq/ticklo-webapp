@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/core/widgets/appear.dart';
 import 'package:ticklo/core/widgets/avatar.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/pill.dart';
+import 'package:ticklo/core/widgets/skeleton.dart';
 import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/events/presentation/events_providers.dart';
 
@@ -69,7 +70,7 @@ class _SocietiesScreenState extends ConsumerState<SocietiesScreen> {
             const Divider(),
             Expanded(
               child: societies.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const Padding(padding: EdgeInsets.all(20), child: SkeletonList()),
                 error: (_, _) => MessageView(
                   icon: Icons.wifi_off_rounded,
                   title: 'Could not load societies',
@@ -89,54 +90,57 @@ class _SocietiesScreenState extends ConsumerState<SocietiesScreen> {
                           separatorBuilder: (_, _) => const SizedBox(height: 12),
                           itemBuilder: (context, i) {
                             final s = list[i];
-                            return TCard(
-                              onTap: () => context.push(AppRoutes.society(s.slug)),
-                              child: Row(
-                                children: [
-                                  Avatar(name: s.name, url: s.logoUrl, size: 56, square: true),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                                s.name,
-                                                style: context.text.titleMedium,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
+                            return Appear(
+                              index: i,
+                              child: TCard(
+                                onTap: () => context.push(AppRoutes.society(s.slug)),
+                                child: Row(
+                                  children: [
+                                    Avatar(name: s.name, url: s.logoUrl, size: 56, square: true),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  s.name,
+                                                  style: context.text.titleMedium,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Icon(Icons.verified_rounded, size: 16, color: context.colors.primary),
+                                            ],
+                                          ),
+                                          if (s.university != null)
+                                            Text(
+                                              s.university!.labelWithCity,
+                                              style: context.text.bodySmall?.copyWith(
+                                                color: context.colors.onSurfaceVariant,
                                               ),
                                             ),
-                                            const SizedBox(width: 4),
-                                            Icon(Icons.verified_rounded, size: 16, color: context.colors.primary),
-                                          ],
-                                        ),
-                                        if (s.university != null)
+                                          const SizedBox(height: 2),
                                           Text(
-                                            s.university!.labelWithCity,
-                                            style: context.text.bodySmall?.copyWith(
-                                              color: context.colors.onSurfaceVariant,
+                                            s.upcomingCount == 0
+                                                ? 'No upcoming events'
+                                                : '${s.upcomingCount} upcoming event${s.upcomingCount == 1 ? '' : 's'}',
+                                            style: context.text.labelSmall?.copyWith(
+                                              fontSize: 12,
+                                              color: s.upcomingCount == 0
+                                                  ? context.colors.onSurfaceVariant
+                                                  : context.colors.primary,
                                             ),
                                           ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          s.upcomingCount == 0
-                                              ? 'No upcoming events'
-                                              : '${s.upcomingCount} upcoming event${s.upcomingCount == 1 ? '' : 's'}',
-                                          style: context.text.labelSmall?.copyWith(
-                                            fontSize: 12,
-                                            color: s.upcomingCount == 0
-                                                ? context.colors.onSurfaceVariant
-                                                : context.colors.primary,
-                                          ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  const Icon(Icons.chevron_right),
-                                ],
+                                    const Icon(Icons.chevron_right),
+                                  ],
+                                ),
                               ),
                             );
                           },

@@ -242,11 +242,26 @@ class _BookingState extends ConsumerState<_Booking> {
               child: StepProgress(step: visibleStep, total: _steps),
             ),
             Expanded(
-              child: switch (_step) {
-                0 => _chooseStep(now),
-                1 => _detailsStep(),
-                _ => _reviewStep(now, total, discount),
-              },
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 280),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: KeyedSubtree(
+                  key: ValueKey(_step),
+                  child: switch (_step) {
+                    0 => _chooseStep(now),
+                    1 => _detailsStep(),
+                    _ => _reviewStep(now, total, discount),
+                  },
+                ),
+              ),
             ),
           ],
         ),

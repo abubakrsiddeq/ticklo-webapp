@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:ticklo/core/theme/app_theme.dart';
 
@@ -29,7 +30,12 @@ class QuantityStepper extends StatelessWidget {
         shape: CircleBorder(side: BorderSide(color: filled ? Colors.transparent : scheme.outlineVariant)),
         child: InkWell(
           customBorder: const CircleBorder(),
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
           child: SizedBox(
             width: 38,
             height: 38,

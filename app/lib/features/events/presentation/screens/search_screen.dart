@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/core/widgets/appear.dart';
 import 'package:ticklo/core/widgets/circle_icon_button.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
+import 'package:ticklo/core/widgets/skeleton.dart';
 import 'package:ticklo/features/account/data/profile_repository.dart';
 import 'package:ticklo/features/events/data/events_repository.dart';
 import 'package:ticklo/features/events/presentation/events_providers.dart';
@@ -126,7 +127,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             const Divider(),
             Expanded(
               child: results.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const Padding(padding: EdgeInsets.all(20), child: SkeletonList()),
                 error: (_, _) => MessageView(
                   icon: Icons.wifi_off_rounded,
                   title: 'Could not search',
@@ -180,7 +181,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         style: context.text.labelMedium?.copyWith(color: context.colors.onSurfaceVariant),
                       ),
                       const SizedBox(height: 10),
-                      for (final e in r.events) ...[EventRowCard(event: e), const SizedBox(height: 12)],
+                      for (final (i, e) in r.events.indexed) ...[
+                        Appear(
+                          index: i,
+                          child: EventRowCard(event: e),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
                       if (r.sessions.isNotEmpty) ...[
                         const SizedBox(height: 8),
                         Text('Inside festivals', style: context.text.headlineSmall),

@@ -26,6 +26,16 @@ class TickloApp extends ConsumerWidget {
       theme: buildTheme(Brightness.light),
       themeMode: ThemeMode.light,
       routerConfig: router,
+      scrollBehavior: const _SmoothScroll(),
     );
   }
+}
+
+/// Bouncy, always-scrollable lists everywhere (pull to refresh works on short lists too).
+class _SmoothScroll extends MaterialScrollBehavior {
+  const _SmoothScroll();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
 }

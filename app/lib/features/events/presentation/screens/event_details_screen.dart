@@ -136,6 +136,7 @@ class _EventView extends ConsumerWidget {
               child: PosterHero(
                 url: e.posterUrl,
                 name: e.name,
+                heroTag: 'poster-${e.id}',
                 top: Row(
                   children: [
                     CircleIconButton(

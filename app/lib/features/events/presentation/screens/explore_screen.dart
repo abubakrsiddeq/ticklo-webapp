@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
+import 'package:ticklo/core/widgets/appear.dart';
 import 'package:ticklo/core/widgets/info_banner.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/pill.dart';
@@ -195,32 +195,68 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     return [
       if (week.isNotEmpty) ...[
         SectionHeader('This week', action: 'See all', onAction: () => context.push(AppRoutes.search)),
-        for (final e in week) ...[EventCard(event: e, remaining: remaining?[e.id]), gap()],
+        for (final (i, e) in week.indexed) ...[
+          Appear(
+            index: i,
+            child: EventCard(event: e, remaining: remaining?[e.id]),
+          ),
+          gap(),
+        ],
         const SizedBox(height: 16),
       ],
       if (atUni.isNotEmpty) ...[
         const SectionHeader('At your university'),
-        for (final e in atUni) ...[EventRowCard(event: e), gap()],
+        for (final (i, e) in atUni.indexed) ...[
+          Appear(
+            index: i,
+            child: EventRowCard(event: e),
+          ),
+          gap(),
+        ],
         const SizedBox(height: 16),
       ],
       if (festivals.isNotEmpty) ...[
         const SectionHeader('Festivals'),
-        for (final e in festivals) ...[EventCard(event: e), gap()],
+        for (final (i, e) in festivals.indexed) ...[
+          Appear(
+            index: i,
+            child: EventCard(event: e),
+          ),
+          gap(),
+        ],
         const SizedBox(height: 16),
       ],
       if (competitions.isNotEmpty) ...[
         const SectionHeader('Competitions open for registration'),
-        for (final e in competitions) ...[EventRowCard(event: e), gap()],
+        for (final (i, e) in competitions.indexed) ...[
+          Appear(
+            index: i,
+            child: EventRowCard(event: e),
+          ),
+          gap(),
+        ],
         const SizedBox(height: 16),
       ],
       if (sessions.isNotEmpty) ...[
         const SectionHeader('Inside festivals'),
-        for (final s in sessions.take(6)) ...[SessionCard(session: s), gap()],
+        for (final (i, s) in sessions.take(6).indexed) ...[
+          Appear(
+            index: i,
+            child: SessionCard(session: s),
+          ),
+          gap(),
+        ],
         const SizedBox(height: 16),
       ],
       if (rest.isNotEmpty) ...[
         const SectionHeader('All upcoming'),
-        for (final e in rest) ...[EventRowCard(event: e), gap()],
+        for (final (i, e) in rest.indexed) ...[
+          Appear(
+            index: i,
+            child: EventRowCard(event: e),
+          ),
+          gap(),
+        ],
       ],
     ];
   }

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
+import 'package:ticklo/core/widgets/appear.dart';
 import 'package:ticklo/core/widgets/chip_tabs.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/offline_banner.dart';
 import 'package:ticklo/core/widgets/pill.dart';
+import 'package:ticklo/core/widgets/skeleton.dart';
 import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
 import 'package:ticklo/features/booking/data/teams_repository.dart';
@@ -134,7 +135,7 @@ class _MyTicketsScreenState extends ConsumerState<MyTicketsScreen> {
                     child: const Text('Try again'),
                   ),
                 ),
-                _ => const Center(child: CircularProgressIndicator()),
+                _ => const SingleChildScrollView(padding: EdgeInsets.all(20), child: SkeletonList(count: 3)),
               },
             ),
           ],
@@ -182,7 +183,10 @@ class _MyTicketsScreenState extends ConsumerState<MyTicketsScreen> {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       itemCount: groups.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (_, i) => TicketGroupCard(group: groups[i], past: past),
+      itemBuilder: (_, i) => Appear(
+        index: i,
+        child: TicketGroupCard(group: groups[i], past: past),
+      ),
     );
   }
 

@@ -40,6 +40,10 @@ class Poster extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url!,
       fit: fit,
+      fadeInDuration: const Duration(milliseconds: 220),
+      fadeOutDuration: const Duration(milliseconds: 120),
+      // Thumbnails decode small so long lists scroll without stutter.
+      memCacheWidth: compact ? 240 : 1080,
       placeholder: (_, _) => Container(color: context.tokens.surfaceLow),
       errorWidget: (_, _, _) => placeholder,
     );

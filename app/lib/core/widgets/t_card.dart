@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/core/widgets/press_scale.dart';
 
 /// White card with a hairline border, the basic surface of the design.
 class TCard extends StatelessWidget {
@@ -29,7 +30,7 @@ class TCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       side: BorderSide(color: borderColor ?? context.tokens.cardBorder, width: borderWidth),
     );
-    return Material(
+    final card = Material(
       color: color ?? context.tokens.card,
       shape: shape,
       clipBehavior: Clip.antiAlias,
@@ -38,5 +39,6 @@ class TCard extends StatelessWidget {
         child: Padding(padding: padding, child: child),
       ),
     );
+    return onTap == null ? card : PressScale(child: card);
   }
 }

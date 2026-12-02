@@ -2008,3 +2008,18 @@ website. No database change.
   profile when the mobile number is missing), with the router itself so it works even if the screen is
   rebuilt. The Android activity uses `singleTask` so the login link comes back to the running app
   instead of starting a second copy.
+
+## D-114 Smoother app: transitions and animations (owner request, 2026-12-02)
+
+- Screen changes: iOS keeps its swipe-back slide; Android uses the fade-forward transition with
+  predictive back (`pageTransitionsTheme` in `app_theme.dart`). Tabs fade in when switched.
+- The event poster flies from the card into the event page (Hero `poster-<event id>`).
+- Cards shrink a touch while pressed (`PressScale` inside `TCard`), lists fade and slide in with a
+  small stagger (`Appear`), loading shows card-shaped pulsing skeletons instead of spinners on Explore,
+  Search, Societies and My tickets.
+- Booking and team registration steps slide between each other; the order screen cross-fades when the
+  status changes (for example Review mein hai to Approved); the gate / desk result pops in.
+- Bouncy, always-scrollable lists everywhere; posters fade in quickly and thumbnails decode small so
+  long lists scroll without stutter. Light haptics on tab and quantity taps.
+- All animations are skipped when the phone asks for reduced motion (`Appear`), and nothing waits on
+  an animation before it can be used.
