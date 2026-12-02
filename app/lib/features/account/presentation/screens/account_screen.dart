@@ -163,8 +163,18 @@ class AccountScreen extends ConsumerWidget {
                           children: [
                             Text('${m.roleLabel} · ${m.orgName}', style: context.text.titleSmall),
                             Text(
-                              m.role == 'scanner' ? 'Scan tickets at the gate' : 'Verify payments & manage events',
-                              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                              m.role != 'scanner'
+                                  ? 'Verify payments & manage events'
+                                  : scan.any((s) => s.orgName == m.orgName)
+                                  ? 'Scan tickets at the gate'
+                                  // D-120: on the team, but the organizer has not added
+                                  // them to an event yet, so Event day is empty.
+                                  : 'Not added to an event yet. Ask the organizer to add you.',
+                              style: context.text.bodySmall?.copyWith(
+                                color: m.role == 'scanner' && !scan.any((s) => s.orgName == m.orgName)
+                                    ? context.tokens.warning
+                                    : context.colors.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),

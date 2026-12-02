@@ -10,6 +10,7 @@ import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/pill.dart';
 import 'package:ticklo/core/widgets/t_app_bar.dart';
 import 'package:ticklo/core/widgets/t_card.dart';
+import 'package:ticklo/features/account/data/account_repository.dart';
 import 'package:ticklo/features/desk/data/desk_repository.dart';
 import 'package:ticklo/features/desk/domain/sell_event.dart';
 import 'package:ticklo/features/manage/data/manage_repository.dart';
@@ -40,6 +41,10 @@ class EventDayScreen extends ConsumerWidget {
     final sell = ref.watch(sellEventsProvider);
     final managed = ref.watch(managedSessionsProvider);
     final last = ref.watch(appPrefsProvider).lastJob;
+    final volunteerFor = [
+      for (final m in ref.watch(membershipsProvider).value ?? const <Membership>[])
+        if (m.role == 'scanner') m.orgName,
+    ];
 
     if (gate.isLoading && sell.isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -76,18 +81,30 @@ class EventDayScreen extends ConsumerWidget {
           ref
             ..invalidate(scanEventsProvider)
             ..invalidate(sellEventsProvider)
-            ..invalidate(managedSessionsProvider);
+            ..invalidate(managedSessionsProvider)
+            ..invalidate(membershipsProvider);
         },
         child: days.isEmpty
             ? ListView(
-                children: const [
-                  SizedBox(height: 80),
-                  MessageView(
-                    icon: Icons.qr_code_scanner,
-                    title: 'Nothing for event day yet',
-                    body:
-                        'Ask the organizer to add you as a gate volunteer or seller. Gate access ends 6 hours after an event.',
-                  ),
+                children: [
+                  const SizedBox(height: 80),
+                  if (volunteerFor.isNotEmpty)
+                    // D-120: on a society team as gate volunteer, but not added to an event.
+                    MessageView(
+                      icon: Icons.qr_code_scanner,
+                      title: 'Not added to an event yet',
+                      body:
+                          'You are a gate volunteer for ${volunteerFor.join(', ')}. The organizer also has to add you '
+                          'to each event: on the website, open the event and add you under Gate volunteers. '
+                          'Then it shows here. Pull down to refresh.',
+                    )
+                  else
+                    const MessageView(
+                      icon: Icons.qr_code_scanner,
+                      title: 'Nothing for event day yet',
+                      body:
+                          'Ask the organizer to add you as a gate volunteer or seller. Gate access ends 6 hours after an event.',
+                    ),
                 ],
               )
             : ListView(

@@ -2073,3 +2073,14 @@ website. No database change.
   sheet does not pop up again while that ticket is still in front of the camera (another ticket scans
   straight away). A failed sale (desk error, network, anything else) frees the scanner and lets the same
   QR be tried again at once. The gate scanner was not affected: every scan there ends in a result.
+
+## D-120 Gate volunteer saw no Event day (owner report, 2026-12-02)
+
+- Cause in data, not code: the only gate volunteer in production (BKRTech team) was never added to an
+  event (`event_staff` empty for Aurex 2026 and Qawali Night). Access stays as designed (D-093): a
+  society gate volunteer scans only the events the owner or a Member adds them to, on the event page
+  under "Gate volunteers", until 6 h after the event.
+- So the volunteer is not left guessing, the app now says it: Event day shows "Not added to an event
+  yet. You are a gate volunteer for <society>. The organizer also has to add you to each event…" and
+  the Profile team card says "Not added to an event yet. Ask the organizer to add you." (amber)
+  instead of "Scan tickets at the gate". Pull to refresh on Event day also reloads the team list.
