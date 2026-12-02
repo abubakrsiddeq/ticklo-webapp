@@ -12,8 +12,10 @@ import 'package:ticklo/features/auth/presentation/screens/intro_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/login_screen.dart';
 import 'package:ticklo/features/auth/presentation/screens/signup_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/book_screen.dart';
+import 'package:ticklo/features/booking/presentation/screens/change_team_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/order_decisions_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/order_screen.dart';
+import 'package:ticklo/features/booking/presentation/screens/register_team_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/report_problem_screen.dart';
 import 'package:ticklo/features/booking/presentation/screens/upload_proof_screen.dart';
 import 'package:ticklo/features/events/presentation/screens/competition_screen.dart';
@@ -77,6 +79,15 @@ final routerProvider = Provider<GoRouter>((ref) {
           orderId: state.pathParameters['orderId']!,
           existing: state.uri.queryParameters['existing'] == '1',
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.registerTeamPattern,
+        builder: (_, state) =>
+            RegisterTeamScreen(eventId: state.pathParameters['id']!, sessionId: state.pathParameters['sessionId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.changeTeamPattern,
+        builder: (_, state) => ChangeTeamScreen(registrationId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: AppRoutes.uploadProofPattern,

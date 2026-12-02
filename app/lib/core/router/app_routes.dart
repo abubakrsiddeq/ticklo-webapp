@@ -33,6 +33,8 @@ abstract final class AppRoutes {
   static String schedule(String eventId) => '/events/$eventId/schedule';
   static const competitionPattern = '/events/:id/competition/:sessionId';
   static String competition(String eventId, String sessionId) => '/events/$eventId/competition/$sessionId';
+  static const changeTeamPattern = '/team/:id/edit';
+  static String changeTeam(String registrationId) => '/team/$registrationId/edit';
   static const registerTeamPattern = '/events/:id/register/:sessionId';
   static String registerTeam(String eventId, String sessionId) => '/events/$eventId/register/$sessionId';
   static const orderPattern = '/order/:orderId';

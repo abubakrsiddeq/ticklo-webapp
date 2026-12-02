@@ -2,23 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { after } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "@/lib/errors";
-import { normalizePhone } from "@/lib/phone";
-import { normalizeCode, refCookieName } from "@/lib/referrals";
-import { notifyOrderConfirmed, notifyPaymentInstructions } from "@/lib/emails/notify";
-import { buyerDetailsSchema } from "@/lib/validation/profile";
+import { refCookieName } from "@/lib/referrals";
+import { registerTeamCore } from "@/lib/teams";
 import { readUpload, uploadPrivate } from "@/lib/storage";
 import { rateLimit } from "@/lib/rate-limit";
-import { parseRegMembers, regAnswersSchema, teamNameError } from "@/lib/validation/team";
-
-/** Every file answer must be one this person uploaded (their own folder). */
-function ownFiles(userId: string, values: unknown[]): boolean {
-  return values.every((v) => typeof v !== "string" || !/^[0-9a-f-]{36}\//.test(v) || v.startsWith(`${userId}/`));
-}
 
 type RegisterTeamInput = {
   eventId: string;
@@ -51,45 +42,18 @@ async function registerTeamOrFail(input: RegisterTeamInput): Promise<ActionResul
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: "Please log in to register." };
   if (!z.string().uuid().safeParse(input.eventId).success || !z.string().uuid().safeParse(input.sessionId).success) return { ok: false, error: "Competition not found." };
-  const teamName = String(input.teamName ?? "").trim().replace(/\s+/g, " ");
-  const teamProblem = teamNameError(teamName);
-  if (teamProblem) return { ok: false, error: teamProblem };
-  const parsed = parseRegMembers(input.members);
-  if (!parsed.ok) return { ok: false, error: parsed.error };
-  const members = parsed.members;
-  const teamAnswers = regAnswersSchema.safeParse(input.answers ?? {});
-  if (!teamAnswers.success) return { ok: false, error: "Please check your answers." };
-  if (!ownFiles(user.id, [...members.flatMap((m) => Object.values(m.answers ?? {})), ...Object.values(teamAnswers.data)])) {
-    return { ok: false, error: "Please upload the files again." };
-  }
-  const typed = normalizeCode(input.code);
-  const remembered = normalizeCode((await cookies()).get(refCookieName(input.eventId))?.value);
-  const supabase = await createClient();
-  if (input.leaderProfile) {
-    const lp = buyerDetailsSchema.safeParse(input.leaderProfile);
-    if (!lp.success) return { ok: false, error: "Please add your full name and mobile number." };
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .update({ full_name: lp.data.full_name, phone: normalizePhone(lp.data.phone) })
-      .eq("id", user.id);
-    if (profileError) return fail(profileError);
-  }
-  const { data, error } = await supabase.rpc("register_team", {
-    p_session_id: input.sessionId,
-    p_team_name: teamName,
-    p_members: members,
-    p_answers: teamAnswers.data,
-    p_code: typed && typed.length <= 16 ? typed : null,
-    p_ref: remembered && remembered.length <= 16 ? remembered : null,
+  const res = await registerTeamCore(await createClient(), user.id, {
+    sessionId: input.sessionId,
+    teamName: input.teamName,
+    members: input.members,
+    answers: input.answers,
+    code: input.code,
+    ref: (await cookies()).get(refCookieName(input.eventId))?.value ?? null,
+    leaderProfile: input.leaderProfile ?? null,
   });
-  if (error) return fail(error);
-  const res = data as { registration_id: string; status: string; order: { order_id: string; status: string; existing: boolean } | null };
-  const order = res.order;
+  if (!res.ok) return res;
+  const order = res.data!.order;
   if (!order) return { ok: true, data: `/me/tickets?team=applied#teams` };
-  if (!order.existing) {
-    // emails (with QR codes) go out after the response, so a slow mail server never holds up the page
-    after(() => (order.status === "approved" ? notifyOrderConfirmed(order.order_id) : notifyPaymentInstructions(order.order_id)));
-  }
   return { ok: true, data: order.status === "approved" ? `/checkout/${order.order_id}/status?new=1` : `/checkout/${order.order_id}` };
 }
 

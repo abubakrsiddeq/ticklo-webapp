@@ -6,10 +6,9 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "@/lib/errors";
-import { notifyOrderConfirmed, notifyPaymentInstructions } from "@/lib/emails/notify";
 import { cookies } from "next/headers";
-import { after } from "next/server";
-import { normalizeCode, refCookieName } from "@/lib/referrals";
+import { refCookieName } from "@/lib/referrals";
+import { payTeamCore } from "@/lib/teams";
 import { parseRegMembers, regAnswersSchema, teamNameError } from "@/lib/validation/team";
 import { runWaitlist } from "@/lib/waitlist";
 
@@ -17,21 +16,9 @@ import { runWaitlist } from "@/lib/waitlist";
 export async function payTeam(registrationId: string, eventId: string, code: string | null = null): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user || !z.string().uuid().safeParse(registrationId).success || !z.string().uuid().safeParse(eventId).success) return { ok: false, error: "Not allowed." };
-  const typed = normalizeCode(code);
-  if (typed && typed.length > 16) return { ok: false, error: "This code is not valid for this event." };
-  const remembered = normalizeCode((await cookies()).get(refCookieName(eventId))?.value);
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("pay_team_registration", {
-    p_registration_id: registrationId,
-    p_code: typed,
-    p_ref: remembered && remembered.length <= 16 ? remembered : null,
-  });
-  if (error) return fail(error);
-  const order = data as { order_id: string; status: string; existing: boolean };
-  if (!order.existing) {
-    // D-074: emails after the response
-    after(() => (order.status === "approved" ? notifyOrderConfirmed(order.order_id) : notifyPaymentInstructions(order.order_id)));
-  }
+  const res = await payTeamCore(await createClient(), registrationId, code, (await cookies()).get(refCookieName(eventId))?.value ?? null);
+  if (!res.ok) return res;
+  const order = res.data!;
   redirect(order.status === "approved" ? `/checkout/${order.order_id}/status?new=1` : order.status === "awaiting_payment" ? `/checkout/${order.order_id}` : `/checkout/${order.order_id}/status`);
 }
 
