@@ -2130,3 +2130,18 @@ website. No database change.
 - `node brand/app-store/banners.js` builds both. It reuses the poster art from the Play generator
   and gets the iPhone from `generate.js --ios --bare` (phone only, transparent, 2x).
 - Before submitting, check both in App Store Connect's preview, since the crop differs per device.
+
+## D-124 Apple asked for more information (Guideline 2.1, 2026-12-03)
+
+- iOS 1.0.2 (3) came back as **2.1 Information Needed**: not a bug, Apple's newer review wants a
+  screen recording on a physical iPhone (starting at launch, with login, account deletion and the
+  paid flow) plus written answers on purpose and audience, setup and demo logins, external services,
+  regions and regulation.
+- `app/store/review-notes.md` section 2a has the recording shot list and a paste-ready Notes block
+  (about 2.5k of Apple's 4000 characters) covering all six points, including content moderation
+  (societies and events are approved by TickLO admins, no user-to-user content) and payments outside
+  the app (3.1.3(e); the old note also cited 3.1.5, which is about crypto, removed).
+- The deletion path in the store docs was out of date: it is **Account > Settings and help > Delete
+  my account**.
+- Still needed from the owner: the demo society and public demo event, the gate account on its team,
+  the recording, then Resubmit. The app itself does not change.

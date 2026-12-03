@@ -10,7 +10,7 @@ feature starts collecting something new, update all three before the release.
 - Everything collected is **linked to the student's account** and used **only to run TickLO**
   (bookings, tickets, gate check-in, emails about bookings).
 - All traffic is **encrypted in transit** (HTTPS only; the app refuses plain http).
-- **Deletion:** in the app (Account > Delete my account) and on the website. TickLO deletes the
+- **Deletion:** in the app (Account > Settings and help > Delete my account) and on the website. TickLO deletes the
   account and emails the person; records a society needs for payments may be kept as the law requires.
 - Service providers (not "sharing"): Supabase (database, login, storage), Hostinger (website and
   email). The **society running an event** sees the booking details for its own event: the student
