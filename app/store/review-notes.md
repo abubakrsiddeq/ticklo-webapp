@@ -4,6 +4,14 @@ Both stores need a working login to review the app. Prepare this **before** subm
 
 ## 1. Review accounts and a demo event (on TickLO Production)
 
+**Done on 2026-12-03 (D-125):** `cd web && node scripts/create-review-demo.mjs` made "TickLO Demo
+Society (test)" and "TickLO Demo Night (test event)" (14 January 2027, Free pass and Rs 500
+Standard, fake "do not pay" account), put the gate account on the team and the event, and booked
+the student's Free pass. **Run it again before every submission**: it moves the date 6 weeks ahead.
+Event: https://ticklo.bkrtechsolutions.com/e/ticklo-demo-society/ticklo-demo-night
+
+The steps below are what the script does, kept for reference.
+
 Create on https://ticklo.bkrtechsolutions.com (not in code, never commit the passwords):
 
 1. A student account, e.g. `appreview.student@…` (a mailbox you control), confirmed.

@@ -2145,3 +2145,20 @@ website. No database change.
   my account**.
 - Still needed from the owner: the demo society and public demo event, the gate account on its team,
   the recording, then Resubmit. The app itself does not change.
+
+## D-125 App review demo society and event on Production (owner request, 2026-12-03)
+
+- `web/scripts/create-review-demo.mjs` (service role, idempotent, sends no emails) makes
+  **TickLO Demo Society (test)** (`ticklo-demo-society`, approved, no university so it is not tied
+  to a real campus, owner = the TickLO admin so the owner can approve a reviewer's paid booking) and
+  **TickLO Demo Night (test event)** (`ticklo-demo-night`, published, public, 6 PM to 10 PM PKT,
+  42 days ahead; Free pass Rs 0 and Standard Rs 500, 250 each, max 2 per order).
+- The payment account is plainly fake ("Demo Bank (test, do not pay)", 0000 0000 0000 0000) and the
+  event text and generated poster say "not a real event, please do not pay" so real students skip it.
+- The gate review account is a gate volunteer on the team **and** on the event (`event_staff`,
+  D-120), so Event day lists it. The student's Free pass is booked through `create_order` as the
+  student (one-time admin login link, password untouched): order TL-927860, approved, ticket valid.
+- Checked as the apps see it: anon sees the event with its society and ticket types; the gate
+  account's `my_scan_events` lists it with event entry; the student has one valid ticket.
+- Re-running moves the date 42 days ahead and swaps the poster (old file removed): run it before
+  every store submission.
