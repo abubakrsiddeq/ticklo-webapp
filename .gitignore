@@ -23,3 +23,9 @@ hostinger-cron.txt
 
 # Apple Sign in private keys (never commit)
 *.p8
+
+# Design scratch: Stitch exports and mockups stay local only.
+# DESIGN.md and stitch-prompts.md are referenced in DECISIONS.md, so they stay tracked.
+design/*
+!design/DESIGN.md
+!design/stitch-prompts.md
