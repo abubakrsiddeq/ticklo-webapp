@@ -249,7 +249,7 @@ export async function savePaymentAccount(orgSlug: string, accountId: string | nu
   const d = parsed.data;
   const row = {
     kind: d.kind,
-    bank_name: d.kind === "bank" ? d.bank_name : null,
+    bank_name: d.kind === "bank" || d.kind === "wallet" ? d.bank_name : null,
     account_title: d.account_title,
     account_number: d.account_number.replace(/\s+/g, d.kind === "bank" ? " " : ""),
     iban: d.kind === "bank" && d.iban ? d.iban.replace(/\s/g, "") : null,

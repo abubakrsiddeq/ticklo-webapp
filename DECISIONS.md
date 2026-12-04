@@ -2179,3 +2179,14 @@ website. No database change.
 - Event names with chai / bethak / baithak / fireside / podcast / youth club / guest speaker /
   in conversation suggest the talk designs first, and festival sessions of kind "talk" now open on
   them (they opened on Conference before). No database change.
+
+## D-127 "Other wallet" payment accounts (owner request, 2026-12-04)
+
+- Payment account type now has **Other wallet** next to Bank account, JazzCash and Easypaisa, for
+  NayaPay, SadaPay, UPaisa and the like. New enum value `wallet` (migration
+  `20261204000100_other_wallet.sql`); the wallet's name is kept in `bank_name` (no new column) and is
+  required for this kind (form check and a DB check constraint). The number is called
+  "Wallet / mobile number" and accepts letters too, since some wallets use an ID.
+- Everywhere an account is shown (checkout, emails, payments, reports, admin) it reads by its typed
+  name through `accountLabel`; the Flutter model does the same. Copies of the app released before
+  this show the label "wallet" for such accounts until they update.

@@ -12,7 +12,7 @@ class PaymentAccount {
 
   final String id;
 
-  /// bank, jazzcash or easypaisa
+  /// bank, jazzcash, easypaisa or wallet (another wallet, its name in bankName; D-127)
   final String kind;
   final String? bankName;
   final String accountTitle;
@@ -26,10 +26,15 @@ class PaymentAccount {
     'bank' => bankName?.isNotEmpty == true ? bankName! : 'Bank account',
     'jazzcash' => 'JazzCash',
     'easypaisa' => 'Easypaisa',
+    'wallet' => bankName?.isNotEmpty == true ? bankName! : 'Mobile wallet',
     _ => kind,
   };
 
-  String get numberLabel => isBank ? 'Account number' : 'Mobile number';
+  String get numberLabel => switch (kind) {
+    'bank' => 'Account number',
+    'wallet' => 'Wallet / mobile number',
+    _ => 'Mobile number',
+  };
 
   factory PaymentAccount.fromRow(Map<String, dynamic> row) => PaymentAccount(
     id: row['id'] as String,

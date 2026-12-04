@@ -4271,7 +4271,7 @@ export type Database = {
       org_role: "owner" | "member" | "scanner";
       org_status: "pending" | "approved" | "rejected" | "suspended";
       org_type: "society" | "department";
-      payment_account_kind: "bank" | "jazzcash" | "easypaisa";
+      payment_account_kind: "bank" | "jazzcash" | "easypaisa" | "wallet";
       proof_status: "pending" | "approved" | "rejected";
       ticket_status: "valid" | "checked_in" | "cancelled";
     };

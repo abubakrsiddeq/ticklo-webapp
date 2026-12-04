@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { ActionButton } from "@/components/action-button";
 import { Pill } from "@/components/status-badge";
 import { setPaymentAccountActive } from "@/app/org/_actions/manage";
+import type { PaymentAccountKind } from "@/lib/payments/accounts";
 import { AccountForm } from "./account-form";
 
 export interface AccountRow {
   id: string;
-  kind: "bank" | "jazzcash" | "easypaisa";
+  kind: PaymentAccountKind;
   label: string;
   bank_name: string | null;
   account_title: string;

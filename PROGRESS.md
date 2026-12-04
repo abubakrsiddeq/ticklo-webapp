@@ -776,6 +776,9 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 | 25 | Undo at the gate | As a gate volunteer scan a ticket → "Just let in on this phone" → Undo → scan the same QR again (green). Wait 2 minutes: Undo disappears. As an organizer: Find by name → a used ticket → Undo; Attendees → Undo. Find by name shows phone ···1234 |
 
 ## Needs from Abubakar
+
+- **Apply migration `20261204000100_other_wallet.sql` (D-127)** to TickLO Production, then deploy the
+  new web build. Until the migration is applied, saving an "Other wallet" account fails.
 (things only you can provide – the app runs with placeholders until then)
 - **Review accounts (D-109):** created on Production 2026-12-02 (`web/scripts/create-review-accounts.mjs`;
   passwords were given to the owner, not stored). Still to do: demo society + public demo event, gate

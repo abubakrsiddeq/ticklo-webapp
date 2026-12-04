@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyButton } from "@/components/copy-button";
 import { requireUser } from "@/lib/auth";
 import { canRetry, effectiveStatus, getOrderForBuyer } from "@/lib/queries/orders";
-import { accountLabel } from "@/lib/payments/accounts";
+import { accountLabel, accountNumberLabel } from "@/lib/payments/accounts";
 import { formatEventRange, formatPKR } from "@/lib/format";
 import { eventPath } from "@/lib/site";
 import { serverNow } from "@/lib/time";
@@ -144,7 +144,7 @@ export default async function CheckoutPage({
                         </div>
                         <div className="divide-y">
                           <CopyRow label="Account title" value={a.account_title} />
-                          <CopyRow label={a.kind === "bank" ? "Account number" : "Mobile number"} value={a.account_number} />
+                          <CopyRow label={accountNumberLabel(a.kind)} value={a.account_number} />
                           {a.iban ? <CopyRow label="IBAN" value={a.iban} /> : null}
                         </div>
                       </div>

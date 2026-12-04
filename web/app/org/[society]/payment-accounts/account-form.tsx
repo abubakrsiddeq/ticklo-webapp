@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { paymentAccountSchema, type PaymentAccountInput } from "@/lib/validation/payments";
 import { savePaymentAccount } from "@/app/org/_actions/manage";
 import { useActionTransition } from "@/lib/use-action-transition";
+import { accountNumberLabel } from "@/lib/payments/accounts";
 
 export function AccountForm({
   orgSlug,
@@ -57,11 +58,16 @@ export function AccountForm({
             <option value="bank">Bank account</option>
             <option value="jazzcash">JazzCash</option>
             <option value="easypaisa">Easypaisa</option>
+            <option value="wallet">Other wallet (NayaPay, SadaPay …)</option>
           </NativeSelect>
         </FormField>
         {kind === "bank" ? (
           <FormField id={`${p}-bank`} label="Bank name" error={errors.bank_name?.message} required>
             <Input placeholder="e.g. Meezan Bank" {...fieldAria(`${p}-bank`, errors.bank_name?.message)} {...form.register("bank_name")} />
+          </FormField>
+        ) : kind === "wallet" ? (
+          <FormField id={`${p}-wallet`} label="Wallet name" error={errors.bank_name?.message} required>
+            <Input placeholder="e.g. NayaPay, SadaPay, UPaisa" maxLength={80} {...fieldAria(`${p}-wallet`, errors.bank_name?.message)} {...form.register("bank_name")} />
           </FormField>
         ) : null}
       </div>
@@ -69,8 +75,8 @@ export function AccountForm({
         <FormField id={`${p}-title`} label="Account title" error={errors.account_title?.message} required>
           <Input {...fieldAria(`${p}-title`, errors.account_title?.message)} {...form.register("account_title")} />
         </FormField>
-        <FormField id={`${p}-number`} label={kind === "bank" ? "Account number" : "Mobile number"} error={errors.account_number?.message} required>
-          <Input inputMode={kind === "bank" ? "text" : "tel"} {...fieldAria(`${p}-number`, errors.account_number?.message)} {...form.register("account_number")} />
+        <FormField id={`${p}-number`} label={accountNumberLabel(kind)} error={errors.account_number?.message} required>
+          <Input inputMode={kind === "jazzcash" || kind === "easypaisa" ? "tel" : "text"} {...fieldAria(`${p}-number`, errors.account_number?.message)} {...form.register("account_number")} />
         </FormField>
       </div>
       {kind === "bank" ? (

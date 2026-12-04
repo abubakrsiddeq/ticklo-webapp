@@ -67,6 +67,10 @@ describe("shared zod schemas (NFR-05)", () => {
     expect(paymentAccountSchema.safeParse({ ...bank, bank_name: "" }).success).toBe(false);
     expect(paymentAccountSchema.safeParse({ ...bank, iban: "GB00XXXX" }).success).toBe(false);
     expect(paymentAccountSchema.safeParse({ kind: "jazzcash", bank_name: "", account_title: "Ayesha", account_number: "03001234567", iban: "" }).success).toBe(true);
+    // D-127: another wallet needs its name
+    const wallet = { kind: "wallet", bank_name: "NayaPay", account_title: "Ayesha", account_number: "03001234567", iban: "" };
+    expect(paymentAccountSchema.safeParse(wallet).success).toBe(true);
+    expect(paymentAccountSchema.safeParse({ ...wallet, bank_name: "" }).success).toBe(false);
   });
 
   it("accepts any email at signup (AUTH-05) and checks the profile phone", () => {
