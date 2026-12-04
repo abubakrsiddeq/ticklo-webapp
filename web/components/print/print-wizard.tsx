@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { ArrowLeft, ArrowRight, ChevronDown, Loader2, Printer, Save } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Loader2, Printer, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,8 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FormField } from "@/components/form-field";
 import { createPrintBatch, saveTicketTemplate } from "@/app/org/_actions/print";
-import { designProblems, serialLabel, withTexts, withoutTexts, type PlaceholderValues, type TicketDesign } from "@/lib/print/design";
+import { designProblems, parseDesign, serialLabel, withTexts, withoutTexts, type PlaceholderValues, type TicketDesign } from "@/lib/print/design";
+import { clearDraft, readDraft, useDraftAutosave } from "@/lib/print/draft";
 import { cloneDesign } from "@/lib/print/templates";
 import { formatPKR } from "@/lib/format";
 
@@ -43,6 +44,21 @@ const TicketEditor = dynamic(() => import("./editor/ticket-editor").then((m) => 
 });
 
 type Step = "ticket" | "choose" | "edit" | "generate";
+const STEPS: readonly Step[] = ["ticket", "choose", "edit", "generate"];
+
+/** D-128: what is kept in this browser so a refresh does not lose the organizer's work. */
+interface WizardDraft {
+  step: Step;
+  typeId: string;
+  template: { key: string; name: string } | null;
+  design: TicketDesign | null;
+  texts: TicketTexts;
+  prefix: string;
+  prefixTouched: boolean;
+  quantity: string;
+  quantityTouched: boolean;
+  label: string;
+}
 
 /**
  * PRT-01..PRT-04: pick the tickets (D-080) → choose a template → edit it → say how many →
@@ -87,6 +103,77 @@ export function PrintWizard({
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveName, setSaveName] = useState("");
   const [pending, start] = useActionTransition();
+  // D-128: null until the saved draft (if any) is back, and again once the tickets are created
+  const [drafting, setDrafting] = useState(false);
+  const draftKey = `wizard:${eventId}`;
+
+  const startFresh = () => {
+    clearDraft(draftKey);
+    setTemplate(null);
+    setDesign(null);
+    setTexts({});
+    setLabel("");
+    setErrors({});
+    setTypeId(firstAvailable?.id ?? "");
+    setPrefix(firstAvailable?.prefix ?? "TKT");
+    setPrefixTouched(false);
+    setQuantity(String(Math.min(100, firstAvailable?.remaining || 100)));
+    setQuantityTouched(false);
+    setStep(onlyOne ? "choose" : "ticket");
+  };
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      const d = readDraft<WizardDraft>(draftKey);
+      const picked = d && types.find((x) => x.id === d.typeId);
+      if (d && picked) {
+        const restoredDesign = d.design ? parseDesign(d.design) : null;
+        const hasDesign = Boolean(restoredDesign && d.template?.key);
+        setTypeId(picked.id);
+        setTexts(d.texts && typeof d.texts === "object" ? d.texts : {});
+        if (typeof d.prefix === "string") setPrefix(d.prefix);
+        setPrefixTouched(Boolean(d.prefixTouched));
+        if (typeof d.quantity === "string") setQuantity(d.quantity);
+        setQuantityTouched(Boolean(d.quantityTouched));
+        if (typeof d.label === "string") setLabel(d.label);
+        if (hasDesign && restoredDesign && d.template) {
+          setTemplate({ key: d.template.key, name: d.template.name, design: restoredDesign });
+          setDesign(withoutTexts(restoredDesign));
+          setStep(STEPS.includes(d.step) ? d.step : "edit");
+          toast.success("Your unfinished ticket design is back", {
+            description: "It was kept on this device.",
+            action: { label: "Start fresh", onClick: startFresh },
+          });
+        } else {
+          setStep(onlyOne ? "choose" : d.step === "ticket" ? "ticket" : "choose");
+        }
+      }
+      setDrafting(true);
+    }, 0);
+    return () => window.clearTimeout(t);
+    // restore once, when the page opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const draft = useMemo<WizardDraft | null>(
+    () =>
+      drafting
+        ? {
+            step,
+            typeId,
+            template: template ? { key: template.key, name: template.name } : null,
+            design,
+            texts,
+            prefix,
+            prefixTouched,
+            quantity,
+            quantityTouched,
+            label,
+          }
+        : null,
+    [drafting, step, typeId, template, design, texts, prefix, prefixTouched, quantity, quantityTouched, label],
+  );
+  useDraftAutosave(draftKey, draft);
 
   const type = types.find((t) => t.id === typeId) ?? firstAvailable;
   const cleanPrefix = prefix.trim().toUpperCase();
@@ -147,6 +234,8 @@ export function PrintWizard({
         toast.error(res.error);
         return;
       }
+      setDrafting(false);
+      clearDraft(draftKey);
       toast.success(`${qty} tickets created`);
       router.push(`${basePath}/${res.data!.batchId}?new=1`);
     });
@@ -203,9 +292,14 @@ export function PrintWizard({
       {step === "edit" && template && design ? (
         <div className="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button variant="ghost" onClick={() => setStep("choose")}>
-              <ArrowLeft /> Designs
-            </Button>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Button variant="ghost" onClick={() => setStep("choose")}>
+                <ArrowLeft /> Designs
+              </Button>
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                <Check className="size-3.5" aria-hidden /> Kept on this device as you work
+              </span>
+            </div>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"

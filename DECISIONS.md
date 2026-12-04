@@ -2190,3 +2190,18 @@ website. No database change.
 - Everywhere an account is shown (checkout, emails, payments, reports, admin) it reads by its typed
   name through `accountLabel`; the Flutter model does the same. Copies of the app released before
   this show the label "wallet" for such accounts until they update.
+
+## D-128 Paper ticket designs are kept on the device while editing (owner request, 2026-12-04)
+
+- The owner asked that the paper ticket design be saved as it is made, so a page refresh does not
+  lose it. Both editors now keep a **draft in the browser** (localStorage, `web/lib/print/draft.ts`),
+  written a moment after each change and again when the page is left:
+  - **New printed tickets** wizard (one draft per event): ticket picked, design chosen, artwork,
+    "What the ticket says" texts, quantity, letters and batch name. After a refresh it opens on
+    the same step with a "Start fresh" action. The draft is removed once the tickets are created.
+  - **Edit a batch design** (one draft per batch): only kept when it differs from the saved design.
+    It is restored only if the saved design has not changed since (checked by a fingerprint), with
+    an "Undo changes" action; removed after Save design.
+- Device only, not the server: no database change, works without a network, and nothing is shared
+  until the organizer creates the tickets or saves. Drafts older than 14 days are dropped. Pictures
+  are uploaded first and kept as links, so a draft stays small. Undo history is not kept.
