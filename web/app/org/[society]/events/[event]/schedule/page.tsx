@@ -321,7 +321,7 @@ export default async function SchedulePage({
                                 description:
                                   s.kind === "competition"
                                     ? "It leaves this festival and becomes a separate competition event (draft), with its registration form, entry fee and managers. Only possible before any team registers. Send the new event for review to publish it."
-                                    : "It leaves this festival and becomes a separate event (draft) with its own tickets and ticket form. Only possible before anyone books a ticket or pass for it. Send the new event for review to publish it.",
+                                    : "It leaves this festival and becomes a separate event with its own tickets and ticket form. Printed tickets for it go along: the same paper and QR keep working at the gate, and their sellers and the cash handed in for them move too (the paper still shows the festival's name). Not possible once it has online bookings, sold festival passes that include it, or check-ins. A new event is a draft to send for review, unless its printed tickets are already out: then it stays live.",
                                 confirmLabel: "Make it an event",
                               }}
                             >

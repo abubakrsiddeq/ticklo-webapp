@@ -49,7 +49,9 @@ export function MoveToFestivalButton({
             {hasSessions
               ? "Its competitions become sessions of the festival, with their forms, entry fees and managers."
               : "It becomes one session of the festival. Its tickets become that session's own tickets and its ticket form moves with it."}{" "}
-            Only possible before anyone books. This event and its link are removed, so share the festival&apos;s link instead.
+            Printed tickets go along with their sellers and cash: the same paper and QR keep working at the gate. Not possible once it has
+            online bookings or check-ins, or when its printed serial numbers are already used by the festival. This event and its link are
+            removed, so share the festival&apos;s link instead.
           </DialogDescription>
         </DialogHeader>
         <form

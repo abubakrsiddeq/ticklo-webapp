@@ -3293,6 +3293,14 @@ export type Database = {
         };
         Returns: string;
       };
+      move_printed_tickets: {
+        Args: {
+          p_old_type: string | null;
+          p_new_type: string | null;
+          p_event_id: string | null;
+        };
+        Returns: number;
+      };
       move_session_to_event: {
         Args: {
           p_session_id: string | null;

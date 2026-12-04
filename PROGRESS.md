@@ -775,10 +775,11 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 | 24 | Member limits + leave | As a Member: Team tab shows the team, invite only offers Gate volunteer; a published event shows "Only the society owner can cancel". Profile → Your society teams → Leave → the dashboard is gone |
 | 25 | Undo at the gate | As a gate volunteer scan a ticket → "Just let in on this phone" → Undo → scan the same QR again (green). Wait 2 minutes: Undo disappears. As an organizer: Find by name → a used ticket → Undo; Attendees → Undo. Find by name shows phone ···1234 |
 | 26 | Move sessions and events (D-129) | Festival → Schedule → on a workshop with no bookings click the "Make it its own event" icon → confirm → you land on the new draft event's Details with the workshop's tickets on the tickets tab; the festival no longer lists it. Then on a single draft event inside the festival's dates: Details → Move into a festival → pick the festival and "Concert / night" → you land on the festival's Schedule with it as a session and its ticket as the session's own ticket; the old event is gone. Book one ticket for a session and try again → "...has to stay in the festival" |
+| 27 | Move with printed tickets (D-130) | Live festival → print 5 tickets for a workshop's own ticket, add a seller, mark 2 sold, add Rs cash → Schedule → "Make it its own event" → the new event is live, its Printed sales shows the seller with the 2 sold tickets and the moved cash; the festival shows a minus entry. Scan one of the printed tickets at the new event: green. Try on a session that a sold festival pass includes: the message names the passes |
 
 ## Needs from Abubakar
 
-- **Deploy the new web build (D-127, D-129).** Migrations `20261204000100_other_wallet.sql` and
+- **Deploy the new web build (D-127, D-129, D-130).** Migrations `20261204000100_other_wallet.sql` and
   `20261204000200_move_sessions_events.sql` were applied to TickLO Production on 2026-12-04 (CLI
   `supabase db push`). The "Other wallet" account type and the "Make it its own event" / "Move into a
   festival" buttons appear once the new web build is live.

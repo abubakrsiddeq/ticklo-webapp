@@ -61,13 +61,20 @@ export default async function EventDetailsPage({
       {sp.moved ? (
         <Alert>
           <AlertTitle>Now its own event</AlertTitle>
-          <AlertDescription>
-            The session left the festival and is this draft event now. Check the details and tickets, then send it for review on{" "}
-            <Link href={`${base}/edit`} className="font-medium underline">
-              {ticketsTabLabel(event.format)}
-            </Link>
-            .
-          </AlertDescription>
+          {event.status === "published" ? (
+            <AlertDescription>
+              The session left the festival and is this event now. It is live already because its printed tickets are out: the same paper works
+              at the gate. Check the details, tickets and printed ticket sales.
+            </AlertDescription>
+          ) : (
+            <AlertDescription>
+              The session left the festival and is this draft event now. Check the details and tickets, then send it for review on{" "}
+              <Link href={`${base}/edit`} className="font-medium underline">
+                {ticketsTabLabel(event.format)}
+              </Link>
+              .
+            </AlertDescription>
+          )}
         </Alert>
       ) : null}
       {event.status === "rejected" ? (

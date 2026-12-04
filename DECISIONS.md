@@ -2239,3 +2239,31 @@ website. No database change.
 - Applied to TickLO Production on 2026-12-04 with `supabase db push` (owner request), together with
   the pending D-127 migration. Checked: both migrations listed as remote; only the two move functions
   can be run by signed-in users, the helpers by nobody outside the database.
+
+## D-130 Moves take printed tickets along (owner request, 2026-12-04)
+
+- The owner asked that a session (or event) can still move after paper tickets were printed. Printed
+  tickets have no order, payment or email, and their QR holds only the ticket's id, so the same
+  paper keeps working at the gate after a move. Migration `20261204000300_move_with_printed.sql`
+  replaces the two D-129 functions:
+  - Printed tickets of what moves go along with their batch, serials, sale status and printing cost
+    (same ticket ids, so the QR on the paper is unchanged). Voided ones too.
+  - **Session → event:** sellers of the moved tickets get a copy in the new event. Cash a seller
+    already handed in for the moved sold tickets moves as well (up to what was handed in): a minus
+    entry in the festival and the same plus entry in the new event, both method "other" with a
+    note, so both sales reports still add up. Gate volunteers of the whole festival or of that
+    session are copied to the new event.
+  - If the festival is live and printed tickets move, the new event is **live at once** instead of a
+    draft, because draft events cannot be scanned and the paper is already in people's hands. Its
+    details were public as part of the approved festival; the audit log records the status.
+  - **Event → festival:** all sellers and cash entries move (merged into the same person's seller in
+    the festival). Refused when the event's printed serial numbers are already used in the festival
+    (the serial is printed on the paper and must stay unique in an event), and when printed tickets
+    would move into a festival that is not live yet.
+- Still refused, now with the exact reason in the message: online bookings, sold or printed festival
+  passes that include the session, printed tickets that also open other sessions, people already let
+  in, pending or approved teams. Online bookings stay blocked because payment proofs, approval
+  emails and the buyer's ticket screen belong to the event they were bought for.
+- The paper still shows the festival's name; organizers who have not handed tickets out yet can edit
+  the batch design and download the PDF again.
+

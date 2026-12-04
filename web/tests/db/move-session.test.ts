@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Client } from "pg";
-import { SEED, asUser, connect, createEvent, createUser, expectTL, items, rpc, type OrderResult } from "./helpers";
+import { SEED, asService, asUser, connect, createEvent, createUser, expectTL, items, rpc, type OrderResult } from "./helpers";
 
 // D-128: a festival session can become its own event, and a single event can move into a festival
 
@@ -179,6 +179,113 @@ describe("single event → festival session", () => {
     const s = (await c.query("select event_id, slug from public.event_sessions where id = $1", [comp])).rows[0];
     expect(s).toEqual({ event_id: fest, slug: "debate-2" });
     expect((await c.query("select event_id from public.ticket_types where registration_session_id = $1", [comp])).rows[0].event_id).toBe(fest);
+    expect((await c.query("select count(*)::int n from public.events where id = $1", [eventId])).rows[0].n).toBe(0);
+  });
+});
+
+// D-130: printed tickets move with what moves; the same paper keeps working
+const design = {
+  version: 1,
+  width: 1800,
+  height: 650,
+  background: "#ffffff",
+  layers: [
+    { id: "qr", type: "qr", x: 1050, y: 70, size: 290 },
+    { id: "brand", type: "brand", x: 1050, y: 490, width: 290, height: 102 },
+  ],
+};
+const printBatch = (eventId: string, typeId: string, qty: number, prefix = "WS") =>
+  org(() =>
+    rpc<{ batch_id: string }>(c, "create_print_batch", [eventId, typeId, qty, prefix, JSON.stringify(design), null, null], [
+      "uuid", "uuid", "int", "text", "jsonb", "text", "text",
+    ]),
+  );
+const printSeller = (eventId: string, name: string) =>
+  org(() => rpc<string>(c, "save_print_seller", [eventId, null, name, "03001234567", null], ["uuid", "uuid", "text", "text", "uuid"]));
+const cashOf = async (eventId: string) =>
+  (await c.query("select seller_id, amount_paisa::int as amount from public.print_cash_entries where event_id = $1 order by amount_paisa", [eventId])).rows;
+
+describe("moves with printed tickets (D-130)", () => {
+  it("a session leaves with its printed tickets, seller and the cash handed in for them", async () => {
+    const fest = await festival();
+    const ws = await session(fest, { name: "Calligraphy", kind: "workshop", pass_access: false });
+    const type = await sessionTicket(fest, ws, "Seat", 100000, 50);
+    const { batch_id } = await printBatch(fest, type, 5);
+    const ali = await printSeller(fest, "Ali");
+    await org(() => rpc(c, "assign_printed_tickets", [fest, ali, 1, 5], ["uuid", "uuid", "int", "int"]));
+    await org(() => rpc(c, "mark_printed_sold", [fest, 1, 2, "cash", false, null, null], ["uuid", "int", "int", "text", "bool", "text", "text"]));
+    await org(() => rpc(c, "add_print_cash", [fest, ali, 300000, "cash", null], ["uuid", "uuid", "int8", "text", "text"]));
+    const before = (await c.query("select id from public.tickets where batch_id = $1 order by serial_no", [batch_id])).rows.map((r) => r.id);
+
+    const slug = await moveOut(ws);
+    const ev = (await c.query("select id from public.events where org_id = $1 and slug = $2", [SEED.org, slug])).rows[0].id;
+    const moved = (await c.query("select id, event_id, seller_id, sale_status from public.tickets where batch_id = $1 order by serial_no", [batch_id])).rows;
+    expect(moved.map((t) => t.id)).toEqual(before); // same tickets, same QR
+    expect(new Set(moved.map((t) => t.event_id))).toEqual(new Set([ev]));
+    expect((await c.query("select event_id from public.print_batches where id = $1", [batch_id])).rows[0].event_id).toBe(ev);
+    const newSeller = (await c.query("select id, name from public.print_sellers where event_id = $1", [ev])).rows;
+    expect(newSeller.map((s) => s.name)).toEqual(["Ali"]);
+    expect(new Set(moved.map((t) => t.seller_id))).toEqual(new Set([newSeller[0].id]));
+    // 2 sold × Rs 1,000 = Rs 2,000 of the Rs 3,000 handed in moves
+    expect(await cashOf(fest)).toEqual([
+      { seller_id: ali, amount: -200000 },
+      { seller_id: ali, amount: 300000 },
+    ]);
+    expect(await cashOf(ev)).toEqual([{ seller_id: newSeller[0].id, amount: 200000 }]);
+    // the festival is live and paper is out there: the new event is live too, so the paper still gets in
+    expect((await c.query("select status from public.events where id = $1", [ev])).rows[0].status).toBe("published");
+    const r = await asService(c, () =>
+      rpc<{ result: string }>(c, "perform_check_in", [before[0], ev, SEED.organizer, "scan", "t"], ["uuid", "uuid", "uuid", "checkin_method", "text"]),
+    );
+    expect(r.result).toBe("ok");
+  });
+
+  it("says what keeps a session in the festival", async () => {
+    const fest = await festival();
+    const ws = await session(fest, { name: "Shared", kind: "workshop", pass_access: true });
+    const other = await session(fest, { name: "Other", kind: "talk", pass_access: false });
+    const both = (await c.query("insert into public.ticket_types (event_id, name, price_paisa, quantity, all_sessions) values ($1, 'Both', 0, 20, false) returning id", [fest])).rows[0].id;
+    await c.query("insert into public.ticket_type_sessions (ticket_type_id, session_id) values ($1, $2), ($1, $3)", [both, ws, other]);
+    await printBatch(fest, both, 3, "BT");
+    const pass = (await c.query("insert into public.ticket_types (event_id, name, price_paisa, quantity) values ($1, 'Pass', 0, 20) returning id", [fest])).rows[0].id;
+    await printBatch(fest, pass, 2, "PS");
+    await expect(moveOut(ws)).rejects.toThrow(/TL:INVALID_STATE/);
+    try {
+      await moveOut(ws);
+    } catch (e) {
+      const detail = (e as { detail?: string }).detail ?? "";
+      expect(detail).toContain("festival passes that include it");
+      expect(detail).toContain("3 printed tickets that also open other sessions");
+    }
+  });
+
+  it("an event moves into a festival with its printed tickets, sellers and cash; serial clashes are refused", async () => {
+    const fest = await festival();
+    const t = await times(fest);
+    const { eventId, typeIds } = await createEvent(c, [{ name: "Entry", price: 50000, quantity: 40 }]);
+    await c.query("update public.events set starts_at = $2, ends_at = $3 where id = $1", [eventId, iso(t.start + 60_000), iso(t.start + 3600_000)]);
+    const { batch_id } = await printBatch(eventId, typeIds[0], 4, "EV");
+    const sara = await printSeller(eventId, "Sara");
+    await org(() => rpc(c, "add_print_cash", [eventId, sara, 100000, "cash", null], ["uuid", "uuid", "int8", "text", "text"]));
+
+    // the festival already printed serials 1-2: they clash with the event's 1-4
+    const night = await session(fest, { name: "Night", kind: "concert", pass_access: false });
+    const nightType = await sessionTicket(fest, night, "Night seat");
+    await printBatch(fest, nightType, 2, "NT");
+    await expectTL(moveIn(eventId, fest), "INVALID_STATE");
+
+    const fest2 = await festival();
+    await c.query("update public.events set status = 'draft' where id = $1", [fest2]);
+    await expectTL(moveIn(eventId, fest2, "talk"), "INVALID_STATE"); // its paper could not be scanned in a draft festival
+    await c.query("update public.events set status = 'published' where id = $1", [fest2]);
+    const sessionId = await moveIn(eventId, fest2, "talk");
+    const moved = (await c.query("select distinct event_id, ticket_type_id from public.tickets where batch_id = $1", [batch_id])).rows;
+    expect(moved).toHaveLength(1);
+    expect(moved[0].event_id).toBe(fest2);
+    const link = (await c.query("select session_id from public.ticket_type_sessions where ticket_type_id = $1", [moved[0].ticket_type_id])).rows;
+    expect(link).toEqual([{ session_id: sessionId }]);
+    expect((await c.query("select event_id from public.print_sellers where id = $1", [sara])).rows[0].event_id).toBe(fest2);
+    expect(await cashOf(fest2)).toEqual([{ seller_id: sara, amount: 100000 }]);
     expect((await c.query("select count(*)::int n from public.events where id = $1", [eventId])).rows[0].n).toBe(0);
   });
 });
