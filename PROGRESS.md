@@ -780,7 +780,7 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 ## Needs from Abubakar
 
 - **Deploy the new web build (D-127, D-129, D-130).** Migrations `20261204000100_other_wallet.sql` and
-  `20261204000200_move_sessions_events.sql` were applied to TickLO Production on 2026-12-04 (CLI
+  `20261204000200_move_sessions_events.sql` and `20261204000300_move_with_printed.sql` were applied to TickLO Production on 2026-12-04 (CLI
   `supabase db push`). The "Other wallet" account type and the "Make it its own event" / "Move into a
   festival" buttons appear once the new web build is live.
 (things only you can provide – the app runs with placeholders until then)

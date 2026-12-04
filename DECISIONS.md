@@ -2266,4 +2266,6 @@ website. No database change.
   emails and the buyer's ticket screen belong to the event they were bought for.
 - The paper still shows the festival's name; organizers who have not handed tickets out yet can edit
   the batch design and download the PDF again.
-
+- Applied to TickLO Production on 2026-12-04 with `supabase db push` (owner request). Checked: only
+  the two move functions can be run by signed-in users; `move_printed_tickets` by nobody outside the
+  database.
