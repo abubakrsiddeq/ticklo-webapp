@@ -30,14 +30,18 @@ export function FormRenderer({
   preview?: boolean;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {fields.map((f) =>
-        isShown(f, answers) ? (
-          <div key={f.id} className={f.type === "long_text" || f.type === "multi" || f.type === "file" ? "sm:col-span-2" : undefined}>
-            <FieldInput field={f} id={`${prefix}-${f.id}`} value={answers[f.id]} onChange={(v) => onChange(f.id, v)} error={errors[f.id]} preview={preview} />
-          </div>
-        ) : null,
-      )}
+    // Two columns only when the form itself is wide enough (container query), not the screen:
+    // the event page's ticket sidebar is narrow even on a laptop.
+    <div className="@container">
+      <div className="grid gap-x-3 gap-y-4 @md:grid-cols-2">
+        {fields.map((f) =>
+          isShown(f, answers) ? (
+            <div key={f.id} className={f.type === "long_text" || f.type === "multi" || f.type === "file" ? "@md:col-span-2" : undefined}>
+              <FieldInput field={f} id={`${prefix}-${f.id}`} value={answers[f.id]} onChange={(v) => onChange(f.id, v)} error={errors[f.id]} preview={preview} />
+            </div>
+          ) : null,
+        )}
+      </div>
     </div>
   );
 }

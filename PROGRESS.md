@@ -167,6 +167,16 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-05: modern event page and ticket form (D-131)
+
+- Event page header with status pill, date tile, countdown badge, venue map link, price row,
+  Share / WhatsApp / Copy link, and an "Organised by" card.
+- Ticket widget: selectable ticket cards with Add / stepper, numbered steps, one card per ticket
+  holder, order summary, "Book · Rs X" button. Form fields are single column in the sidebar
+  (container query in `FormRenderer`); long required labels keep the `*` next to the text.
+- How to test: open any event page logged out (Log in to book) and logged in; add tickets of two
+  types, fill the holder form, try a promo code, check on a 390px phone width.
+
 ## Change 2026-11-26: fixed QR per ticket (D-037)
 - Rotating QR removed on request (no internet at venues). Ticket page shows one fixed signed QR
   (download button, works offline); confirmation email carries each ticket's QR (inline + PNG).

@@ -50,6 +50,25 @@ export const formatDateTime = (d: DateInput) => `${formatDate(d)}, ${formatTime(
 export const formatShortDateTime = (d: DateInput) =>
   `${fmt(d, { day: "numeric", month: "short" })}, ${formatTime(d)}`;
 
+/** Calendar tile on the event page: { month: "DEC", day: "8", weekday: "Tue" } in Pakistan time. */
+export function dateParts(d: DateInput) {
+  return {
+    month: fmt(d, { month: "short" }).toUpperCase(),
+    day: fmt(d, { day: "numeric" }),
+    weekday: fmt(d, { weekday: "short" }),
+  };
+}
+
+/** Pakistan-time calendar day number (UTC+5, no daylight saving). */
+const pktDay = (d: DateInput) => Math.floor((toDate(d).getTime() + 5 * 3_600_000) / 86_400_000);
+
+/** "Today", "Tomorrow", "In 5 days" (up to 30 days), otherwise null. Counts calendar days in PKT. */
+export function daysUntilLabel(target: DateInput, now: DateInput): string | null {
+  const diff = pktDay(target) - pktDay(now);
+  if (diff < 0 || diff > 30) return null;
+  return diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : `In ${diff} days`;
+}
+
 /** Event range: "Sat, 14 Dec 2026 · 6:00 PM – 11:00 PM PKT" */
 export function formatEventRange(start: DateInput, end: DateInput): string {
   const sameDay = formatDate(start) === formatDate(end);

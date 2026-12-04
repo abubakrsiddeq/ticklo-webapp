@@ -2269,3 +2269,28 @@ website. No database change.
 - Applied to TickLO Production on 2026-12-04 with `supabase db push` (owner request). Checked: only
   the two move functions can be run by signed-in users; `move_printed_tickets` by nobody outside the
   database.
+
+## D-131 Modern event page and ticket form (owner request, 2026-12-05)
+
+- The owner asked for a more modern public event page (`/e/<society>/<event>`) and booking form.
+  Booking logic, validation and server actions are unchanged; only layout and wording moved.
+- **Header:** society chip (logo, name, university) with one status pill next to it (Tickets on
+  sale with a live dot, Happening now, Sale opens soon, Sales paused, Sold out, Ended, Cancelled,
+  Preview). A facts card under the title: calendar tile (month, day), date and time in PKT, an "In
+  3 days" / "Tomorrow" / "Today" badge (calendar days in Pakistan time, up to 30 days), venue with a
+  Google Maps search link (venue + university city), and the starting price with "No TickLO fees".
+- **Share:** attendees get Share (the phone's share sheet) or WhatsApp when the browser has no
+  share sheet, plus Copy link. Not shown on cancelled events or previews.
+- **Organised by** card at the end of the main column, linking to the society page.
+- **Ticket form:** ticket types are cards that turn green when chosen; "Add" becomes a − n +
+  stepper (the + button keeps its place so keyboard focus stays on it; + is disabled at the
+  per-order or remaining limit). Numbered steps (Choose tickets, Your details, Ticket holder(s)),
+  one card per ticket holder, an order summary with a line per ticket type, discount and total, and
+  the button says "Book · Rs 500".
+- **Form fields side by side only when there is room:** `FormRenderer` now uses a container query
+  (two columns from 28rem of its own width) instead of the screen width. In the 400px ticket sidebar
+  every field gets the full width, so long labels ("University Registration Number") and phone
+  placeholders no longer get cut. Wide forms (team registration) still use two columns.
+- `FormField` labels wrap as one line of text, so the required `*` stays right after the last word
+  instead of floating at the far right of a wrapped label.
+- Phone bottom bar is now a floating navy card above the safe area.

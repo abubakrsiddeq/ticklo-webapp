@@ -22,9 +22,12 @@ export function FormField({
 }) {
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <Label htmlFor={id} className="text-sm font-medium text-navy">
-        {label}
-        {required ? <span className="text-destructive" aria-hidden> *</span> : null}
+      {/* One inline run, so a long label wraps with its * at the end (Label itself is a flex row). */}
+      <Label htmlFor={id} className="text-sm leading-snug font-medium text-navy">
+        <span>
+          {label}
+          {required ? <span className="text-destructive" aria-hidden> *</span> : null}
+        </span>
       </Label>
       {children}
       {hint && !error ? (

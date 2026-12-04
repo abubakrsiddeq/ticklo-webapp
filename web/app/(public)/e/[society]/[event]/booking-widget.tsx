@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AlertTriangle, DoorOpen, Gift, IdCard, Minus, Plus, Tag, X } from "lucide-react";
+import { AlertTriangle, Clock, DoorOpen, Gift, IdCard, Lock, Minus, Plus, Tag, X } from "lucide-react";
 import { clashes, kindEmoji, type Question, priceNow } from "@/lib/sessions";
 import { FormRenderer } from "@/components/sessions/form-renderer";
 import { WaitlistButton, type WaitlistEntry } from "@/components/waitlist-button";
@@ -26,6 +26,7 @@ import { phoneInput } from "@/lib/phone";
 import { fieldErrors } from "@/lib/validation/common";
 import { bookTickets, checkCode, type CodePreview } from "./actions";
 import { useActionTransition } from "@/lib/use-action-transition";
+import { cn } from "@/lib/utils";
 
 export interface WidgetReferral {
   code: string;
@@ -243,73 +244,105 @@ export function BookingWidget(props: {
     });
   }
 
+  // D-131: a ticket is a card that lights up when chosen; "Add" turns into a − n + stepper
   const renderType = (t: WidgetTicketType) => {
-          const n = qty[t.id] ?? 0;
-          const soldOut = t.remaining <= 0;
-          const canBuy = props.onSale && t.saleState === "on" && !soldOut;
-          return (
-            <li key={t.id} className="rounded-2xl border border-navy/10 p-4 transition-colors hover:border-brand/40">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium text-navy">{t.name}</p>
-                  <p className="text-sm font-semibold">
-                    {formatPKR(priceOf(t), { freeLabel: "Free" })}
-                    {priceOf(t) < t.price_paisa ? (
-                      <>
-                        {" "}
-                        <span className="font-normal text-muted-foreground line-through">{formatPKR(t.price_paisa)}</span>
-                        <span className="ml-1 rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-strong">
-                          🐦 Early bird until {formatDateTime(t.early_until!)}
-                        </span>
-                      </>
-                    ) : null}
-                  </p>
-                  {t.description ? <p className="mt-1 text-sm text-muted-foreground">{t.description}</p> : null}
-                  {sessions.length && opens(t) ? (
-                    <p className="mt-1 flex items-start gap-1.5 text-xs text-slate-700">
-                      <DoorOpen className="mt-0.5 size-3.5 shrink-0 text-brand-strong" aria-hidden />
-                      {opens(t)}
-                    </p>
-                  ) : null}
-                  {/* EVT-05 */}
-                  {t.requires_student_card ? (
-                    <p className="mt-1 flex items-start gap-1.5 text-xs font-medium text-warning">
-                      <IdCard className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                      Student card required: upload a photo with your payment and show it at the gate.
-                    </p>
-                  ) : null}
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {soldOut
-                      ? null
-                      : t.saleState === "not_started" && t.saleStartsAt
-                        ? `Sale starts ${formatDateTime(t.saleStartsAt)}`
-                        : t.saleState === "ended"
-                          ? "Sale ended"
-                          : t.remaining <= 20
-                            ? `Only ${t.remaining} left`
-                            : `${t.remaining} available`}
-                  </p>
-                  {/* D-071 */}
-                  {soldOut && props.waitlistOpen && t.saleState !== "ended" ? (
-                    <WaitlistButton ticketTypeId={t.id} entry={props.waitlist?.[t.id]} loggedIn={props.loggedIn} loginHref={props.loginHref} className="mt-2" />
-                  ) : null}
-                </div>
-                {soldOut ? (
-                  <span className="shrink-0 rounded-full bg-danger-soft px-3 py-1 text-xs font-bold text-red-800">Sold out</span>
-                ) : canBuy && props.loggedIn ? (
-                  <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Quantity for ${t.name}`}>
-                    <Button type="button" variant="outline" size="icon-sm" onClick={() => change(t, -1)} disabled={n === 0} aria-label={`Remove one ${t.name}`}>
-                      <Minus />
-                    </Button>
-                    <span className="w-7 text-center font-semibold tabular-nums" aria-live="polite">{n}</span>
-                    <Button type="button" variant="outline" size="icon-sm" onClick={() => change(t, 1)} aria-label={`Add one ${t.name}`}>
-                      <Plus />
-                    </Button>
-                  </div>
-                ) : null}
-              </div>
-            </li>
-          );
+    const n = qty[t.id] ?? 0;
+    const soldOut = t.remaining <= 0;
+    const canBuy = props.onSale && t.saleState === "on" && !soldOut;
+    const price = priceOf(t);
+    const early = price < t.price_paisa;
+    const maxHere = Math.min(t.remaining, props.maxPerOrder - (totalQty - n));
+    const low = canBuy && t.remaining <= 20;
+    const availability = soldOut
+      ? null
+      : t.saleState === "not_started" && t.saleStartsAt
+        ? `Sale starts ${formatDateTime(t.saleStartsAt)}`
+        : t.saleState === "ended"
+          ? "Sale ended"
+          : t.remaining <= 20
+            ? `Only ${t.remaining} left`
+            : `${t.remaining} available`;
+    return (
+      <li
+        key={t.id}
+        className={cn(
+          "rounded-2xl border p-4 transition-all",
+          n > 0 ? "border-brand bg-brand-soft/50 ring-4 ring-brand/10" : "border-navy/10 bg-white hover:border-navy/20",
+        )}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="leading-snug font-semibold text-navy">{t.name}</p>
+            <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+              <span className="font-heading text-xl font-bold text-navy tabular-nums">{formatPKR(price, { freeLabel: "Free" })}</span>
+              {early ? <span className="text-sm text-muted-foreground line-through tabular-nums">{formatPKR(t.price_paisa)}</span> : null}
+            </p>
+          </div>
+          {soldOut ? (
+            <span className="shrink-0 rounded-full bg-danger-soft px-3 py-1 text-xs font-bold text-red-800">Sold out</span>
+          ) : canBuy && props.loggedIn ? (
+            // The + button keeps its place in the tree, so focus stays on it when the stepper opens
+            <div
+              className={cn("flex shrink-0 items-center rounded-full", n > 0 && "bg-white shadow-sm ring-1 ring-navy/10")}
+              role="group"
+              aria-label={`Quantity for ${t.name}`}
+            >
+              {n > 0 ? (
+                <Button type="button" variant="ghost" size="icon-sm" className="rounded-full" onClick={() => change(t, -1)} aria-label={`Remove one ${t.name}`}>
+                  <Minus />
+                </Button>
+              ) : null}
+              {n > 0 ? (
+                <span className="w-6 text-center font-semibold text-navy tabular-nums" aria-live="polite">
+                  {n}
+                </span>
+              ) : null}
+              <Button
+                type="button"
+                variant={n > 0 ? "ghost" : "outline"}
+                size={n > 0 ? "icon-sm" : "sm"}
+                className={cn("rounded-full", n === 0 && "border-brand/40 px-4 font-semibold text-brand-strong hover:bg-brand-soft hover:text-brand-strong")}
+                onClick={() => change(t, 1)}
+                disabled={n > 0 && n >= maxHere}
+                aria-label={`Add one ${t.name}`}
+              >
+                <Plus />
+                {n === 0 ? "Add" : null}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+        {early ? (
+          <p className="mt-2 inline-flex rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-strong">
+            🐦 Early bird until {formatDateTime(t.early_until!)}
+          </p>
+        ) : null}
+        {t.description ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.description}</p> : null}
+        {sessions.length && opens(t) ? (
+          <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-700">
+            <DoorOpen className="mt-0.5 size-3.5 shrink-0 text-brand-strong" aria-hidden />
+            {opens(t)}
+          </p>
+        ) : null}
+        {/* EVT-05 */}
+        {t.requires_student_card ? (
+          <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-warning">
+            <IdCard className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            Student card required: upload a photo with your payment and show it at the gate.
+          </p>
+        ) : null}
+        {availability ? (
+          <p className={cn("mt-2 flex items-center gap-1.5 text-xs", low ? "font-semibold text-warning" : "text-muted-foreground")}>
+            <span className={cn("size-1.5 rounded-full", !canBuy ? "bg-slate-400" : low ? "bg-warning" : "bg-brand")} aria-hidden />
+            {availability}
+          </p>
+        ) : null}
+        {/* D-071 */}
+        {soldOut && props.waitlistOpen && t.saleState !== "ended" ? (
+          <WaitlistButton ticketTypeId={t.id} entry={props.waitlist?.[t.id]} loggedIn={props.loggedIn} loginHref={props.loginHref} className="mt-2" />
+        ) : null}
+      </li>
+    );
   };
 
   // D-070: a festival's sidebar in parts – passes, tickets for one event, other entry
@@ -328,18 +361,36 @@ export function BookingWidget(props: {
   const onSaleTypes = props.types.filter((t) => t.saleState === "on" && t.remaining > 0);
   const fromPrice = onSaleTypes.length ? Math.min(...onSaleTypes.map((t) => priceOf(t))) : null;
 
+  const chosen = props.types.filter((t) => (qty[t.id] ?? 0) > 0);
+  const stepTitle = (n: number, title: string, sub?: string) => (
+    <div className="flex items-start gap-2.5">
+      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-navy text-[11px] font-bold text-white" aria-hidden>
+        {n}
+      </span>
+      <div>
+        <p className="text-sm font-semibold text-navy">{title}</p>
+        {sub ? <p className="text-xs text-muted-foreground">{sub}</p> : null}
+      </div>
+    </div>
+  );
+  const buying = props.onSale && props.loggedIn;
+
   return (
     <section id="tickets" aria-labelledby="tickets-heading" className="scroll-mt-28 rounded-3xl bg-white p-5 shadow-lift ring-1 ring-navy/[0.06] sm:p-6">
-      <h2 id="tickets-heading" className="font-heading text-xl font-bold text-navy">
-        {festival ? "Get in" : "Tickets"}
-      </h2>
-      {fromPrice !== null && props.types.length > 1 ? (
-        <p className="mt-0.5 text-sm text-muted-foreground">From {formatPKR(fromPrice, { freeLabel: "Free" })}</p>
-      ) : null}
-      <div className="mb-4" />
+      <div className="mb-5 flex items-end justify-between gap-3">
+        <div>
+          <h2 id="tickets-heading" className="font-heading text-2xl font-bold text-navy">
+            {festival ? "Get in" : "Tickets"}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {fromPrice !== null && props.types.length > 1 ? `From ${formatPKR(fromPrice, { freeLabel: "Free" })} · ` : ""}
+            Up to {props.maxPerOrder} per order
+          </p>
+        </div>
+      </div>
       {Object.values(props.waitlist ?? {}).some((w) => w.status === "offered") ? (
         <p className="mb-4 rounded-2xl bg-brand-soft p-3 text-sm font-medium text-navy">
-          🎉 A place opened for you from the waitlist – it is held for you only, book it below.
+          🎉 A place opened for you from the waitlist. It is held for you only, book it below.
         </p>
       ) : null}
       {ambassador && !applied ? (
@@ -351,6 +402,7 @@ export function BookingWidget(props: {
           </span>
         </p>
       ) : null}
+      {buying ? <div className="mb-3">{stepTitle(1, "Choose tickets")}</div> : null}
       {festival ? (
         <div className="grid gap-5">
           {groups.map((g) =>
@@ -367,22 +419,30 @@ export function BookingWidget(props: {
       )}
 
       {!props.onSale ? (
-        <p className="mt-4 rounded-lg bg-secondary p-3 text-sm font-medium text-navy">{props.closedReason ?? "Ticket sale is closed."}</p>
+        <p className="mt-4 flex items-start gap-2 rounded-2xl bg-secondary p-4 text-sm font-medium text-navy">
+          <Lock className="mt-0.5 size-4 shrink-0 text-slate-500" aria-hidden />
+          {props.closedReason ?? "Ticket sale is closed."}
+        </p>
       ) : !props.loggedIn ? (
-        <Button asChild variant="brand" size="lg" className="mt-4 w-full">
-          <Link href={props.loginHref}>Log in to book</Link>
-        </Button>
+        <div className="mt-5 grid gap-2">
+          <Button asChild variant="brand" size="lg" className="w-full rounded-xl">
+            <Link href={props.loginHref}>Log in to book</Link>
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">Your tickets are saved to your account, ready at the gate.</p>
+        </div>
       ) : (
-        <div className="mt-4 grid gap-3">
+        <div className="mt-5 grid gap-4">
           {props.needs ? (
-            <div className="grid gap-3 rounded-lg bg-secondary/60 p-3">
-              <p className="text-sm font-medium text-navy">Your details (needed for the ticket)</p>
-              <FormField id="buyer_name" label="Full name" error={errors.full_name}>
-                <Input value={buyer.full_name} onChange={(e) => setBuyer({ ...buyer, full_name: e.target.value })} maxLength={100} autoComplete="name" {...fieldAria("buyer_name", errors.full_name)} />
-              </FormField>
-              <FormField id="buyer_phone" label="Mobile number" error={errors.phone}>
-                <Input value={buyer.phone} onChange={(e) => setBuyer({ ...buyer, phone: phoneInput(e.target.value) })} maxLength={16} type="tel" inputMode="tel" placeholder="0300 1234567" autoComplete="tel" {...fieldAria("buyer_phone", errors.phone)} />
-              </FormField>
+            <div className="grid gap-3">
+              {stepTitle(2, "Your details", "Needed for the ticket.")}
+              <div className="grid gap-4 rounded-2xl border border-navy/10 p-4">
+                <FormField id="buyer_name" label="Full name" error={errors.full_name}>
+                  <Input value={buyer.full_name} onChange={(e) => setBuyer({ ...buyer, full_name: e.target.value })} maxLength={100} autoComplete="name" {...fieldAria("buyer_name", errors.full_name)} />
+                </FormField>
+                <FormField id="buyer_phone" label="Mobile number" error={errors.phone}>
+                  <Input value={buyer.phone} onChange={(e) => setBuyer({ ...buyer, phone: phoneInput(e.target.value) })} maxLength={16} type="tel" inputMode="tel" placeholder="0300 1234567" autoComplete="tel" {...fieldAria("buyer_phone", errors.phone)} />
+                </FormField>
+              </div>
             </div>
           ) : null}
           {clashing.length ? (
@@ -393,45 +453,54 @@ export function BookingWidget(props: {
               </span>
             </p>
           ) : null}
-          {showSlots
-            ? slots.map((slot, n) => {
+          {showSlots ? (
+            <div className="grid gap-3">
+              {stepTitle(props.needs ? 3 : 2, slots.length === 1 ? "Ticket holder" : "Ticket holders", slots.length === 1 ? undefined : "Fill this in for every ticket.")}
+              {slots.map((slot, n) => {
                 const h = holderOf(slot.key, n === 0);
                 const errsOf = (prefix: string) =>
                   Object.fromEntries(Object.entries(holderErrors).filter(([k]) => k.startsWith(prefix)).map(([k, v]) => [k.slice(prefix.length), v]));
                 return (
-                  <fieldset key={slot.key} className="grid gap-3 rounded-lg bg-secondary/60 p-3">
-                    <legend className="text-sm font-medium text-navy">
+                  <fieldset key={slot.key} className="overflow-hidden rounded-2xl border border-navy/10">
+                    <legend className="sr-only">
                       Ticket {n + 1} · {slot.type.name}
                     </legend>
-                    {slot.builtins.length ? (
-                      <FormRenderer
-                        fields={slot.builtins}
-                        answers={h.base}
-                        errors={errsOf(`${slot.key}:b:`)}
-                        prefix={`h-${slot.key}`}
-                        onChange={(id, v) => setHolder(slot.key, n === 0, (x) => ({ ...x, base: { ...x.base, [id]: v } }))}
-                      />
-                    ) : null}
-                    {slot.customs.map((c) => (
-                      <div key={c.key} className="grid gap-2">
-                        {c.kind ? (
-                          <p className="text-xs font-semibold text-navy">
-                            {kindEmoji(c.kind)} {c.name}
-                          </p>
-                        ) : null}
+                    <div className="flex items-center gap-2 border-b border-navy/[0.06] bg-secondary/60 px-4 py-2.5" aria-hidden>
+                      <span className="text-sm font-semibold text-navy">Ticket {n + 1}</span>
+                      <span className="truncate text-sm text-muted-foreground">· {slot.type.name}</span>
+                    </div>
+                    <div className="grid gap-4 p-4">
+                      {slot.builtins.length ? (
                         <FormRenderer
-                          fields={c.fields}
-                          answers={h.answers[c.key] ?? {}}
-                          errors={errsOf(`${slot.key}:${c.key}:`)}
-                          prefix={`a-${slot.key}-${c.key}`}
-                          onChange={(id, v) => setHolder(slot.key, n === 0, (x) => ({ ...x, answers: { ...x.answers, [c.key]: { ...(x.answers[c.key] ?? {}), [id]: v } } }))}
+                          fields={slot.builtins}
+                          answers={h.base}
+                          errors={errsOf(`${slot.key}:b:`)}
+                          prefix={`h-${slot.key}`}
+                          onChange={(id, v) => setHolder(slot.key, n === 0, (x) => ({ ...x, base: { ...x.base, [id]: v } }))}
                         />
-                      </div>
-                    ))}
+                      ) : null}
+                      {slot.customs.map((c) => (
+                        <div key={c.key} className="grid gap-2">
+                          {c.kind ? (
+                            <p className="text-xs font-semibold text-navy">
+                              {kindEmoji(c.kind)} {c.name}
+                            </p>
+                          ) : null}
+                          <FormRenderer
+                            fields={c.fields}
+                            answers={h.answers[c.key] ?? {}}
+                            errors={errsOf(`${slot.key}:${c.key}:`)}
+                            prefix={`a-${slot.key}-${c.key}`}
+                            onChange={(id, v) => setHolder(slot.key, n === 0, (x) => ({ ...x, answers: { ...x.answers, [c.key]: { ...(x.answers[c.key] ?? {}), [id]: v } } }))}
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </fieldset>
                 );
-              })
-            : null}
+              })}
+            </div>
+          ) : null}
           {applied ? (
             <div className="flex items-center justify-between gap-2 rounded-xl bg-brand-soft px-3 py-2 text-sm text-navy">
               <span className="flex min-w-0 items-center gap-2">
@@ -471,7 +540,11 @@ export function BookingWidget(props: {
               </div>
             </FormField>
           ) : (
-            <button type="button" onClick={() => setCodeOpen(true)} className="flex items-center gap-1.5 justify-self-start text-sm font-medium text-brand-strong hover:underline">
+            <button
+              type="button"
+              onClick={() => setCodeOpen(true)}
+              className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-dashed border-navy/20 px-3 text-sm font-medium text-brand-strong transition-colors hover:border-brand/50 hover:bg-brand-soft/40"
+            >
               <Tag className="size-4" aria-hidden /> Have a promo or ambassador code?
             </button>
           )}
@@ -480,30 +553,40 @@ export function BookingWidget(props: {
               {promoEligible === 0 ? `${promo.code} does not work for the tickets you chose.` : `Choose at least ${promo.minTickets} tickets to use ${promo.code}.`}
             </p>
           ) : null}
-          {discount > 0 ? (
-            <div className="grid gap-1 text-sm">
-              <div className="flex justify-between text-muted-foreground">
-                <span>Tickets</span>
-                <span className="tabular-nums">{formatPKR(total)}</span>
-              </div>
-              <div className="flex justify-between font-medium text-brand-strong">
-                <span>Discount{discountCode ? ` (${discountCode})` : ""}</span>
-                <span className="tabular-nums">−{formatPKR(discount)}</span>
+          {totalQty > 0 ? (
+            <div className="grid gap-2 rounded-2xl bg-secondary/70 p-4 text-sm" aria-live="polite">
+              {chosen.map((t) => (
+                <div key={t.id} className="flex justify-between gap-3">
+                  <span className="min-w-0 text-slate-700">
+                    {qty[t.id]} × {t.name}
+                  </span>
+                  <span className="shrink-0 text-navy tabular-nums">{formatPKR((qty[t.id] ?? 0) * priceOf(t), { freeLabel: "Free" })}</span>
+                </div>
+              ))}
+              {discount > 0 ? (
+                <div className="flex justify-between gap-3 font-medium text-brand-strong">
+                  <span>Discount{discountCode ? ` (${discountCode})` : ""}</span>
+                  <span className="shrink-0 tabular-nums">−{formatPKR(discount)}</span>
+                </div>
+              ) : null}
+              <div className="mt-1 flex items-center justify-between gap-3 border-t border-navy/10 pt-3">
+                <span className="font-semibold text-navy">
+                  Total <span className="font-normal text-muted-foreground">· {totalQty} ticket{totalQty === 1 ? "" : "s"}</span>
+                </span>
+                <span className="font-heading text-2xl font-bold text-navy tabular-nums">{formatPKR(payable, { freeLabel: "Free" })}</span>
               </div>
             </div>
-          ) : null}
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">
-              {totalQty} ticket{totalQty === 1 ? "" : "s"} · max {props.maxPerOrder} per order
-            </span>
-            <span className="text-lg font-bold text-navy">{formatPKR(payable, { freeLabel: totalQty ? "Free" : "Rs 0" })}</span>
-          </div>
+          ) : (
+            <p className="rounded-2xl bg-secondary/70 p-4 text-center text-sm text-muted-foreground">Add a ticket to continue.</p>
+          )}
           {needsCard ? <p className="text-xs text-warning">You will upload a student card photo on the next step.</p> : null}
-          <SubmitButton type="button" onClick={book} pending={pending} pendingText="Booking…" variant="brand" size="lg" disabled={totalQty === 0} className="w-full">
-            {payable === 0 && totalQty > 0 && !needsCard ? "Get free tickets" : "Book"}
+          <SubmitButton type="button" onClick={book} pending={pending} pendingText="Booking…" variant="brand" size="lg" disabled={totalQty === 0} className="h-13 w-full rounded-xl text-base">
+            {payable === 0 && totalQty > 0 && !needsCard ? "Get free tickets" : totalQty > 0 && payable > 0 ? `Book · ${formatPKR(payable)}` : "Book"}
           </SubmitButton>
           {payable > 0 ? (
-            <p className="text-center text-xs text-muted-foreground">Tickets are held for 60 minutes while you pay.</p>
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+              <Clock className="size-3.5" aria-hidden /> Tickets are held for 60 minutes while you pay.
+            </p>
           ) : null}
         </div>
       )}

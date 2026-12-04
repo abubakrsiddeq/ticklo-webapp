@@ -3,14 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
-import { Ban, CalendarDays, CalendarPlus, Clock, MapPin } from "lucide-react";
+import { ArrowUpRight, Ban, CalendarPlus, Clock, MapPin, ShieldCheck, Ticket } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Poster } from "@/components/poster";
 import { PosterHero } from "@/components/poster-hero";
 import { getEventPage } from "@/lib/queries/public";
 import { getCurrentUser } from "@/lib/auth";
-import { formatDate, formatEventRange, formatPKR, formatTime } from "@/lib/format";
+import { dateParts, daysUntilLabel, formatDate, formatDateTime, formatPKR, formatTime } from "@/lib/format";
 import { absoluteUrl, eventPath, orgPath } from "@/lib/site";
 import { clip, eventJsonLd, jsonLd, type EventSeo } from "@/lib/seo";
 import { googleCalendarUrl } from "@/lib/calendar";
@@ -26,6 +26,7 @@ import { priceNow, ticketSaleEnd } from "@/lib/sessions";
 import { ticketFieldsOf } from "@/lib/registration-form";
 import { RefCapture } from "./ref-capture";
 import { AmbassadorCta } from "./ambassador-cta";
+import { ShareBar } from "./share-bar";
 import { PublicSchedule } from "@/components/sessions/public-schedule";
 
 type Params = { society: string; event: string };
@@ -181,6 +182,35 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const ambassadorPerk = info ? rewardLabel(info.reward_type, info.reward_value) ?? (info.has_milestones ? "earn rewards" : null) : null;
   const showAmbassador = Boolean(info && !cancelled && !ended && (info.applications_open || info.my_status === "ambassador" || info.my_status === "pending"));
 
+  // D-131: header facts – one status pill, a calendar tile, time, venue with a map link
+  const soldOut = types.length > 0 && types.every((t) => t.remaining <= 0);
+  const status: { label: string; tone: "live" | "muted" | "warn" | "danger" } | null = cancelled
+    ? { label: "Cancelled", tone: "danger" }
+    : ended
+      ? { label: "Ended", tone: "muted" }
+      : isPreview
+        ? { label: "Preview", tone: "muted" }
+        : paused
+          ? { label: "Sales paused", tone: "warn" }
+          : onSale
+            ? { label: started ? "Happening now" : "Tickets on sale", tone: "live" }
+            : soldOut
+              ? { label: "Sold out", tone: "danger" }
+              : types.some((t) => t.saleState === "not_started")
+                ? { label: "Sale opens soon", tone: "warn" }
+                : null;
+  const toneClass = {
+    live: "bg-brand-soft text-brand-strong ring-brand/25",
+    muted: "bg-secondary text-slate-600 ring-navy/10",
+    warn: "bg-warning-soft text-warning ring-warning/25",
+    danger: "bg-danger-soft text-red-800 ring-red-800/15",
+  } as const;
+  const tile = dateParts(event.starts_at);
+  const sameDay = formatDate(event.starts_at) === formatDate(event.ends_at);
+  const countdown = !started && !cancelled ? daysUntilLabel(event.starts_at, now) : null;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(uni?.city && !event.venue.toLowerCase().includes(uni.city.toLowerCase()) ? `${event.venue}, ${uni.city}` : event.venue)}`;
+  const shareText = `${event.name} · ${formatDate(event.starts_at)}, ${formatTime(event.starts_at)} at ${event.venue}. Get your tickets on TickLO:`;
+
   const seo: EventSeo = {
     name: event.name,
     description: event.description,
@@ -226,7 +256,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px] lg:gap-10">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0">
           {event.poster_url ? (
             <PosterHero src={event.poster_url} name={event.name} />
@@ -236,53 +266,122 @@ export default async function EventPage({ params, searchParams }: { params: Prom
             </div>
           )}
 
-          <header className="mt-6">
-            <Link href={orgPath(org.slug)} className="flex items-center gap-2 text-sm font-medium text-brand-strong hover:underline">
-              {org.logo_url ? <Image src={org.logo_url} alt="" width={24} height={24} className="rounded-full" /> : null}
-              {org.name}
-              {uni ? <span className="text-muted-foreground">· {uni.short_name ?? uni.name}</span> : null}
-            </Link>
-            <h1 className={`mt-2 text-3xl font-bold tracking-tight text-navy sm:text-5xl ${cancelled ? "line-through decoration-2" : ""}`}>{event.name}</h1>
-            <ul className="mt-5 grid gap-3 text-slate-700 sm:grid-cols-2">
-              <li className="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-card ring-1 ring-navy/[0.06]">
-                <CalendarDays className="mt-0.5 size-5 shrink-0 text-brand-strong" aria-hidden />
-                <span>{formatEventRange(event.starts_at, event.ends_at)}</span>
-              </li>
-              <li className="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-card ring-1 ring-navy/[0.06]">
-                <MapPin className="mt-0.5 size-5 shrink-0 text-brand-strong" aria-hidden />
-                <span>{event.venue}</span>
-              </li>
-              {!ended && !cancelled ? (
-                <li className="flex items-start gap-2 sm:col-span-2">
-                  <Clock className="mt-0.5 size-5 shrink-0 text-brand-strong" aria-hidden />
-                  <span className="text-sm text-muted-foreground">All times are Pakistan time (PKT).</span>
-                </li>
+          <header className="mt-6 sm:mt-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={orgPath(org.slug)}
+                className="flex min-w-0 items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1 text-sm font-semibold text-navy shadow-card ring-1 ring-navy/[0.06] transition hover:ring-brand/40"
+              >
+                {org.logo_url ? (
+                  <Image src={org.logo_url} alt="" width={26} height={26} className="size-[26px] rounded-full object-cover" />
+                ) : (
+                  <span className="grid size-[26px] place-items-center rounded-full bg-navy text-xs font-bold text-white" aria-hidden>
+                    {org.name.slice(0, 1).toUpperCase()}
+                  </span>
+                )}
+                <span className="truncate">{org.name}</span>
+                {uni ? <span className="hidden font-normal text-muted-foreground sm:inline">· {uni.short_name ?? uni.name}</span> : null}
+              </Link>
+              {status ? (
+                <span className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${toneClass[status.tone]}`}>
+                  {status.tone === "live" ? <span className="animate-live size-2 rounded-full bg-brand" aria-hidden /> : null}
+                  {status.label}
+                </span>
               ) : null}
-            </ul>
-            {!ended && !cancelled ? (
-              <Button asChild variant="outline" size="sm" className="mt-4">
+            </div>
+            <h1 className={`mt-4 text-4xl leading-[1.05] font-bold tracking-tight text-balance text-navy sm:text-5xl lg:text-6xl ${cancelled ? "line-through decoration-2" : ""}`}>
+              {event.name}
+            </h1>
+
+            <div className="mt-6 divide-y divide-navy/[0.06] overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-navy/[0.06]">
+              <div className="flex items-center gap-4 p-4 sm:p-5">
+                <div className="grid w-14 shrink-0 overflow-hidden rounded-2xl text-center ring-1 ring-navy/10" aria-hidden>
+                  <span className="bg-brand-strong py-0.5 text-[11px] font-bold tracking-wider text-white">{tile.month}</span>
+                  <span className="font-heading py-1 text-2xl leading-none font-bold text-navy">{tile.day}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-navy">
+                    {sameDay ? formatDate(event.starts_at) : `${formatDate(event.starts_at)} to ${formatDate(event.ends_at)}`}
+                  </p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Clock className="size-3.5" aria-hidden />
+                      {sameDay
+                        ? `${formatTime(event.starts_at)} – ${formatTime(event.ends_at)}`
+                        : `${formatTime(event.starts_at)} until ${formatDateTime(event.ends_at)}`}{" "}
+                      PKT
+                    </span>
+                  </p>
+                </div>
+                {countdown ? (
+                  <span className="hidden shrink-0 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white sm:inline">{countdown}</span>
+                ) : null}
+              </div>
+              <div className="flex items-center gap-4 p-4 sm:p-5">
+                <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-strong" aria-hidden>
+                  <MapPin className="size-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-navy">{event.venue}</p>
+                  {uni ? <p className="mt-0.5 text-sm text-muted-foreground">{uni.city ? `${uni.name}, ${uni.city}` : uni.name}</p> : null}
+                </div>
                 <a
-                  href={googleCalendarUrl({
-                    name: event.name,
-                    starts_at: event.starts_at,
-                    ends_at: event.ends_at,
-                    venue: event.venue,
-                    url: absoluteUrl(pagePath),
-                    details: event.description,
-                  })}
+                  href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-brand-strong hover:underline"
                 >
-                  <CalendarPlus /> Add to Google Calendar
+                  Map <ArrowUpRight className="size-4" aria-hidden />
                 </a>
-              </Button>
-            ) : null}
+              </div>
+              {fromPrice !== null ? (
+                <div className="flex items-center gap-4 p-4 sm:p-5">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-secondary text-navy" aria-hidden>
+                    <Ticket className="size-6" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-navy">
+                      {onSaleTypes.length > 1 ? "From " : ""}
+                      {formatPKR(fromPrice, { freeLabel: "Free entry" })}
+                    </p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">Pay {org.name} directly. No TickLO fees.</p>
+                  </div>
+                  <a href="#tickets" className="hidden min-h-11 shrink-0 items-center text-sm font-semibold text-brand-strong hover:underline lg:flex">
+                    Get tickets
+                  </a>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {!ended && !cancelled ? (
+                <Button asChild variant="outline" size="sm" className="rounded-full">
+                  <a
+                    href={googleCalendarUrl({
+                      name: event.name,
+                      starts_at: event.starts_at,
+                      ends_at: event.ends_at,
+                      venue: event.venue,
+                      url: absoluteUrl(pagePath),
+                      details: event.description,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <CalendarPlus /> Add to calendar
+                  </a>
+                </Button>
+              ) : null}
+              {!cancelled && !isPreview ? <ShareBar url={absoluteUrl(pagePath)} title={event.name} text={shareText} /> : null}
+            </div>
           </header>
 
           {event.description ? (
-            <section className="mt-10 rounded-3xl bg-white p-6 shadow-card ring-1 ring-navy/[0.06] sm:p-8">
-              <h2 className="mb-3 text-2xl font-bold text-navy">About this event</h2>
-              <div className="whitespace-pre-line leading-relaxed text-slate-700">{event.description}</div>
+            <section className="mt-8 rounded-3xl bg-white p-6 shadow-card ring-1 ring-navy/[0.06] sm:p-8" aria-labelledby="about-heading">
+              <h2 id="about-heading" className="text-xl font-bold text-navy sm:text-2xl">
+                About this event
+              </h2>
+              <div className="mt-3 text-[15px] leading-relaxed whitespace-pre-line text-slate-700 sm:text-base">{event.description}</div>
             </section>
           ) : null}
           {sessions.length ? (
@@ -298,6 +397,24 @@ export default async function EventPage({ params, searchParams }: { params: Prom
               sessionBase={`${pagePath}/s`}
             />
           ) : null}
+
+          <section className="mt-8 flex flex-wrap items-center gap-4 rounded-3xl bg-white p-5 shadow-card ring-1 ring-navy/[0.06] sm:p-6" aria-label="Organiser">
+            {org.logo_url ? (
+              <Image src={org.logo_url} alt="" width={56} height={56} className="size-14 shrink-0 rounded-2xl object-cover ring-1 ring-navy/10" />
+            ) : (
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-navy text-xl font-bold text-white" aria-hidden>
+                {org.name.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Organised by</p>
+              <p className="text-lg leading-snug font-bold text-navy">{org.name}</p>
+              {uni ? <p className="text-sm text-muted-foreground">{uni.name}</p> : null}
+            </div>
+            <Button asChild variant="outline" className="w-full rounded-full sm:w-auto">
+              <Link href={orgPath(org.slug)}>View society</Link>
+            </Button>
+          </section>
         </div>
 
         <aside className="grid gap-4 lg:sticky lg:top-28 lg:self-start">
@@ -349,8 +466,9 @@ export default async function EventPage({ params, searchParams }: { params: Prom
               loginHref={loginHref}
             />
           ) : null}
-          <p className="mt-3 text-center text-xs text-muted-foreground">
-            You pay {org.name} directly by bank transfer or wallet. TickLO charges no fees.
+          <p className="flex items-start justify-center gap-1.5 px-2 text-center text-xs text-muted-foreground">
+            <ShieldCheck className="mt-px size-3.5 shrink-0 text-brand-strong" aria-hidden />
+            <span>You pay {org.name} directly by bank transfer or wallet. TickLO charges no fees.</span>
           </p>
           {showAmbassador && info ? (
             <AmbassadorCta
@@ -365,15 +483,17 @@ export default async function EventPage({ params, searchParams }: { params: Prom
       </div>
       {/* D-070: on phones the sidebar is far below – a bar to jump to it */}
       {eventOpen && (onSaleTypes.length || competitions.length) ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-navy/10 bg-white/95 px-4 py-3 shadow-lift backdrop-blur lg:hidden">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+        <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl bg-navy py-2.5 pr-2.5 pl-4 text-white shadow-lift">
             <p className="min-w-0 text-sm">
-              <span className="block truncate font-semibold text-navy">{event.name}</span>
-              <span className="text-muted-foreground">
-                {fromPrice !== null ? `From ${formatPKR(fromPrice, { freeLabel: "Free" })}` : `${competitions.length} competition${competitions.length === 1 ? "" : "s"}`}
+              <span className="block truncate text-xs text-white/70">{event.name}</span>
+              <span className="font-heading text-base font-bold">
+                {fromPrice !== null
+                  ? `${onSaleTypes.length > 1 ? "From " : ""}${formatPKR(fromPrice, { freeLabel: "Free" })}`
+                  : `${competitions.length} competition${competitions.length === 1 ? "" : "s"}`}
               </span>
             </p>
-            <Button asChild variant="brand" className="shrink-0 rounded-full">
+            <Button asChild variant="brand" className="shrink-0 rounded-xl px-5">
               <a href={onSaleTypes.length ? "#tickets" : "#register"}>{onSaleTypes.length ? "Get tickets" : "Register"}</a>
             </Button>
           </div>
