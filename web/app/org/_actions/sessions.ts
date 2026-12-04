@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getOrgAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,7 @@ import { runWaitlist } from "@/lib/waitlist";
 import { fieldErrors, hasControlChars } from "@/lib/validation/common";
 import { ticketTypeSchema } from "@/lib/validation/event";
 import { defaultSessionTicketName } from "@/lib/ticket-groups";
+import { avoidReserved, slugify } from "@/lib/slug";
 
 // Festival sessions (D-044). Every write is a Postgres function that checks the
 // organizer again; these actions only parse forms.
@@ -303,6 +305,26 @@ export async function deleteSession(orgSlug: string, sessionId: string): Promise
   if (error) return fail(error);
   refresh(orgSlug);
   return ok(undefined, "Session deleted.");
+}
+
+/**
+ * D-128: a festival session becomes its own draft event (only before anything was booked for it).
+ * Opens the new event's details so the organizer can check it and send it for review.
+ */
+export async function moveSessionToEvent(orgSlug: string, sessionId: string): Promise<ActionResult> {
+  const access = await staffContext(orgSlug);
+  if (!access || !uuid.safeParse(sessionId).success) return { ok: false, error: "Not allowed." };
+  const supabase = await createClient();
+  const { data: session } = await supabase.from("event_sessions").select("name, events!inner ( org_id )").eq("id", sessionId).maybeSingle();
+  if (!session || session.events.org_id !== access.org.id) return { ok: false, error: "Session not found." };
+  const { data: slug, error } = await supabase.rpc("move_session_to_event", {
+    p_session_id: sessionId,
+    p_slug: avoidReserved(slugify(session.name, 70), 80),
+  });
+  if (error || !slug) return fail(error);
+  refresh(orgSlug);
+  revalidatePath("/events");
+  redirect(`/org/${orgSlug}/events/${slug}/details?moved=1`);
 }
 
 export async function setTicketTypeAccess(orgSlug: string, ticketTypeId: string, all: boolean, sessionIds: string[]): Promise<ActionResult> {

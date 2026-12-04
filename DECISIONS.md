@@ -2205,3 +2205,35 @@ website. No database change.
 - Device only, not the server: no database change, works without a network, and nothing is shared
   until the organizer creates the tickets or saves. Drafts older than 14 days are dropped. Pictures
   are uploaded first and kept as links, so a draft stays small. Undo history is not kept.
+
+## D-129 Move a session out of a festival, or an event into a festival (owner request, 2026-12-04)
+
+- The owner asked that a festival session can become its own single event, and a single event can
+  become a session of a festival. Two Postgres functions (migration
+  `20261204000200_move_sessions_events.sql`), both checking that the person is an organizer of the
+  society:
+  - `move_session_to_event`: Schedule → the new "Make it its own event" icon on a session (festivals
+    only). A workshop / talk / night / other becomes a **single** draft event: name, description,
+    poster, venue, time, seats (or the total of its tickets), ticket form and the festival's payment
+    accounts. Its own tickets (those that open only this session) move with it; tickets that open
+    more sessions stay and just stop opening it. A competition becomes a **competition** draft event
+    and the session itself moves (registration form, entry fee, managers, results). The new event is
+    a draft, so it is published through the normal TickLO review.
+  - `move_event_to_festival`: Event details → "Move into a festival" (single and competition events,
+    only offered when the society has a festival that has not ended). A single event becomes one
+    session (the organizer picks workshop / concert / talk / other); its tickets become that
+    session's own tickets, and "included in passes" is off when it brings tickets (on when it has
+    none). An event that already has sessions (competition) moves them all; session links get a
+    number if the festival already uses that link. The old event and its link are deleted.
+- **Only before anything was booked** for what moves: no order other than an expired hold, no
+  printed ticket, no pending/approved team, no check-in. For a session, sold festival passes count
+  when the session is "included in passes". So nothing a buyer paid for ever changes event, and
+  ticket codes, payments and reports stay where they were. After the first booking the organizer
+  gets a clear message instead.
+- Ticket types cannot change event (`ticket_types_guard`), so they are copied (price, quantity,
+  sale window, early bird, student card) and the old ones deleted; expired holds that point at them
+  are deleted first (they were dead orders). Waitlist entries follow their ticket or session.
+- Not moved: scanner assignments and ambassador settings of a deleted event, and session managers
+  of a non-competition session (the new event has no sessions). The festival's payment accounts are
+  not changed when an event moves in.
+

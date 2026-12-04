@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarRange, ChevronRight, Clock, DoorOpen, MapPin, Users } from "lucide-react";
+import { CalendarRange, ChevronRight, Clock, DoorOpen, MapPin, SquareArrowOutUpRight, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/status-badge";
 import { requireOrgEvent } from "@/lib/auth";
@@ -13,6 +13,8 @@ import { SetupChecklist } from "@/components/sessions/setup-checklist";
 import { getSetupSteps } from "@/lib/queries/setup";
 import { asEventFormat } from "@/lib/sessions";
 import { getEditorTicketTypes } from "@/lib/queries/ticket-types";
+import { ActionButton } from "@/components/action-button";
+import { moveSessionToEvent } from "@/app/org/_actions/sessions";
 import { sessionTickets, ticketsTabLabel, type EditorTicketType } from "@/lib/ticket-groups";
 
 const asSessionTicket = (t: EditorTicketType) => ({
@@ -85,6 +87,11 @@ export default async function SchedulePage({
   return (
     <div className="grid gap-6">
       {steps ? <SetupChecklist steps={steps} format={format} /> : null}
+      {sp.moved ? (
+        <Alert>
+          <AlertDescription>The event is now a session of this festival. Check its time, seats and tickets below.</AlertDescription>
+        </Alert>
+      ) : null}
       {sp.created ? (
         <Alert>
           <AlertDescription>
@@ -301,6 +308,26 @@ export default async function SchedulePage({
                       {editable ? (
                         <div className="flex">
                           <SessionDialog {...dialogProps} />
+                          {/* D-128: take a session out of the festival as its own event */}
+                          {format === "festival" ? (
+                            <ActionButton
+                              size="icon-sm"
+                              variant="ghost"
+                              aria-label={`Make ${s.name} its own event`}
+                              title="Make it its own event"
+                              action={moveSessionToEvent.bind(null, org.slug, s.id)}
+                              confirm={{
+                                title: `Make "${s.name}" its own event?`,
+                                description:
+                                  s.kind === "competition"
+                                    ? "It leaves this festival and becomes a separate competition event (draft), with its registration form, entry fee and managers. Only possible before any team registers. Send the new event for review to publish it."
+                                    : "It leaves this festival and becomes a separate event (draft) with its own tickets and ticket form. Only possible before anyone books a ticket or pass for it. Send the new event for review to publish it.",
+                                confirmLabel: "Make it an event",
+                              }}
+                            >
+                              <SquareArrowOutUpRight className="text-brand-strong" />
+                            </ActionButton>
+                          ) : null}
                           <DeleteSessionButton orgSlug={org.slug} sessionId={s.id} name={s.name} />
                         </div>
                       ) : null}

@@ -774,9 +774,12 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 | 23 | Owner hand-over (D-093) | As owner: Team → Hand over the society → pick a Member → type the society name → Send. Log in as that Member: banner on the dashboard → Accept → you land on Society profile as owner; the old owner is now a Member and got an email. Try again and Decline: nothing changes |
 | 24 | Member limits + leave | As a Member: Team tab shows the team, invite only offers Gate volunteer; a published event shows "Only the society owner can cancel". Profile → Your society teams → Leave → the dashboard is gone |
 | 25 | Undo at the gate | As a gate volunteer scan a ticket → "Just let in on this phone" → Undo → scan the same QR again (green). Wait 2 minutes: Undo disappears. As an organizer: Find by name → a used ticket → Undo; Attendees → Undo. Find by name shows phone ···1234 |
+| 26 | Move sessions and events (D-129) | Festival → Schedule → on a workshop with no bookings click the "Make it its own event" icon → confirm → you land on the new draft event's Details with the workshop's tickets on the tickets tab; the festival no longer lists it. Then on a single draft event inside the festival's dates: Details → Move into a festival → pick the festival and "Concert / night" → you land on the festival's Schedule with it as a session and its ticket as the session's own ticket; the old event is gone. Book one ticket for a session and try again → "...has to stay in the festival" |
 
 ## Needs from Abubakar
 
+- **Apply migration `20261204000200_move_sessions_events.sql` (D-129)** to TickLO Production, then deploy
+  the new web build. Until then the "Make it its own event" and "Move into a festival" buttons fail.
 - **Apply migration `20261204000100_other_wallet.sql` (D-127)** to TickLO Production, then deploy the
   new web build. Until the migration is applied, saving an "Other wallet" account fails.
 (things only you can provide – the app runs with placeholders until then)

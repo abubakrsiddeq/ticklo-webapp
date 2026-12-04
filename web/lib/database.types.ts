@@ -2904,6 +2904,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      copy_ticket_type: {
+        Args: {
+          p_type_id: string | null;
+          p_event_id: string | null;
+          p_all_sessions: boolean | null;
+        };
+        Returns: string;
+      };
       create_order: {
         Args: {
           p_event_id: string | null;
@@ -3118,6 +3126,21 @@ export type Database = {
         Args: never;
         Returns: number;
       };
+      free_event_slug: {
+        Args: {
+          p_org_id: string | null;
+          p_base: string | null;
+        };
+        Returns: string;
+      };
+      free_session_slug: {
+        Args: {
+          p_event_id: string | null;
+          p_slug: string | null;
+          p_except: string | null;
+        };
+        Returns: string;
+      };
       generate_ref_code: {
         Args: never;
         Returns: string;
@@ -3261,6 +3284,21 @@ export type Database = {
           p_buyer_phone?: string | null;
         };
         Returns: number;
+      };
+      move_event_to_festival: {
+        Args: {
+          p_event_id: string | null;
+          p_festival_id: string | null;
+          p_kind?: string | null;
+        };
+        Returns: string;
+      };
+      move_session_to_event: {
+        Args: {
+          p_session_id: string | null;
+          p_slug?: string | null;
+        };
+        Returns: string;
       };
       my_ambassador_events: {
         Args: never;
@@ -3951,6 +3989,12 @@ export type Database = {
         };
         Returns: number;
       };
+      session_ticket_type_ids: {
+        Args: {
+          p_session_id: string | null;
+        };
+        Returns: string[];
+      };
       set_org_referral: {
         Args: {
           p_org_id: string | null;
@@ -4156,6 +4200,12 @@ export type Database = {
           p_ticket_type_id: string | null;
         };
         Returns: number;
+      };
+      ticket_types_booked: {
+        Args: {
+          p_type_ids: string[] | null;
+        };
+        Returns: boolean;
       };
       track_referral_click: {
         Args: {

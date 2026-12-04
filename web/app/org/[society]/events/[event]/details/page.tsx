@@ -6,19 +6,27 @@ import { ActionButton } from "@/components/action-button";
 import { requireOrgEvent } from "@/lib/auth";
 import { ticketFieldsOf } from "@/lib/registration-form";
 import { createClient } from "@/lib/supabase/server";
-import { toPKTInputValue } from "@/lib/format";
+import { formatEventRange, toPKTInputValue } from "@/lib/format";
 import { duplicateEvent, updateEvent } from "@/app/org/_actions/events";
 import { asEventFormat } from "@/lib/sessions";
 import { getSetupSteps } from "@/lib/queries/setup";
 import { SetupChecklist } from "@/components/sessions/setup-checklist";
 import { ticketsTabLabel } from "@/lib/ticket-groups";
 import { EventForm } from "../../event-form";
+import { MoveToFestivalButton } from "../move-to-festival";
 
 export const metadata: Metadata = { title: "Event details" };
 
 /** D-087: name, dates, venue, poster – its own tab, so the tickets tab is only about tickets. */
-export default async function EventDetailsPage({ params }: { params: Promise<{ society: string; event: string }> }) {
+export default async function EventDetailsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ society: string; event: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { society, event: eventSlug } = await params;
+  const sp = await searchParams;
   const { org, event } = await requireOrgEvent(society, eventSlug, `/org/${society}/events/${eventSlug}/details`);
   const supabase = await createClient();
   // D-069: the ticket form is locked once tickets were booked (not team entries)
@@ -29,12 +37,39 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
     .in("status", ["approved", "under_review", "awaiting_payment"]);
   const base = `/org/${org.slug}/events/${event.slug}`;
   const editable = event.status !== "cancelled";
+  // D-128: festivals of this society this event could move into (only before anyone books)
+  const canMove = editable && event.format !== "festival" && (bookedOrders ?? 0) === 0;
+  const [{ data: festivals }, { count: sessionCount }] = canMove
+    ? await Promise.all([
+        supabase
+          .from("events")
+          .select("id, name, starts_at, ends_at")
+          .eq("org_id", org.id)
+          .eq("format", "festival")
+          .neq("status", "cancelled")
+          .gte("ends_at", new Date().toISOString())
+          .order("starts_at"),
+        supabase.from("event_sessions").select("id", { count: "exact", head: true }).eq("event_id", event.id),
+      ])
+    : [{ data: null }, { count: 0 }];
   // D-096: the same setup steps on every Setup page
   const steps = event.status === "published" || event.status === "cancelled" ? null : await getSetupSteps(event, base);
 
   return (
     <div className="grid gap-6">
       {steps ? <SetupChecklist steps={steps} format={asEventFormat(event.format)} /> : null}
+      {sp.moved ? (
+        <Alert>
+          <AlertTitle>Now its own event</AlertTitle>
+          <AlertDescription>
+            The session left the festival and is this draft event now. Check the details and tickets, then send it for review on{" "}
+            <Link href={`${base}/edit`} className="font-medium underline">
+              {ticketsTabLabel(event.format)}
+            </Link>
+            .
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {event.status === "rejected" ? (
         <Alert variant="destructive">
           <AlertTitle>Not approved by TickLO</AlertTitle>
@@ -80,10 +115,19 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ s
         <p className="rounded-2xl bg-white p-6 text-sm text-muted-foreground shadow-card">This event is cancelled, so its details can no longer be changed.</p>
       )}
 
-      <div>
+      <div className="flex flex-wrap gap-2">
         <ActionButton variant="outline" action={duplicateEvent.bind(null, org.slug, event.id)}>
           Duplicate event
         </ActionButton>
+        {festivals?.length ? (
+          <MoveToFestivalButton
+            orgSlug={org.slug}
+            eventId={event.id}
+            eventName={event.name}
+            hasSessions={(sessionCount ?? 0) > 0}
+            festivals={festivals.filter((f) => f.id !== event.id).map((f) => ({ id: f.id, name: f.name, when: formatEventRange(f.starts_at, f.ends_at) }))}
+          />
+        ) : null}
       </div>
     </div>
   );

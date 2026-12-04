@@ -299,6 +299,27 @@ export async function deleteDraftEvent(orgSlug: string, eventId: string): Promis
   redirect(`/org/${orgSlug}?deleted=1`);
 }
 
+const moveKinds = ["workshop", "concert", "talk", "other"] as const;
+
+/**
+ * D-128: a single (or competition) event moves into one of the society's festivals as a session.
+ * Only before anything was booked; the old event and its link are removed.
+ */
+export async function moveEventToFestival(orgSlug: string, eventId: string, festivalId: string, kind: string): Promise<ActionResult> {
+  const access = await staffContext(orgSlug);
+  if (!access) return { ok: false, error: "Not allowed." };
+  const event = await eventOfOrg(access.org.id, eventId);
+  const festival = await eventOfOrg(access.org.id, festivalId);
+  if (!event || !festival) return { ok: false, error: "Event not found." };
+  if (!(moveKinds as readonly string[]).includes(kind)) return { ok: false, error: "Choose what kind of session it becomes." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("move_event_to_festival", { p_event_id: event.id, p_festival_id: festival.id, p_kind: kind });
+  if (error) return fail(error);
+  revalidateEvent(orgSlug, festival.slug);
+  revalidatePath(`/e/${orgSlug}/${event.slug}`);
+  redirect(`/org/${orgSlug}/events/${festival.slug}/schedule?moved=1`);
+}
+
 /** ORG-14 (Could): copy an event with its ticket types into a new draft. */
 export async function duplicateEvent(orgSlug: string, eventId: string): Promise<ActionResult> {
   const access = await staffContext(orgSlug);
