@@ -2236,4 +2236,6 @@ website. No database change.
 - Not moved: scanner assignments and ambassador settings of a deleted event, and session managers
   of a non-competition session (the new event has no sessions). The festival's payment accounts are
   not changed when an event moves in.
-
+- Applied to TickLO Production on 2026-12-04 with `supabase db push` (owner request), together with
+  the pending D-127 migration. Checked: both migrations listed as remote; only the two move functions
+  can be run by signed-in users, the helpers by nobody outside the database.

@@ -778,10 +778,10 @@ Password for all seed accounts: `TickLO@12345`. Set up per README sections 2–3
 
 ## Needs from Abubakar
 
-- **Apply migration `20261204000200_move_sessions_events.sql` (D-129)** to TickLO Production, then deploy
-  the new web build. Until then the "Make it its own event" and "Move into a festival" buttons fail.
-- **Apply migration `20261204000100_other_wallet.sql` (D-127)** to TickLO Production, then deploy the
-  new web build. Until the migration is applied, saving an "Other wallet" account fails.
+- **Deploy the new web build (D-127, D-129).** Migrations `20261204000100_other_wallet.sql` and
+  `20261204000200_move_sessions_events.sql` were applied to TickLO Production on 2026-12-04 (CLI
+  `supabase db push`). The "Other wallet" account type and the "Make it its own event" / "Move into a
+  festival" buttons appear once the new web build is live.
 (things only you can provide – the app runs with placeholders until then)
 - **Review accounts (D-109):** created on Production 2026-12-02 (`web/scripts/create-review-accounts.mjs`;
   passwords were given to the owner, not stored). Still to do: demo society + public demo event, gate
