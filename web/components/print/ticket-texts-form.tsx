@@ -23,6 +23,12 @@ const FIELDS: Record<EditableTextKey, { label: string; max: number }> = {
   time: { label: "Time", max: 40 },
   venue: { label: "Place", max: 120 },
   society: { label: "Society", max: 120 },
+  guest_one: { label: "Guest 1 name", max: 60 },
+  guest_one_role: { label: "Guest 1 role", max: 40 },
+  guest_two: { label: "Guest 2 name", max: 60 },
+  guest_two_role: { label: "Guest 2 role", max: 40 },
+  guest_three: { label: "Guest 3 name", max: 60 },
+  guest_three_role: { label: "Guest 3 role", max: 40 },
 };
 
 /**

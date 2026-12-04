@@ -38,7 +38,7 @@ describe("design category guesses", () => {
     expect(sessionCategory({ kind: "concert", name: "Qawwali Night" })).toBe("qawwali");
     expect(sessionCategory({ kind: "concert", name: "Evening one" })).toBe("concert");
     expect(sessionCategory({ kind: "workshop", name: "Qawwali workshop" })).toBe("workshop");
-    expect(sessionCategory({ kind: "talk", name: "Founders panel" })).toBe("conference");
+    expect(sessionCategory({ kind: "talk", name: "Founders panel" })).toBe("talk");
     expect(sessionCategory({ kind: "other", name: "Northern areas trip" })).toBe("trip");
   });
 
@@ -50,5 +50,9 @@ describe("design category guesses", () => {
     expect(suggestedCategory("competition", "Code Wars", { kind: "event", sessions: [] })).toBe("competition");
     expect(suggestedCategory("single", "Winter Gala", { kind: "event", sessions: [] })).toBe("gala");
     expect(suggestedCategory("single", "Aurex", { kind: "event", sessions: [] })).toBeNull();
+    // D-126: speaker evenings get the talk designs, a chairman's dinner does not
+    expect(suggestedCategory("single", "Chai Bethak", { kind: "event", sessions: [] })).toBe("talk");
+    expect(suggestedCategory("single", "Fireside chat with founders", { kind: "event", sessions: [] })).toBe("talk");
+    expect(suggestedCategory("single", "Chairman's Dinner", { kind: "event", sessions: [] })).toBe("gala");
   });
 });

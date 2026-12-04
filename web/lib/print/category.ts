@@ -52,6 +52,7 @@ const GUESSES: [string, RegExp][] = [
   ["theatre", /theat|drama|comedy|stand.?up|\bplay\b|improv|skit/i],
   ["trip", /\btrip\b|\btour\b|hike|hiking|excursion|picnic|visit/i],
   ["auto-show", /auto show|car show|motor|rally|drag|supercar|bike show/i],
+  ["talk", /\bchai\b|\bchaye?\b|bethak|baithak|bait?hak|fireside|podcast|youth club|guest (speaker|lecture)|in conversation|talk show/i],
   ["conference", /conference|seminar|summit|\btalk|panel|symposium|keynote|session with|ted/i],
   ["concert", /concert|music|\bband\b|\blive\b|unplugged|acoustic|singer|musical/i],
   ["festival", /festival|\bmela\b|\bfest\b|carnival|fun fair|food fair|culture day/i],
@@ -70,7 +71,7 @@ export function guessStyle(kind: string, name: string): string | null {
   return guess && choices.some((c) => c.key === guess) ? guess : null;
 }
 
-const KIND_CATEGORY: Record<string, string> = { workshop: "workshop", competition: "competition", talk: "conference", concert: "concert" };
+const KIND_CATEGORY: Record<string, string> = { workshop: "workshop", competition: "competition", talk: "talk", concert: "concert" };
 
 /** The category of one session: the organizer's choice, else the name, else its kind. */
 export function sessionCategory(s: { kind: string; name: string; style?: string | null }): string | null {

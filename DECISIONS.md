@@ -2162,3 +2162,20 @@ website. No database change.
   account's `my_scan_events` lists it with event entry; the student has one valid ticket.
 - Re-running moves the date 42 days ahead and swaps the poster (old file removed): run it before
   every store submission.
+
+## D-126 Talk / Chai Bethak paper ticket designs (owner request, 2026-12-04)
+
+- The owner sent a Chai Bethak ticket (purple and lime, speaker lineup) and asked for it as a paper
+  ticket design with the QR and "Ticket partner" logo, plus 5 or 6 more like it. Added a new
+  template category **Talk / Chai Bethak** (`talk`) with six hand-made designs in
+  `web/lib/print/templates-talk.ts`: Chai Bethak, Speaker Spotlight, Podcast Live, Youth Club Talk,
+  Panel Discussion and Fireside Chat. Each has the QR, the fixed-size Ticket partner logo, the
+  society-logo slot, ticket type and price, and the usual tear-off stub (D-039, D-040).
+- **Guest lineup**: three guests (name and role) are new placeholders `guest_one`,
+  `guest_one_role` … `guest_three_role`, editable in "What the ticket says" (D-082). The event has no
+  value for them, so the layers carry a fallback (`{{guest_one|Speaker Name}}`) that prints until the
+  organizer types the names; a guest field added from the editor gets the same fallback. To print no
+  lineup, delete those layers in the editor.
+- Event names with chai / bethak / baithak / fireside / podcast / youth club / guest speaker /
+  in conversation suggest the talk designs first, and festival sessions of kind "talk" now open on
+  them (they opened on Conference before). No database change.

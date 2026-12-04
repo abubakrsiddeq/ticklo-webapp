@@ -114,6 +114,16 @@ describe("templates show the festival line", () => {
   });
 });
 
+describe("talk tickets (D-126)", () => {
+  it("print the sample lineup until the organizer types the guests", () => {
+    const d = templateByKey("talk-chai-bethak")!.design;
+    const name = d.layers.find((l) => l.id === "guest-1-name");
+    expect(name?.type === "text" && fillPlaceholders(name.text, {})).toBe("Speaker Name");
+    expect(name?.type === "text" && fillPlaceholders(name.text, withTexts({}, { guest_one: "Raja Zia ul Haq" }))).toBe("Raja Zia ul Haq");
+    for (const k of ["guest_one", "guest_one_role", "guest_two", "guest_three_role"]) expect(usedPlaceholders(d).has(k), k).toBe(true);
+  });
+});
+
 describe("organizer texts on the design (D-082)", () => {
   it("win over the event's values, empty ones are ignored", () => {
     expect(withTexts({ event_name: "Qawwali Night", venue: "Lawn" }, { event_name: "  Mehfil-e-Sama ", venue: " " })).toEqual({ event_name: "Mehfil-e-Sama", venue: "Lawn" });

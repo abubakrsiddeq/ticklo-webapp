@@ -165,6 +165,12 @@ export const PLACEHOLDERS = [
   { key: "venue", label: "Venue", sample: "Alhamra Hall, Lahore" },
   { key: "ticket_type", label: "Ticket type", sample: "General" },
   { key: "price", label: "Price", sample: "Rs 2,000" },
+  { key: "guest_one", label: "Guest 1 name", sample: "Speaker Name" },
+  { key: "guest_one_role", label: "Guest 1 role", sample: "KEYNOTE SPEAKER" },
+  { key: "guest_two", label: "Guest 2 name", sample: "Guest Name" },
+  { key: "guest_two_role", label: "Guest 2 role", sample: "SPECIAL GUEST" },
+  { key: "guest_three", label: "Guest 3 name", sample: "Host Name" },
+  { key: "guest_three_role", label: "Guest 3 role", sample: "HOST" },
   { key: "serial", label: "Serial no. (changes per ticket)", sample: "QWL-0001" },
   { key: "code", label: "Ticket code (changes per ticket)", sample: "K7Q2-M9XD" },
 ] as const;
@@ -208,8 +214,13 @@ export function placeholderFallback(design: Pick<TicketDesign, "layers">, key: s
   return "";
 }
 
-/** D-082: details the organizer may retype in "What the ticket says" (stored on the design). */
-export const EDITABLE_TEXT_KEYS = ["event_name", "presents", "festival", "includes", "date", "time", "venue", "society"] as const;
+/**
+ * D-082: details the organizer may retype in "What the ticket says" (stored on the design).
+ * D-126: the guest lineup of talk tickets has no value on the event; its layers carry a
+ * fallback ({{guest_one|Speaker Name}}) until the organizer types the names here.
+ */
+export const GUEST_KEYS = ["guest_one", "guest_one_role", "guest_two", "guest_two_role", "guest_three", "guest_three_role"] as const;
+export const EDITABLE_TEXT_KEYS = ["event_name", "presents", "festival", "includes", "date", "time", "venue", "society", ...GUEST_KEYS] as const;
 export type EditableTextKey = (typeof EDITABLE_TEXT_KEYS)[number];
 
 /** The event's values with the organizer's own texts on top (empty texts are ignored). */

@@ -10,6 +10,7 @@ import {
   bars, brand, bunting, checker, design, dotGrid, ellipse, image, line, linear, path, qr, rect, star, starRow, stub, text,
 } from "./template-kit";
 import { modernTemplates } from "./templates-modern";
+import { TALK_TEMPLATES } from "./templates-talk";
 
 export const TEMPLATE_CATEGORIES = [
   { key: "qawwali", label: "Qawwali" },
@@ -20,6 +21,7 @@ export const TEMPLATE_CATEGORIES = [
   { key: "gala", label: "Gala / Dinner" },
   { key: "graduation", label: "Convocation / Farewell" },
   { key: "conference", label: "Conference / Seminar" },
+  { key: "talk", label: "Talk / Chai Bethak" },
   { key: "workshop", label: "Workshop" },
   { key: "competition", label: "Competition" },
   { key: "sports", label: "Sports" },
@@ -301,7 +303,7 @@ function festivalReady(t: TicketTemplate): TicketTemplate {
 }
 
 export const TEMPLATES: TicketTemplate[] = TEMPLATE_CATEGORIES.flatMap((c) => {
-  const own = HANDMADE.filter((t) => t.category === c.key);
+  const own = [...HANDMADE, ...TALK_TEMPLATES].filter((t) => t.category === c.key);
   return [...own, ...modernTemplates(c.key, Math.max(0, TEMPLATES_PER_CATEGORY - own.length))];
 }).map(festivalReady);
 

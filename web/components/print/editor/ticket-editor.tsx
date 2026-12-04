@@ -181,7 +181,8 @@ export function TicketEditor({
     addLayer({
       id: newLayerId(),
       type: "text",
-      text: field ? `{{${field.key}}}` : kind === "heading" ? "Your heading" : kind === "sub" ? "Subheading" : "Add some text",
+      // guests have no value on the event: print the sample until the organizer types a name (D-126)
+      text: field ? (field.key.startsWith("guest_") ? `{{${field.key}|${field.sample}}}` : `{{${field.key}}}`) : kind === "heading" ? "Your heading" : kind === "sub" ? "Subheading" : "Add some text",
       ...centre(width, size),
       width,
       fontSize: field ? 40 : size,
