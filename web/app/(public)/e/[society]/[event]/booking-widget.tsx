@@ -82,6 +82,7 @@ export function BookingWidget(props: {
   loginHref: string;
   needs: { full_name: string; phone: string } | null;
   referral?: WidgetReferral | null;
+  initialPromo?: CodePreview | null;
   sessions?: WidgetSession[];
   /** D-064: the organizer decides whether each ticket carries its holder's name / university */
   attendeeNames?: AttendeeSetting;
@@ -112,7 +113,7 @@ export function BookingWidget(props: {
   const [pending, start] = useActionTransition("We could not confirm your booking. Open My tickets to check, then try again if it is not there.");
   const [codeOpen, setCodeOpen] = useState(false);
   const [codeInput, setCodeInput] = useState("");
-  const [applied, setApplied] = useState<CodePreview | null>(null);
+  const [applied, setApplied] = useState<CodePreview | null>(() => props.initialPromo ?? null);
   const [checking, startCheck] = useActionTransition();
   const [holders, setHolders] = useState<Record<string, Holder>>({});
   const [holderErrors, setHolderErrors] = useState<Record<string, string>>({});

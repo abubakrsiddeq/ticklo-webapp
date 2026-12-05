@@ -19,6 +19,7 @@ import { formatPhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { normalizeCode, refCookieName, rewardLabel, REF_PARAM, type DiscountType } from "@/lib/referrals";
+import type { CodePreview } from "@/lib/booking";
 import { BookingWidget, type AttendeeSetting, type WidgetReferral, type WidgetTicketType } from "./booking-widget";
 import { CompetitionCard } from "@/components/sessions/competition-card";
 import type { WaitlistEntry } from "@/components/waitlist-button";
@@ -90,6 +91,33 @@ async function referralContext(eventId: string, published: boolean, urlRef: stri
   return { referral, fromUrl: Boolean(urlRef && referral), info: (info.data as AmbassadorInfo | null) ?? null };
 }
 
+async function promoContext(eventId: string, published: boolean, promoCode: string | null): Promise<CodePreview | null> {
+  if (!published || !promoCode || promoCode.length > 16 || !isSupabaseConfigured) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("referral_preview", { p_event_id: eventId, p_code: promoCode });
+  const preview = data as null | {
+    kind: "promo" | "ambassador" | null;
+    valid: boolean;
+    reason?: string;
+    code: string;
+    name?: string;
+    discount_type?: DiscountType;
+    discount_value?: number;
+    min_tickets?: number;
+    ticket_type_ids?: string[] | null;
+  };
+  if (!preview?.valid || preview.kind !== "promo") return null;
+  return {
+    kind: "promo",
+    code: preview.code,
+    name: preview.name ?? null,
+    discountType: preview.discount_type ?? "none",
+    discountValue: preview.discount_value ?? 0,
+    minTickets: preview.min_tickets ?? 1,
+    ticketTypeIds: preview.ticket_type_ids ?? null,
+  };
+}
+
 export default async function EventPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { society, event: eventSlug } = await params;
   const sp = await searchParams;
@@ -97,7 +125,11 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   if (!data) notFound();
   const { event, org, ticketTypes, sessions } = data;
   const urlRef = normalizeCode(typeof sp[REF_PARAM] === "string" ? sp[REF_PARAM] : null);
-  const { referral, fromUrl, info } = await referralContext(event.id, event.status === "published", urlRef);
+  const promoCode = normalizeCode(typeof sp.promo === "string" ? sp.promo : null);
+  const [{ referral, fromUrl, info }, promo] = await Promise.all([
+    referralContext(event.id, event.status === "published", urlRef),
+    promoContext(event.id, event.status === "published", promoCode),
+  ]);
 
   const now = serverNow();
   const started = new Date(event.starts_at).getTime() <= now;
@@ -438,9 +470,10 @@ export default async function EventPage({ params, searchParams }: { params: Prom
             onSale={onSale}
             closedReason={closedReason}
             loggedIn={Boolean(user)}
-            loginHref={`/login?next=${encodeURIComponent(pagePath)}`}
+            loginHref={`/login?next=${encodeURIComponent(promo ? `${pagePath}?promo=${encodeURIComponent(promo.code)}` : pagePath)}`}
             needs={needs}
             referral={referral}
+            initialPromo={promo}
             attendeeNames={event.attendee_names as AttendeeSetting}
             attendeeUniversity={event.attendee_university as AttendeeSetting}
             buyerName={user?.profile.full_name ?? ""}
