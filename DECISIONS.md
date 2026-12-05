@@ -2294,3 +2294,42 @@ website. No database change.
 - `FormField` labels wrap as one line of text, so the required `*` stays right after the last word
   instead of floating at the far right of a wrapped label.
 - Phone bottom bar is now a floating navy card above the safe area.
+
+## D-132 Event and society links open in the app (owner request, 2026-12-05)
+
+- The owner asked that a TickLO link shared on WhatsApp (for example
+  `https://ticklo.bkrtechsolutions.com/e/an-nakhlah/chai-bethak`) opens in the app when it is
+  installed, and on the website when it is not. Same link everywhere; no new link format.
+- **How:** verified Android App Links and iOS Universal Links on the TickLO domain (the plan in
+  `app/SECURITY.md`). Not a custom URL scheme, which any app can claim.
+- **Website:** `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`
+  are route handlers built from `web/lib/app-links.ts` (static JSON, `application/json`, cached an
+  hour, never a redirect). `proxy.ts` skips `/.well-known/` (no session needed).
+- **Fingerprints:** the Play app signing key (classical) and the upload key, so both Play
+  installs and hand-installed release builds open links. Play also shows a post-quantum key; it is
+  not listed yet and can be added to `ANDROID_CERT_SHA256` if Play starts signing with it.
+  iOS app id `P6L37ZAQ5N.com.bkrtechsolutions.ticklo` (Team ID from the Xcode project).
+- **Only `/e/*` and `/s/*`** go to the app. Checkout, login, email confirmation, invites,
+  dashboards and the web scanner stay in the browser, so Supabase email links never open the app
+  by surprise. The three lists (`APP_PATHS`, the Android intent filter, `web_links.dart`) are kept
+  in step by hand.
+- **App:** `app_links` (already used by Supabase) feeds `webLinksProvider`. `/e/<society>/<event>`
+  becomes `/events/<id>` (slug lookup), `/e/.../s/<session>` the session or competition page,
+  `/e/.../register/<id>` the competition page, `/s/<society>` the society page. A link only opens a
+  screen: it never books, registers, joins or accepts anything.
+- **Event not found (deleted, moved, draft):** the society's page opens instead of an error. When
+  offline, the society page opens and shows its own "try again".
+- **Start link:** Supabase subscribes to the link stream before the app does and receives the link
+  that started the app, so the app reads it once with `getInitialLink()` after the first frame. The
+  same link reported twice within 3 seconds is opened once.
+- **Ambassador links (`?ref=ALI`)** work like the website cookie: the code is kept 7 days per event
+  (last link wins, SharedPreferences, a public code), the open is counted once a day per phone with
+  `track_referral_click`, and the booking sends it as `ref` to `/api/app/orders` (now accepted),
+  where `create_order` checks it as on the website. The app does not add the website's per-IP limit
+  on counting: the function is already open to anon callers and caps clicks per day.
+- **Not done (later):** an "Open in app" banner on the website (needs the App Store id), and
+  opening the same event after a fresh install (deferred deep links; needs a service such as
+  Branch, worth it only with more installs).
+- **To make it live:** deploy the website, check both files at their public URLs, and ship a new
+  app build. iOS also needs "Associated Domains" on the App ID in the Apple Developer portal
+  (automatic signing in Xcode turns it on).

@@ -108,6 +108,22 @@ class EventPageRepository {
     return row?['id'] as String?;
   }
 
+  /// D-132: the session behind a website link (`/s/<slug or id>`, `/register/<id>`).
+  Future<({String id, bool isCompetition})?> sessionOf(String eventId, String slugOrId) async {
+    final isId = RegExp(r'^[0-9a-f-]{36}$').hasMatch(slugOrId);
+    final row = await _db
+        .from('event_sessions')
+        .select('id, kind')
+        .eq('event_id', eventId)
+        .eq(isId ? 'id' : 'slug', slugOrId)
+        .maybeSingle();
+    return row == null ? null : (id: row['id'] as String, isCompetition: row['kind'] == 'competition');
+  }
+
+  /// AMB-03 (D-132): count an ambassador link opened in the app. Best effort, like the website.
+  Future<void> trackReferralClick(String eventId, String code) =>
+      _db.rpc<void>('track_referral_click', params: {'p_event_id': eventId, 'p_code': code});
+
   /// AMB-11: "Become an ambassador" (the society accepts or declines).
   Future<void> applyAmbassador(String eventId, String? message) =>
       _db.rpc<dynamic>('apply_ambassador', params: {'p_event_id': eventId, 'p_message': message});

@@ -9,6 +9,8 @@ interface Body {
   items?: unknown;
   buyer?: unknown;
   code?: unknown;
+  /** D-132: ambassador code remembered from a ?ref= link opened in the app (7 days) */
+  ref?: unknown;
   attendees?: unknown;
 }
 
@@ -36,6 +38,7 @@ export async function POST(request: Request) {
       items: body.items,
       buyer,
       code: typeof body.code === "string" ? body.code : null,
+      ref: typeof body.ref === "string" ? body.ref : null,
       attendees: body.attendees ?? null,
     });
     return appResult(res);

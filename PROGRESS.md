@@ -167,6 +167,18 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-05: links open in the app (D-132)
+
+- `https://ticklo.bkrtechsolutions.com/e/...` and `/s/...` links open in the TickLO app when it is
+  installed (Android App Links, iOS Universal Links), otherwise on the website.
+- Website serves `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
+  App: intent filter, Associated Domains entitlement, `webLinksProvider`. Ambassador `?ref=` codes
+  carry into app bookings.
+- How to test (after deploy + new app build): open both `/.well-known/` URLs (JSON, no redirect).
+  Android: `adb shell pm get-app-links com.bkrtechsolutions.ticklo` shows `verified`; send yourself
+  an event link on WhatsApp and tap it. iPhone: long-press the link in Notes or WhatsApp, "Open in
+  TickLO" appears. Without the app the same link opens the website.
+
 ## Change 2026-12-05: modern event page and ticket form (D-131)
 
 - Event page header with status pill, date tile, countdown badge, venue map link, price row,

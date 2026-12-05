@@ -19,6 +19,31 @@ class AppPrefs {
   /// Event day: the job this phone did last ("Last time" marker).
   String? get lastJob => _prefs.getString('ticklo_last_job');
   Future<void> setLastJob(String job) => _prefs.setString('ticklo_last_job', job);
+
+  /// D-132: ambassador code from a ?ref= link opened in the app, kept for 7 days
+  /// per event (last link wins), like the website's `tl_ref_<event>` cookie. A code is
+  /// public (the ambassador shares it), so SharedPreferences is fine.
+  static const referralDays = 7;
+
+  Future<void> rememberReferral(String eventId, String code, {DateTime? now}) =>
+      _prefs.setString('ticklo_ref_$eventId', '$code|${(now ?? DateTime.now()).millisecondsSinceEpoch}');
+
+  String? referralFor(String eventId, {DateTime? now}) {
+    final parts = (_prefs.getString('ticklo_ref_$eventId') ?? '').split('|');
+    final saved = parts.length == 2 ? int.tryParse(parts[1]) : null;
+    if (saved == null) return null;
+    final age = (now ?? DateTime.now()).difference(DateTime.fromMillisecondsSinceEpoch(saved));
+    return age.inDays < referralDays && !age.isNegative ? parts[0] : null;
+  }
+
+  /// True the first time today this code's link was opened for this event (count it once a day).
+  Future<bool> firstReferralOpenToday(String eventId, String code, {DateTime? now}) async {
+    final key = 'ticklo_refclick_${eventId}_$code';
+    final day = (now ?? DateTime.now()).toIso8601String().substring(0, 10);
+    if (_prefs.getString(key) == day) return false;
+    await _prefs.setString(key, day);
+    return true;
+  }
 }
 
 /// Overridden in main.dart with the loaded preferences.

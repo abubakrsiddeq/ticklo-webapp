@@ -125,6 +125,7 @@ class BookingRepository {
     required BookingCart cart,
     required ({String fullName, String phone})? buyer,
     required String? code,
+    String? ref,
   }) async {
     final res = await _call(
       () => _api.postJson('/orders', {
@@ -132,6 +133,8 @@ class BookingRepository {
         'items': cart.items,
         'buyer': buyer == null ? null : {'full_name': buyer.fullName, 'phone': buyer.phone},
         'code': code,
+        // D-132: ambassador link opened in the app (the website ignores it when not valid)
+        'ref': ref,
         'attendees': cart.attendees,
       }),
     );

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
+import 'package:ticklo/core/settings/app_prefs.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
 import 'package:ticklo/core/utils/pk_formats.dart';
@@ -171,6 +172,7 @@ class _BookingState extends ConsumerState<_Booking> {
             cart: _cart,
             buyer: _needsBuyer ? (fullName: _buyerName.text.trim(), phone: _buyerPhone.text.trim()) : null,
             code: _code?.code.isEmpty ?? true ? null : _code!.code,
+            ref: ref.read(appPrefsProvider).referralFor(_cart.event.id),
           );
       if (!mounted) return;
       ref

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ticklo/core/router/app_router.dart';
+import 'package:ticklo/core/router/web_link_handler.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/features/auth/presentation/after_login.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
@@ -12,6 +13,8 @@ class TickloApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    // D-132: TickLO website links (WhatsApp, Instagram, SMS) open here when the app is installed.
+    ref.watch(webLinksProvider);
     // Logged in (also when Google / Apple login finishes in the browser and the
     // app opens again): leave the login screens for where the person was going.
     ref.listen(authStateProvider, (previous, next) {

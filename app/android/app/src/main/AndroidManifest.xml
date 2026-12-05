@@ -41,7 +41,20 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="com.bkrtechsolutions.ticklo" android:host="login-callback"/>
             </intent-filter>
-            <!-- Links are handled by Supabase (app_links), not by the router. -->
+            <!-- D-132: event and society pages of the website open in the app (App Links).
+                 Android checks https://ticklo.bkrtechsolutions.com/.well-known/assetlinks.json.
+                 Only /e/ and /s/: checkout, login and email links stay in the browser.
+                 Keep in step with web/lib/app-links.ts. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="ticklo.bkrtechsolutions.com"/>
+                <data android:pathPrefix="/e/"/>
+                <data android:pathPrefix="/s/"/>
+            </intent-filter>
+            <!-- Links are handled by app_links (Supabase login, web_link_handler.dart), not by the router. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Don't delete the meta-data below.
