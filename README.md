@@ -32,7 +32,9 @@ hosting. Free tiers only.
 6. For cash sales on the spot, the organizer makes **printed tickets** (event → Printed tickets):
    pick a template, edit it, choose how many, download the print-ready PDF. Every paper ticket has
    its own QR + serial and is scanned the same way (D-039). Sellers get serial ranges and mark
-   sales on their phone at `/sell`; Sales & cash shows each seller's account (D-041).
+   sales on their phone at `/sell`; scanning a ticket shows eligible active promo codes before
+   buyer details and records the discount with the sale. Sales & cash shows each seller's
+   account (D-041).
 7. **Ambassadors** (event → Ambassadors): every seller/ambassador gets a personal link
    (`/e/<society>/<event>?ref=ALI`) and code. Bookings through them count for them (online +
    paper), with a leaderboard, rewards/milestones the society pays, buyer discounts and promo

@@ -9,6 +9,7 @@ import 'package:ticklo/core/theme/app_colors.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
 import 'package:ticklo/features/desk/data/desk_repository.dart';
+import 'package:ticklo/features/desk/domain/sale_promo.dart';
 import 'package:ticklo/features/desk/domain/stock_ticket.dart';
 import 'package:ticklo/features/desk/presentation/sale_sheet.dart';
 import 'package:ticklo/features/scanner/domain/scan_guard.dart';
@@ -62,7 +63,11 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
     _resultTimer?.cancel();
     setState(() {
       _tone = o.ok ? ResultTone.sale : ResultTone.fail;
-      _extra = [?o.serial, if (o.pricePaisa != null && !o.comp) formatPkr(o.pricePaisa!)].join(' · ');
+      _extra = [
+        ?o.serial,
+        if (o.pricePaisa != null && !o.comp) formatPkr(o.pricePaisa!),
+        if (o.promoCode != null && o.discountPaisa != null) '${o.promoCode} · ${formatPkr(o.discountPaisa!)} off',
+      ].join(' · ');
       _result = ScanView(
         ok: o.ok,
         title: o.title,
@@ -82,7 +87,25 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
 
   Future<void> _onCode(String code) async {
     if (_busy || !_guard.tryStart(code)) return;
-    final choice = await showSaleSheet(context, method: _method);
+    final repository = ref.read(deskRepositoryProvider);
+    List<SalePromo> promos;
+    try {
+      promos = await repository.promosForQr(eventId: widget.eventId, token: code);
+    } on DeskFailure catch (e) {
+      _guard.forget(code);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    } on Object {
+      _guard.forget(code);
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Could not load promo codes. Try again.')));
+      }
+      return;
+    }
+    if (!mounted) return;
+    final choice = await showSaleSheet(context, method: _method, promos: promos);
     if (!mounted) return;
     if (choice == null) {
       // Cancelled: ready for the next QR at once. The same QR stays ignored
@@ -97,15 +120,14 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
     });
     var showed = false;
     try {
-      final o = await ref
-          .read(deskRepositoryProvider)
-          .sellByQr(
-            token: code,
-            method: choice.method,
-            comp: choice.comp,
-            buyerName: choice.buyerName,
-            buyerPhone: choice.buyerPhone,
-          );
+      final o = await repository.sellByQr(
+        token: code,
+        method: choice.method,
+        comp: choice.comp,
+        promoId: choice.promoId,
+        buyerName: choice.buyerName,
+        buyerPhone: choice.buyerPhone,
+      );
       if (o.ok) _recent.insert(0, o);
       ref.invalidate(stockProvider(widget.eventId));
       if (!mounted) return;
@@ -155,7 +177,7 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
     final stock = ref.watch(stockProvider(widget.eventId)).value ?? const <StockTicket>[];
     final sold = stock.where((t) => t.saleStatus == 'sold').toList();
     final left = stock.where((t) => t.saleStatus == 'in_stock').length;
-    final money = sold.fold(0, (a, t) => a + t.pricePaisa);
+    final money = sold.fold(0, (a, t) => a + t.amountPaisa);
     return Theme(
       data: buildTheme(Brightness.dark),
       child: Stack(

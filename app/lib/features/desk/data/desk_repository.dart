@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
 import 'package:ticklo/core/api/app_api.dart';
 import 'package:ticklo/core/supabase/supabase_provider.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
+import 'package:ticklo/features/desk/domain/sale_promo.dart';
 import 'package:ticklo/features/desk/domain/sell_event.dart';
 import 'package:ticklo/features/desk/domain/stock_ticket.dart';
 
@@ -32,10 +32,27 @@ class DeskRepository {
       ..sort((a, b) => a.serialNo.compareTo(b.serialNo));
   }
 
+  Future<List<SalePromo>> promosForQr({required String eventId, required String token}) async {
+    try {
+      final res = await _api.postJson('/sell/promos', {'event_id': eventId, 'token': token});
+      if (!res.ok) throw DeskFailure(res.error ?? 'Could not load promo codes.');
+      final rows = res.data;
+      if (rows is! List) throw DeskFailure('Could not load promo codes.');
+      return rows.whereType<Map<String, dynamic>>().map(SalePromo.fromJson).toList();
+    } on ApiFailure catch (e) {
+      throw DeskFailure(
+        e.kind == ApiFailureKind.websiteOutdated
+            ? 'Promo selection needs a TickLO website update. Use the TickLO website.'
+            : e.message,
+      );
+    }
+  }
+
   Future<SellOutcome> sellByQr({
     required String token,
     required String method,
     required bool comp,
+    String? promoId,
     String? buyerName,
     String? buyerPhone,
   }) async {
@@ -44,6 +61,7 @@ class DeskRepository {
         'token': token,
         'method': method,
         'comp': comp,
+        'promo_id': promoId,
         'buyer_name': buyerName,
         'buyer_phone': buyerPhone,
       });

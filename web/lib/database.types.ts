@@ -2158,7 +2158,9 @@ export type Database = {
           id: string;
           order_id: string | null;
           owner_id: string | null;
+          promo_code_id: string | null;
           sale_method: string | null;
+          sale_discount_paisa: number;
           sale_price_paisa: number | null;
           sale_source: string | null;
           sale_status: string | null;
@@ -2188,7 +2190,9 @@ export type Database = {
           id?: string;
           order_id?: string | null;
           owner_id?: string | null;
+          promo_code_id?: string | null;
           sale_method?: string | null;
+          sale_discount_paisa?: number;
           sale_price_paisa?: number | null;
           sale_source?: string | null;
           sale_status?: string | null;
@@ -2218,7 +2222,9 @@ export type Database = {
           id?: string;
           order_id?: string | null;
           owner_id?: string | null;
+          promo_code_id?: string | null;
           sale_method?: string | null;
+          sale_discount_paisa?: number;
           sale_price_paisa?: number | null;
           sale_source?: string | null;
           sale_status?: string | null;
@@ -3406,6 +3412,9 @@ export type Database = {
           sale_method: string;
           sold_at: string;
           seller_name: string;
+          sale_price_paisa: number | null;
+          sale_discount_paisa: number;
+          promo_code: string | null;
         }[];
       };
       my_scan_events: {
@@ -3628,6 +3637,19 @@ export type Database = {
           p_event_id: string | null;
         };
         Returns: string;
+      };
+      printed_sale_promos: {
+        Args: {
+          p_event_id: string | null;
+          p_ticket_id: string | null;
+        };
+        Returns: {
+          id: string;
+          code: string;
+          discount_type: string;
+          discount_value: number;
+          note: string | null;
+        }[];
       };
       printed_sale_apply: {
         Args: {
@@ -3869,6 +3891,7 @@ export type Database = {
           p_comp?: boolean | null;
           p_buyer_name?: string | null;
           p_buyer_phone?: string | null;
+          p_promo_id?: string | null;
         };
         Returns: Json;
       };

@@ -8,6 +8,9 @@ class StockTicket {
     required this.saleStatus,
     required this.method,
     required this.soldAt,
+    this.salePricePaisa,
+    this.saleDiscountPaisa = 0,
+    this.promoCode,
   });
 
   final String serial;
@@ -19,6 +22,11 @@ class StockTicket {
   final String saleStatus;
   final String? method;
   final DateTime? soldAt;
+  final int? salePricePaisa;
+  final int saleDiscountPaisa;
+  final String? promoCode;
+
+  int get amountPaisa => salePricePaisa ?? pricePaisa;
 
   bool get sold => saleStatus == 'sold' || saleStatus == 'comp';
 
@@ -30,16 +38,21 @@ class StockTicket {
     saleStatus: r['sale_status'] as String? ?? 'in_stock',
     method: r['sale_method'] as String?,
     soldAt: r['sold_at'] is String ? DateTime.parse(r['sold_at'] as String) : null,
+    salePricePaisa: (r['sale_price_paisa'] as num?)?.toInt(),
+    saleDiscountPaisa: (r['sale_discount_paisa'] as num?)?.toInt() ?? 0,
+    promoCode: r['promo_code'] as String?,
   );
 }
 
 /// What came back from selling one ticket (web: SellResult).
 class SellOutcome {
-  const SellOutcome({required this.result, this.serial, this.ticketType, this.pricePaisa, this.comp = false});
+  const SellOutcome({required this.result, this.serial, this.ticketType, this.pricePaisa, this.discountPaisa, this.promoCode, this.comp = false});
   final String result;
   final String? serial;
   final String? ticketType;
   final int? pricePaisa;
+  final int? discountPaisa;
+  final String? promoCode;
   final bool comp;
 
   bool get ok => result == 'ok';
@@ -71,6 +84,8 @@ class SellOutcome {
     serial: j['serial'] as String?,
     ticketType: j['ticket_type'] as String?,
     pricePaisa: (j['price_paisa'] as num?)?.toInt(),
+    discountPaisa: (j['discount_paisa'] as num?)?.toInt(),
+    promoCode: j['promo_code'] as String?,
     comp: j['comp'] == true,
   );
 }

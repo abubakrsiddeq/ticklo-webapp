@@ -4,7 +4,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "@/lib/errors";
 import { parseSerial, SALE_METHODS } from "@/lib/print/sales";
-import { sellByTokenCore, type SellResult } from "@/lib/sell";
+import { printedSalePromosCore, sellByTokenCore, type PrintedSalePromo, type SellResult } from "@/lib/sell";
 
 // Sell screen for sellers and organizers (SAL-03, D-041).
 
@@ -13,11 +13,17 @@ const METHODS: string[] = SALE_METHODS.map((m) => m.key);
 
 export type { SellResult } from "@/lib/sell";
 
+/** Active promo codes that apply to this scanned paper ticket. */
+export async function printedSalePromos(eventId: string, token: string): Promise<ActionResult<PrintedSalePromo[]>> {
+  if (!uuid.safeParse(eventId).success) return { ok: false, error: "Not allowed." };
+  return printedSalePromosCore(await createClient(), eventId, token);
+}
+
 /** The seller scanned a ticket's QR: check our signature, then mark it sold. */
 export async function sellByToken(
   eventId: string,
   token: string,
-  input: { method: string; comp: boolean; buyerName?: string; buyerPhone?: string },
+  input: { method: string; comp: boolean; buyerName?: string; buyerPhone?: string; promoId?: string },
 ): Promise<ActionResult<SellResult>> {
   if (!uuid.safeParse(eventId).success) return { ok: false, error: "Not allowed." };
   return sellByTokenCore(await createClient(), token, input);

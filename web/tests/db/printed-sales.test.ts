@@ -31,6 +31,13 @@ async function setup(qty: number, price = 200000) {
   return { ...ev, batchId: b.batch_id };
 }
 
+const createPromo = (eventId: string, code: string, value: number, maxUses: number | null = null) =>
+  org(() =>
+    rpc<string>(c, "save_promo_code", [eventId, null, code, "percent", value, maxUses, 1, null, null, null, true, null], [
+      "uuid", "uuid", "text", "text", "int", "int", "int", "uuid[]", "timestamptz", "timestamptz", "bool", "text",
+    ]),
+  );
+
 const org = <T>(fn: () => Promise<T>) => asUser(c, SEED.organizer, fn);
 const seller = (eventId: string, name: string, userId: string | null = null) =>
   org(() => rpc<string>(c, "save_print_seller", [eventId, null, name, "03001234567", userId], ["uuid", "uuid", "text", "text", "uuid"]));
@@ -144,6 +151,63 @@ describe("printed ticket sales (SAL-01 .. SAL-08)", () => {
     // outsiders: nothing
     await expectTL(sell(SEED.student, eventId, 7, 7), "FORBIDDEN");
     await expectTL(asUser(c, member.id, () => rpc(c, "assign_printed_tickets", [eventId, sara, 7, 10], ["uuid", "uuid", "int", "int"])), "FORBIDDEN");
+  });
+
+  it("shows applicable active promos and applies them atomically to QR sales", async () => {
+    const { eventId } = await setup(2, 50000);
+    const promoId = await createPromo(eventId, "TEAM20", 20, 1);
+    await createPromo(eventId, "TEAM30", 30);
+    const first = await ticketId(eventId, 1);
+    const second = await ticketId(eventId, 2);
+
+    const options = await org(async () => {
+      const result = await c.query("select * from public.printed_sale_promos($1, $2)", [eventId, first]);
+      return result.rows as { id: string; code: string; discount_type: string; discount_value: number }[];
+    });
+    expect(options).toEqual([
+      { id: promoId, code: "TEAM20", discount_type: "percent", discount_value: 20, note: null },
+      expect.objectContaining({ code: "TEAM30", discount_value: 30 }),
+    ]);
+
+    const sold = await org(() =>
+      rpc<{ result: string; price_paisa: number; discount_paisa: number; promo_code: string }>(
+        c, "sell_printed_ticket", [first, "cash", false, "Buyer", "03001234567", promoId],
+        ["uuid", "text", "bool", "text", "text", "uuid"],
+      ),
+    );
+    expect(sold).toMatchObject({ result: "ok", price_paisa: 40000, discount_paisa: 10000, promo_code: "TEAM20" });
+    const saved = await c.query(
+      "select promo_code_id, sale_discount_paisa, sale_price_paisa from public.tickets where id = $1",
+      [first],
+    );
+    expect(saved.rows[0]).toEqual({ promo_code_id: promoId, sale_discount_paisa: "10000", sale_price_paisa: 40000 });
+    const stockView = await org(() =>
+      c.query(
+        "select sale_price_paisa, sale_discount_paisa, promo_code from public.my_print_stock($1) where serial_no = 1",
+        [eventId],
+      ),
+    );
+    expect(stockView.rows[0]).toEqual({ sale_price_paisa: 40000, sale_discount_paisa: "10000", promo_code: "TEAM20" });
+    await expectTL(org(() => rpc(c, "delete_promo_code", [promoId], ["uuid"])), "INVALID_STATE");
+
+    const exhausted = await org(async () => {
+      const result = await c.query("select * from public.printed_sale_promos($1, $2)", [eventId, second]);
+      return result.rows as { code: string }[];
+    });
+    expect(exhausted.some((p) => p.code === "TEAM20")).toBe(false);
+    await expectTL(
+      org(() =>
+        rpc(c, "sell_printed_ticket", [second, "cash", false, null, null, promoId], ["uuid", "text", "bool", "text", "text", "uuid"]),
+      ),
+      "INVALID_STATE",
+    );
+
+    await org(() => rpc(c, "undo_printed_sale", [eventId, 1, 1], ["uuid", "int", "int"]));
+    const undone = await c.query(
+      "select promo_code_id, sale_discount_paisa, sale_price_paisa from public.tickets where id = $1",
+      [first],
+    );
+    expect(undone.rows[0]).toEqual({ promo_code_id: null, sale_discount_paisa: "0", sale_price_paisa: null });
   });
 
   it("only moves unsold tickets and keeps sellers with tickets", async () => {

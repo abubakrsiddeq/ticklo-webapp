@@ -19,8 +19,18 @@ export interface SellResult {
   serial?: string;
   ticket_type?: string;
   price_paisa?: number;
+  discount_paisa?: number;
+  promo_code?: string | null;
   comp?: boolean;
   sale_status?: string;
+}
+
+export interface PrintedSalePromo {
+  id: string;
+  code: string;
+  discount_type: "fixed" | "percent";
+  discount_value: number;
+  note: string | null;
 }
 
 const buyer = z.object({
@@ -37,12 +47,13 @@ const buyer = z.object({
 export async function sellByTokenCore(
   supabase: Db,
   token: string,
-  input: { method: string; comp: boolean; buyerName?: string; buyerPhone?: string },
+  input: { method: string; comp: boolean; buyerName?: string; buyerPhone?: string; promoId?: string },
 ): Promise<ActionResult<SellResult>> {
   if (!serverEnv.qrSigningSecret) return { ok: false, error: "QR codes are not set up on the server. Contact TickLO support." };
   const ticketId = verifyStaticTicketToken(String(token ?? ""), serverEnv.qrSigningSecret);
   if (!ticketId) return ok({ result: "invalid" });
   if (!input.comp && !METHODS.includes(input.method)) return { ok: false, error: "Choose how it was paid." };
+  if (input.promoId && !z.string().uuid().safeParse(input.promoId).success) return { ok: false, error: "That promo code is not valid for this sale." };
   const b = buyer.safeParse({ name: input.buyerName, phone: input.buyerPhone });
   if (!b.success) return { ok: false, error: b.error.issues[0]?.message ?? "Check the buyer's name and phone." };
   const { data, error } = await supabase.rpc("sell_printed_ticket", {
@@ -51,7 +62,24 @@ export async function sellByTokenCore(
     p_comp: input.comp,
     p_buyer_name: b.data.name || null,
     p_buyer_phone: b.data.phone || null,
+    p_promo_id: input.promoId ?? null,
   });
   if (error) return fail(error);
   return ok(data as unknown as SellResult & { event_id?: string });
+}
+
+export async function printedSalePromosCore(
+  supabase: Db,
+  eventId: string,
+  token: string,
+): Promise<ActionResult<PrintedSalePromo[]>> {
+  if (!serverEnv.qrSigningSecret) return { ok: false, error: "QR codes are not set up on the server. Contact TickLO support." };
+  const ticketId = verifyStaticTicketToken(String(token ?? ""), serverEnv.qrSigningSecret);
+  if (!ticketId) return ok([]);
+  const { data, error } = await supabase.rpc("printed_sale_promos", {
+    p_event_id: eventId,
+    p_ticket_id: ticketId,
+  });
+  if (error) return fail(error);
+  return ok((data ?? []) as PrintedSalePromo[]);
 }

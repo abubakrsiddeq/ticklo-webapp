@@ -14,7 +14,9 @@ import { compressSerials, SALE_METHODS } from "@/lib/print/sales";
 import { failureFeedback, successFeedback, unlockAudio } from "@/lib/scan/feedback";
 import { cn } from "@/lib/utils";
 import { phoneInput } from "@/lib/phone";
-import { sellByToken, sellRange, type SellResult } from "../actions";
+import { discountLabel } from "@/lib/referrals";
+import { printedSalePromos, sellByToken, sellRange, type SellResult } from "../actions";
+import type { PrintedSalePromo } from "@/lib/sell";
 import { useActionTransition } from "@/lib/use-action-transition";
 
 interface StockRow {
@@ -22,6 +24,9 @@ interface StockRow {
   serial_no: number;
   ticket_type: string;
   price_paisa: number;
+  sale_price_paisa: number | null;
+  sale_discount_paisa: number;
+  promo_code: string | null;
   sale_status: string;
   status: string;
   sale_method: string | null;
@@ -34,7 +39,11 @@ const QUICK_METHODS = SALE_METHODS.filter((m) => ["cash", "jazzcash", "easypaisa
 function describe(r: SellResult): { ok: boolean; title: string; sub?: string } {
   switch (r.result) {
     case "ok":
-      return { ok: true, title: r.comp ? "Free pass" : "Sold", sub: `${r.serial} · ${r.ticket_type}${r.comp ? "" : ` · ${formatPKR(r.price_paisa ?? 0, { freeLabel: "Free" })}`}` };
+      return {
+        ok: true,
+        title: r.comp ? "Free pass" : "Sold",
+        sub: `${r.serial} · ${r.ticket_type}${r.comp ? "" : ` · ${formatPKR(r.price_paisa ?? 0, { freeLabel: "Free" })}${r.promo_code ? ` · ${r.promo_code} (${formatPKR(r.discount_paisa ?? 0)} off)` : ""}`}`,
+      };
     case "already_sold":
       return { ok: false, title: "Already sold", sub: `${r.serial} was sold before.` };
     case "not_yours":
@@ -67,6 +76,8 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
   const [comp, setComp] = useState(false);
   const [buyerName, setBuyerName] = useState("");
   const [buyerPhone, setBuyerPhone] = useState("");
+  const [promos, setPromos] = useState<PrintedSalePromo[]>([]);
+  const [promoId, setPromoId] = useState<string | null>(null);
   const [result, setResult] = useState<{ ok: boolean; title: string; sub?: string } | null>(null);
   const [pending, start] = useActionTransition();
 
@@ -77,15 +88,30 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
       inStock,
       sold: sold.length,
       comp: initialStock.filter((s) => s.sale_status === "comp").length,
-      value: sold.reduce((sum, s) => sum + s.price_paisa, 0),
+      value: sold.reduce((sum, s) => sum + (s.sale_price_paisa ?? s.price_paisa), 0),
     };
   }, [initialStock]);
 
   const onDecoded = useCallback((text: string) => {
     if (pendingRef.current) return;
     pendingRef.current = true;
-    setToken(text);
-  }, []);
+    start(async () => {
+      try {
+        const res = await printedSalePromos(eventId, text);
+        if (!res.ok) {
+          toast.error(res.error);
+          pendingRef.current = false;
+          return;
+        }
+        setPromos(res.data ?? []);
+        setPromoId(null);
+        setToken(text);
+      } catch (error) {
+        pendingRef.current = false;
+        throw error;
+      }
+    });
+  }, [eventId, start]);
 
   const startCamera = useCallback(async () => {
     unlockAudio();
@@ -125,6 +151,7 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
     setToken(null);
     setBuyerName("");
     setBuyerPhone("");
+    setPromoId(null);
     setTimeout(() => {
       setResult(null);
       pendingRef.current = false;
@@ -136,7 +163,7 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
     start(async () => {
       unlockAudio();
       if (!token) return;
-      const res = await sellByToken(eventId, token, { method, comp, buyerName, buyerPhone });
+      const res = await sellByToken(eventId, token, { method, comp, buyerName, buyerPhone, promoId: promoId ?? undefined });
       if (!res.ok || !res.data) {
         toast.error(res.ok ? "Could not sell – try again." : res.error);
         setToken(null);
@@ -215,7 +242,7 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
               {m.label}
             </button>
           ))}
-          <button type="button" onClick={() => setComp(true)} className={cn("flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold", comp ? "bg-amber-300 text-navy" : "bg-white/10 text-white")}>
+          <button type="button" onClick={() => { setComp(true); setPromoId(null); }} className={cn("flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold", comp ? "bg-amber-300 text-navy" : "bg-white/10 text-white")}>
             <Gift className="size-4" aria-hidden /> Free pass
           </button>
         </div>
@@ -273,9 +300,36 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
 
       {/* Confirm the scanned ticket */}
       {token && !result ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl bg-white p-5 text-navy shadow-2xl" role="dialog" aria-label="Confirm sale">
+        <div className="fixed inset-x-0 bottom-0 z-40 max-h-[85dvh] overflow-y-auto rounded-t-3xl bg-white p-5 text-navy shadow-2xl" role="dialog" aria-label="Confirm sale">
           <p className="font-heading text-xl font-bold">{comp ? "Give as free pass?" : `Sell – paid by ${SALE_METHODS.find((m) => m.key === method)?.label}?`}</p>
-          <p className="mb-3 text-sm text-muted-foreground">Ticket scanned. Buyer details are optional.</p>
+          <p className="mb-3 text-sm text-muted-foreground">Ticket scanned. Select a promo if applicable, then enter buyer details.</p>
+          {!comp && promos.length ? (
+            <div className="mb-3 grid gap-2">
+              <p className="text-sm font-semibold">Promo code</p>
+              <button
+                type="button"
+                onClick={() => setPromoId(null)}
+                className={cn("flex items-center justify-between rounded-xl border p-3 text-left", promoId === null ? "border-brand bg-brand/10" : "border-slate-200")}
+              >
+                <span>No promo</span>
+                <span className="text-sm text-muted-foreground">Regular price</span>
+              </button>
+              {promos.map((promo) => (
+                <button
+                  key={promo.id}
+                  type="button"
+                  onClick={() => setPromoId(promo.id)}
+                  className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 text-left", promoId === promo.id ? "border-brand bg-brand/10" : "border-slate-200")}
+                >
+                  <span>
+                    <span className="block font-mono font-bold">{promo.code}</span>
+                    {promo.note ? <span className="block text-xs text-muted-foreground">{promo.note}</span> : null}
+                  </span>
+                  <span className="shrink-0 text-sm font-semibold">{discountLabel(promo.discount_type, promo.discount_value)}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div className="mb-3 grid grid-cols-2 gap-2">
             <Input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} placeholder="Buyer name" maxLength={80} />
             <Input value={buyerPhone} onChange={(e) => setBuyerPhone(phoneInput(e.target.value))} placeholder="0300 1234567" maxLength={16} type="tel" inputMode="tel" />

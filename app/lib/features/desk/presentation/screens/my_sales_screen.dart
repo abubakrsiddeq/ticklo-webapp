@@ -54,7 +54,7 @@ class MySalesScreen extends ConsumerWidget {
           final returned = list.where((t) => t.saleStatus == 'returned').length;
           final byMethod = <String, int>{};
           for (final t in sold) {
-            byMethod[t.method ?? 'cash'] = (byMethod[t.method ?? 'cash'] ?? 0) + t.pricePaisa;
+            byMethod[t.method ?? 'cash'] = (byMethod[t.method ?? 'cash'] ?? 0) + t.amountPaisa;
           }
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(stockProvider(eventId)),
@@ -139,7 +139,8 @@ class MySalesScreen extends ConsumerWidget {
                                     else if (t.saleStatus == 'returned')
                                       'Returned'
                                     else
-                                      '${gateSaleLabel(t.method ?? 'cash')} · ${formatPkr(t.pricePaisa)}',
+                                      '${gateSaleLabel(t.method ?? 'cash')} · ${formatPkr(t.amountPaisa)}',
+                                    if (t.promoCode != null) '${t.promoCode} · ${formatPkr(t.saleDiscountPaisa)} off',
                                     if (t.soldAt != null) formatShortDateTime(t.soldAt!),
                                   ].join(' · '),
                                   style: context.text.bodySmall,
