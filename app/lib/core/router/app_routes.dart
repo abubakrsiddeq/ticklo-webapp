@@ -109,20 +109,21 @@ abstract final class AppRoutes {
   static const orgEventItemPattern = '/org/:society/events/:event/:page/:item';
   static const orgEventSubPattern = '/org/:society/events/:event/:page/:item/:sub';
 
-  /// The app page for a website path an action redirected to (D-133).
+  /// The app page for a website path an action redirected to, or a link (D-133).
+  /// The website's `edit` page holds the tickets; `guide` is the overview.
   static String? fromWebPath(String? webPath) {
     if (webPath == null) return null;
     final uri = Uri.tryParse(webPath);
     if (uri == null || !uri.path.startsWith('/org/')) return null;
-    final parts = uri.pathSegments;
+    final parts = uri.pathSegments.where((x) => x.isNotEmpty).toList();
     if (parts.length >= 4 && parts[2] == 'events') {
-      final page = parts.length > 4 ? parts[4] : null;
-      final mapped = switch (page) {
-        null => null,
-        'edit' || 'details' => 'details',
-        _ => page,
+      final page = switch (parts.length > 4 ? parts[4] : null) {
+        null || 'guide' => null,
+        'edit' => 'tickets',
+        final p => p,
       };
-      return orgEvent(parts[1], parts[3], mapped);
+      final item = page != null && parts.length > 5 ? '/${parts[5]}' : '';
+      return orgEvent(parts[1], parts[3], page == null ? null : '$page$item');
     }
     if (parts.length >= 2) return orgHome(parts[1]);
     return organize;

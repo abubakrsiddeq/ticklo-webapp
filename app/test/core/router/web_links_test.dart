@@ -68,11 +68,19 @@ void main() {
     expect(parse('$host/org/new'), const AppPageLink(AppRoutes.registerSociety, needsLogin: true));
     expect(parse('$host/org/invitations'), const AppPageLink(AppRoutes.invitations, needsLogin: true));
     expect(parse('$host/org/an-nakhlah'), AppPageLink(AppRoutes.orgHome('an-nakhlah'), needsLogin: true));
+    // D-135: an event's pages
+    const ev = '/org/an-nakhlah/events/chai-bethak';
+    expect(parse('$host$ev'), const AppPageLink(ev, needsLogin: true));
+    expect(parse('$host$ev/payments?tab=approved'), const AppPageLink('$ev/payments', needsLogin: true));
+    expect(parse('$host$ev/edit'), const AppPageLink('$ev/tickets', needsLogin: true));
+    expect(parse('$host$ev/guide'), const AppPageLink(ev, needsLogin: true));
+    expect(parse('$host$ev/print/b1'), const AppPageLink('$ev/print/b1', needsLogin: true));
+    expect(parse('$host/org/an-nakhlah/events/new'), WebPageLink(Uri.parse('$host/org/an-nakhlah/events/new')));
+    expect(parse('$host/org/an-nakhlah/team'), WebPageLink(Uri.parse('$host/org/an-nakhlah/team')));
   });
 
   test('pages without an app screen open in the built-in browser, always https', () {
     for (final path in [
-      '/org/an-nakhlah/events/chai-bethak/payments',
       '/admin',
       '/invite/abc',
       '/privacy',

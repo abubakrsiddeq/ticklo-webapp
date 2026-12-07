@@ -144,15 +144,20 @@ WebLink? parseWebLink(Uri uri, {required Uri site}) {
       return AppPageLink(promote ? AppRoutes.promote(id) : AppRoutes.desk(id), needsLogin: true);
     case 'event-day' || 'scan' || 'sell':
       return const AppPageLink(AppRoutes.eventDay, needsLogin: true);
-    // Organizer screens (D-133): the Organize tab, register, invitations and a
-    // society's home. Deeper dashboard pages open in the built-in browser until
-    // their app screens exist (then: AppRoutes.fromWebPath).
+    // Organizer screens (D-133, D-135): the Organize tab, register, invitations,
+    // a society's home and its events (an event page without an app screen
+    // offers the website itself). New events and society settings open in the
+    // built-in browser until their app screens exist.
     case 'org':
       return switch (p) {
         ['org'] => const AppPageLink(AppRoutes.organize, needsLogin: true),
         ['org', 'new'] => const AppPageLink(AppRoutes.registerSociety, needsLogin: true),
         ['org', 'invitations'] => const AppPageLink(AppRoutes.invitations, needsLogin: true),
         ['org', final society] => AppPageLink(AppRoutes.orgHome(society), needsLogin: true),
+        ['org', _, 'events', final event, ...] when event != 'new' => AppPageLink(
+          AppRoutes.fromWebPath(uri.path)!,
+          needsLogin: true,
+        ),
         _ => WebPageLink(page),
       };
     case 'manage':
