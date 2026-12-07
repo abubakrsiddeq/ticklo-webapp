@@ -33,7 +33,11 @@ class FestivalSession {
     required this.attendeeUniversity,
     required this.questions,
     required this.memberRequired,
+    this.slug,
   });
+
+  /// Its page: `/e/<society>/<event>/s/<slug>`.
+  final String? slug;
 
   final String id;
   final String name;
@@ -90,6 +94,7 @@ class FestivalSession {
           ..sort((a, b) => a.place.compareTo(b.place));
     final form = row['form'];
     return FestivalSession(
+      slug: row['slug'] as String?,
       id: row['id'] as String,
       name: row['name'] as String,
       kind: row['kind'] as String? ?? 'other',

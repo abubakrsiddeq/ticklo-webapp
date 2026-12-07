@@ -2484,3 +2484,30 @@ website. No database change.
   Off / Optional / Required picker and the field sheet (fixed: the picker shrinks a little, Done
   has its own row). Unit tests cover the form builder rules, team size, ticket groups and
   session ticket names.
+
+## D-137 Share, event day setup and event actions in the app (owner request, 2026-12-08)
+
+- Follows D-136, designs 88 to 90 in `design/phase-c-d/`. All writes use the website's actions
+  (`scanners.assign`, `scanners.unassign`, `scanners.setSessions`, `events.duplicate`,
+  `events.moveToFestival`, `events.deleteDraft`, `events.cancel`). No database change.
+- **Share event** (design 88): pick the whole event or one of its sessions, copy the link, and a
+  WhatsApp message that changes with what is on sale (from price, free, sold out, registration
+  open, not started). The message and offer rules are a copy of `web/lib/share.ts`; WhatsApp gets
+  the title in bold, other apps the plain text. Facebook, LinkedIn, More apps, "Save QR image"
+  (the phone's share sheet, so it can be saved to Photos) and "Full screen stall" (a big QR for a
+  laptop or phone at a stall). Drafts say they can be shared after approval. The design's offer
+  chips became one chip that shows the current offer, because the message adapts by itself.
+- **Event day setup** (design 89): the gate link (entry only, green) and the desk link (sells
+  paper, amber, only when the event has paper tickets), each with a QR, Open (the app's own gate
+  and desk screens), the Roman Urdu WhatsApp message of `web/lib/event-day.ts` and the printable
+  1-page guide (website page). The links show while the gate window is open (live, until 6 hours
+  after the end), like the website. Gate volunteers: add from the team, limit to some doors, or
+  remove. Inviting new volunteers stays on the Team page until the team screen exists (M5).
+- **Event actions** (design 90): duplicate (opens the copy's details, because the date moves a
+  week), move into a festival (only before anyone booked, as on the website), delete a draft, and
+  cancel a live event (owner only). The design asks to type the event name to confirm, so the app
+  does that and sends the website's own confirm word; the reason goes to every ticket holder.
+- **Session links:** `FestivalSession` now reads the session `slug`, so a shared session opens
+  its own page (`/e/<society>/<event>/s/<slug>`).
+- **Tests:** smoke tests for the three screens on a 360-wide phone (one overflow fixed in the
+  action titles) and unit tests for the share offer, message and event day texts.

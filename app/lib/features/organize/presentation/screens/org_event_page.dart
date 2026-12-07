@@ -5,10 +5,13 @@ import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/t_app_bar.dart';
 import 'package:ticklo/features/organize/presentation/screens/attendee_detail_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/attendees_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/event_actions_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/event_day_setup_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/event_details_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_schedule_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payment_review_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payments_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/share_event_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/tickets_screen.dart';
 
 /// The page of an event at `/org/<society>/events/<event>/<page>[/<item>]`.
@@ -35,6 +38,9 @@ class OrgEventPage extends StatelessWidget {
       'details' => EventDetailsScreen.edit(society: s, event: e),
       'tickets' => TicketsScreen(society: s, event: e),
       'schedule' => OrgScheduleScreen(society: s, event: e, add: add),
+      'share' => ShareEventScreen(society: s, event: e),
+      'event-day' => EventDaySetupScreen(society: s, event: e),
+      'actions' => EventActionsScreen(society: s, event: e),
       _ => _OnWebsite(society: s, event: e, page: page),
     };
   }
