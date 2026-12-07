@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+
+import 'package:ticklo/core/utils/open_site.dart';
+import 'package:ticklo/core/widgets/message_view.dart';
+import 'package:ticklo/core/widgets/t_app_bar.dart';
+import 'package:ticklo/features/organize/presentation/screens/attendee_detail_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/attendees_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/payment_review_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/payments_screen.dart';
+
+/// The page of an event at `/org/<society>/events/<event>/<page>[/<item>]`.
+/// Pages without an app screen yet open the same page of the website in the
+/// built-in browser (D-134).
+class OrgEventPage extends StatelessWidget {
+  const OrgEventPage({super.key, required this.society, required this.event, required this.page, this.item});
+  final String society;
+  final String event;
+  final String page;
+  final String? item;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = society, e = event, i = item;
+    return switch (page) {
+      'payments' when i != null => PaymentReviewScreen(society: s, event: e, orderId: i),
+      'payments' => PaymentsScreen(society: s, event: e),
+      'attendees' when i != null => AttendeeDetailScreen(society: s, event: e, ticketId: i),
+      'attendees' => AttendeesScreen(society: s, event: e),
+      _ => _OnWebsite(society: s, event: e, page: page),
+    };
+  }
+}
+
+class _OnWebsite extends StatelessWidget {
+  const _OnWebsite({required this.society, required this.event, required this.page});
+  final String society;
+  final String event;
+  final String page;
+
+  static const _titles = {
+    'details': 'Details & poster',
+    'schedule': 'Schedule',
+    'tickets': 'Tickets',
+    'print': 'Paper tickets',
+    'ambassadors': 'Ambassadors',
+    'promo': 'Promo codes',
+    'event-day': 'Event day setup',
+    'share': 'Share event',
+    'report': 'Report',
+    'history': 'History',
+    'actions': 'Event actions',
+  };
+
+  /// The website page with the same job.
+  static const _webPage = {
+    'tickets': 'edit',
+    'promo': 'ambassadors',
+    'event-day': '',
+    'share': '',
+    'actions': '',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final web = _webPage[page] ?? page;
+    final path = '/org/$society/events/$event${web.isEmpty ? '' : '/$web'}';
+    return Scaffold(
+      appBar: TAppBar(title: _titles[page] ?? 'Event', center: true),
+      body: MessageView(
+        icon: Icons.open_in_browser,
+        title: 'Open this on the website',
+        body: 'This page is coming to the app. For now it opens the TickLO website inside the app.',
+        action: FilledButton(onPressed: () => openSite(path), child: const Text('Open')),
+      ),
+    );
+  }
+}

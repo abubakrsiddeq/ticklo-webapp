@@ -2403,3 +2403,42 @@ website. No database change.
   App Banner needs the App Store id.
 - **Not tested on a phone yet:** the empty-path entry for the bare domain, and that a Custom Tab the
   app opens on its own domain stays in the tab. Both need a check on a real Android phone.
+
+## D-135 Event screens for organizers in the app: overview, payments, attendees (owner request, 2026-12-08)
+
+- Follows D-133, designs 86, 87 and 91 to 96 in `design/phase-c-d/`.
+- **Inside an event** (`/org/<society>/events/<event>`): designs 86 (overview by stage) and 87
+  (menu) are one screen. On top, the event card (poster, status, date, venue, link to the public
+  page). Below it, one clear next step for the stage, ported from the website's overview: setup
+  (next missing step, or "Send for approval"), with TickLO, selling (payments to check, else
+  share), event day (gate and desk), ended (report), cancelled (reason). Then the live numbers
+  from `event_stats` (money online plus paper, check-ins, capacity, tickets by type) and the
+  per-session numbers. Last, every page of the event in groups: Setup, Sales, Event day, Report,
+  Actions. The stage chips at the top of design 86 only show the states in the design file, so
+  they are not in the app.
+- **Setup checklist:** `setupSteps` in `org_logic.dart` is a copy of `lib/queries/setup.ts`
+  (festival "no way in" sessions included). Unit tests cover both.
+- **Payments** (design 91): the same four tabs as the website, counts on the chips (head
+  requests), search by buyer, code, transaction ID or phone, "Start checking queue", and the list
+  refreshes every 45 seconds like the website. Possible duplicates have a red border.
+- **Payment review** (designs 92, 93): "1 of 6 to check" with previous and next. "Approve & next"
+  moves to the next order still to check, and the queue ends with "All checked". The screenshot
+  and student card come from `orders.proofUrls` (10-minute signed links) and are shown with
+  `Image.network`, so they stay in memory and are never saved on the phone. For a possible
+  duplicate, the buttons become "Reject duplicate" and "Approve anyway", and approving asks
+  again. Matching orders of another society are not readable (RLS), so the screen says only TickLO
+  can see them.
+- **Reject** (design 94): the website's quick reasons, each with a message the organizer can
+  edit, sent to `orders.reject`. The buyer gets it by email as before.
+- **Attendees** (designs 95, 96): every ticket, read 1000 rows at a time, with filters (checked
+  in, not in, online, paper) and the same search as the website. Export CSV makes the file on the
+  phone (the same escaping as `lib/csv.ts`) and hands it to the share sheet, so the website's
+  cookie-only export route is not needed. The detail page shows the ticket, contact, the custom
+  form answers, and "Check in manually" or "Undo gate check-in" (D-093) while the gate window is
+  open.
+- **Pages not in the app yet** (details, tickets, schedule, paper tickets, ambassadors, report,
+  history, event day setup, share, actions) open the same website page in the built-in browser
+  (D-134) until their screens are added.
+- **Tests:** widget smoke tests render the Organize home, Register a society, the event screen in
+  every stage, Payments, Payment review and Attendees on a 360-wide phone, so overflow mistakes
+  fail in `flutter test`. They found and fixed three overflows in the top bars.

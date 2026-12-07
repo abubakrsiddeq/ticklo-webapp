@@ -1,3 +1,4 @@
+import 'package:ticklo/features/organize/domain/event_stats.dart';
 import 'package:ticklo/features/organize/domain/org_event.dart';
 
 /// D-133: the organizer dashboard rules, the same as the website's
@@ -171,3 +172,131 @@ String greeting(DateTime now) {
   if (h >= 12 && h < 17) return 'Good afternoon';
   return 'Good evening';
 }
+
+/// A ticket type as the setup checklist sees it.
+typedef SetupType = ({String id, int pricePaisa, bool allSessions, bool forRegistration});
+
+/// A session as the setup checklist sees it.
+typedef SetupSession = ({String id, String kind, bool passAccess});
+
+String _n(int n, String one, [String? many]) => '$n ${n == 1 ? one : (many ?? '${one}s')}';
+
+/// FES-15 (D-045, D-087): the steps to get a draft live, the same as the
+/// website's lib/queries/setup.ts. [opened] are the sessions that a
+/// one-session ticket opens (ticket_type_sessions).
+List<SetupStep> setupSteps({
+  required String format,
+  required String status,
+  required List<SetupType> types,
+  required List<SetupSession> sessions,
+  required int accounts,
+  required Set<String> opened,
+}) {
+  final tickets = types.where((t) => !t.forRegistration).toList();
+  final passes = tickets.where((t) => t.allSessions).length;
+  final sessionTickets = tickets.length - passes;
+  final comps = sessions.where((s) => s.kind == 'competition').length;
+  final others = sessions.length - comps;
+  final paid = types.any((t) => t.pricePaisa > 0);
+  final noWayIn = sessions
+      .where((s) => s.kind != 'competition' && !opened.contains(s.id) && !(s.passAccess && passes > 0))
+      .length;
+  final submitted = status == 'pending_review' || status == 'published';
+
+  const details = SetupStep(
+    key: 'details',
+    label: 'Event details',
+    detail: 'Name, dates, venue, poster',
+    done: true,
+    page: 'details',
+  );
+  final payment = SetupStep(
+    key: 'payment',
+    label: 'Payment accounts',
+    detail: !paid
+        ? 'Not needed, everything is free so far'
+        : accounts > 0
+        ? '${_n(accounts, 'account')} shown to buyers'
+        : 'Choose where buyers send money',
+    done: !paid || accounts > 0,
+    page: 'tickets',
+  );
+  final submit = SetupStep(
+    key: 'submit',
+    label: 'Send for approval',
+    detail: status == 'pending_review'
+        ? 'Waiting for TickLO'
+        : status == 'rejected'
+        ? 'Fix it and send again'
+        : 'TickLO checks every event before it goes live',
+    done: submitted,
+    page: 'tickets',
+  );
+
+  if (format == 'festival') {
+    return [
+      details,
+      SetupStep(
+        key: 'sessions',
+        label: 'Sessions',
+        detail: sessions.isNotEmpty
+            ? '$others sessions${comps > 0 ? ' + $comps competitions' : ''}'
+            : 'Add workshops, competitions, nights, talks',
+        done: sessions.isNotEmpty,
+        page: 'schedule',
+      ),
+      SetupStep(
+        key: 'tickets',
+        label: 'Passes & tickets',
+        detail: noWayIn > 0
+            ? '${_n(noWayIn, 'session')} with no way in yet'
+            : tickets.isNotEmpty
+            ? '${_n(passes, 'pass', 'passes')}, ${_n(sessionTickets, 'ticket')} for one event'
+            : "Set a price in each session's form, or add a pass",
+        done: (tickets.isNotEmpty && noWayIn == 0) || (comps > 0 && others == 0),
+        page: noWayIn > 0 ? 'schedule' : 'tickets',
+      ),
+      payment,
+      submit,
+    ];
+  }
+  if (format == 'competition') {
+    return [
+      details,
+      SetupStep(
+        key: 'competition',
+        label: 'Competition setup',
+        detail: comps > 0
+            ? '${_n(comps, 'competition')} taking registrations'
+            : 'Team size, entry fee, max teams, shortlisting',
+        done: comps > 0,
+        page: 'schedule',
+      ),
+      SetupStep(
+        key: 'tickets',
+        label: 'Audience tickets',
+        detail: tickets.isNotEmpty ? _n(tickets.length, 'ticket type') : 'Only if spectators need a ticket',
+        done: tickets.isNotEmpty,
+        optional: true,
+        page: 'tickets',
+      ),
+      payment,
+      submit,
+    ];
+  }
+  return [
+    details,
+    SetupStep(
+      key: 'tickets',
+      label: 'Ticket types',
+      detail: tickets.isNotEmpty ? _n(tickets.length, 'ticket type') : 'e.g. General, VIP, Student',
+      done: tickets.isNotEmpty,
+      page: 'tickets',
+    ),
+    payment,
+    submit,
+  ];
+}
+
+/// The Tickets page's name (ticketsTabLabel on the website).
+String ticketsLabel(String format) => format == 'festival' ? 'Passes & tickets' : 'Tickets';

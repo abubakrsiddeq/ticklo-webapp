@@ -15,6 +15,10 @@ class OrgEvent {
     this.pending = 0,
     this.sold = 0,
     this.setup = const SetupCounts(),
+    this.venue,
+    this.cancelledAt,
+    this.cancelReason,
+    this.ticketForm,
   });
 
   final String id;
@@ -40,6 +44,14 @@ class OrgEvent {
   final int sold;
   final SetupCounts setup;
 
+  /// Only on the event's own screens ([hubSelect]).
+  final String? venue;
+  final DateTime? cancelledAt;
+  final String? cancelReason;
+
+  /// The ticket form (`{ member: [...] }`), for showing buyers' answers.
+  final Object? ticketForm;
+
   bool get isDraft => status == 'draft' || status == 'rejected';
   bool get isLive => status == 'published';
   bool get isFestival => format == 'festival';
@@ -47,6 +59,7 @@ class OrgEvent {
 
   static const select =
       'id, slug, name, status, format, starts_at, ends_at, visibility, capacity, review_note, poster_url';
+  static const hubSelect = '$select, venue, cancelled_at, cancel_reason, ticket_form';
 
   factory OrgEvent.fromRow(Map<String, dynamic> r, {int pending = 0, int sold = 0, SetupCounts? setup}) => OrgEvent(
     id: r['id'] as String,
@@ -63,6 +76,10 @@ class OrgEvent {
     pending: pending,
     sold: sold,
     setup: setup ?? const SetupCounts(),
+    venue: r['venue'] as String?,
+    cancelledAt: r['cancelled_at'] is String ? DateTime.parse(r['cancelled_at'] as String) : null,
+    cancelReason: r['cancel_reason'] as String?,
+    ticketForm: r['ticket_form'],
   );
 }
 

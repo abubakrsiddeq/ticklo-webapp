@@ -39,7 +39,9 @@ import 'package:ticklo/features/events/presentation/screens/societies_screen.dar
 import 'package:ticklo/features/events/presentation/screens/society_screen.dart';
 import 'package:ticklo/features/manage/presentation/screens/manage_session_screen.dart';
 import 'package:ticklo/features/manage/presentation/screens/my_sessions_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/event_hub_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/invitations_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/org_event_page.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_home_view.dart';
 import 'package:ticklo/features/organize/presentation/screens/organize_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/register_society_screen.dart';
@@ -200,6 +202,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.orgHomePattern,
         builder: (_, state) => OrgHomeView(slug: state.pathParameters['society']!),
+      ),
+      GoRoute(
+        path: AppRoutes.orgEventPattern,
+        builder: (_, state) =>
+            EventHubScreen(society: state.pathParameters['society']!, event: state.pathParameters['event']!),
+      ),
+      GoRoute(
+        path: AppRoutes.orgEventPagePattern,
+        builder: (_, state) => OrgEventPage(
+          society: state.pathParameters['society']!,
+          event: state.pathParameters['event']!,
+          page: state.pathParameters['page']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.orgEventItemPattern,
+        builder: (_, state) => OrgEventPage(
+          society: state.pathParameters['society']!,
+          event: state.pathParameters['event']!,
+          page: state.pathParameters['page']!,
+          item: state.pathParameters['item'],
+        ),
       ),
       GoRoute(path: AppRoutes.intro, builder: (_, _) => const IntroScreen()),
       GoRoute(

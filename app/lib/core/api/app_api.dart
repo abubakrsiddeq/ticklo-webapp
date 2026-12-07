@@ -18,6 +18,7 @@ class ApiResult {
     this.fieldErrors = const {},
     this.code,
     this.redirect,
+    this.message,
   });
 
   final bool ok;
@@ -29,6 +30,9 @@ class ApiResult {
   /// D-133: the website page the action would have gone to next (e.g. the new event).
   final String? redirect;
 
+  /// D-133: the action's own success line ("Approved, tickets sent.").
+  final String? message;
+
   factory ApiResult.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) return const ApiResult(ok: false, error: 'Unexpected answer from TickLO.');
     final fe = json['fieldErrors'];
@@ -38,6 +42,7 @@ class ApiResult {
       error: json['error'] as String?,
       code: json['code'] as String?,
       redirect: json['redirect'] as String?,
+      message: json['message'] as String?,
       fieldErrors: fe is Map ? {for (final e in fe.entries) '${e.key}': '${e.value}'} : const {},
     );
   }

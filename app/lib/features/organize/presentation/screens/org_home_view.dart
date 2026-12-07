@@ -44,11 +44,15 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
       ..invalidate(orgHomeProvider(widget.slug))
       ..invalidate(myInvitesProvider)
       ..invalidate(myTransfersProvider);
-    await ref.read(orgHomeProvider(widget.slug).future).catchError((Object _) => const OrgHome(
-      org: Org(id: '', slug: '', name: '', status: '', role: ''),
-      events: [],
-      glance: Glance(),
-    ));
+    await ref
+        .read(orgHomeProvider(widget.slug).future)
+        .catchError(
+          (Object _) => const OrgHome(
+            org: Org(id: '', slug: '', name: '', status: '', role: ''),
+            events: [],
+            glance: Glance(),
+          ),
+        );
   }
 
   void _openTask(DashboardTask t) {
@@ -61,7 +65,7 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
       TaskKind.draft => switch (t.place) {
         SetupPlace.schedule => 'schedule',
         SetupPlace.tickets => 'tickets',
-        SetupPlace.accounts => 'details',
+        SetupPlace.accounts => 'tickets',
         null => null,
       },
     };
@@ -101,7 +105,9 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
               inTab: widget.inTab,
               canCreate: data != null && !data.org.isSuspended && !data.org.isRejected,
             ),
-            Expanded(child: RefreshIndicator(onRefresh: _refresh, child: body)),
+            Expanded(
+              child: RefreshIndicator(onRefresh: _refresh, child: body),
+            ),
           ],
         ),
       ),
@@ -120,10 +126,7 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
       children: [
-        Text(
-          '${greeting(now)}${firstName == null ? '' : ', $firstName'}',
-          style: context.text.headlineMedium,
-        ),
+        Text('${greeting(now)}${firstName == null ? '' : ', $firstName'}', style: context.text.headlineMedium),
         const SizedBox(height: 16),
         const InvitationsBanner(),
         if (!org.isApproved) ...[OrgStatusCard(org: org, onChanged: _refresh), const SizedBox(height: 18)],
@@ -164,7 +167,10 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
           Text('To-do list', style: context.text.titleLarge),
           const SizedBox(height: 10),
           for (final (i, t) in tasks.indexed) ...[
-            Appear(index: i, child: TaskCard(task: t, onTap: () => _openTask(t))),
+            Appear(
+              index: i,
+              child: TaskCard(task: t, onTap: () => _openTask(t)),
+            ),
             const SizedBox(height: 10),
           ],
           const SizedBox(height: 12),
@@ -194,7 +200,9 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
                 Text('No events yet', style: context.text.titleMedium),
                 const SizedBox(height: 4),
                 Text(
-                  org.isSuspended ? 'This society cannot create events right now.' : 'Create your first event in about 5 minutes.',
+                  org.isSuspended
+                      ? 'This society cannot create events right now.'
+                      : 'Create your first event in about 5 minutes.',
                   textAlign: TextAlign.center,
                   style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
                 ),
@@ -210,11 +218,7 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
           )
         else ...[
           SegmentedTabs(
-            labels: [
-              'Live & upcoming',
-              'Drafts (${split.drafts.length})',
-              'Past (${split.past.length})',
-            ],
+            labels: ['Live & upcoming', 'Drafts (${split.drafts.length})', 'Past (${split.past.length})'],
             selected: _list,
             onChanged: (i) {
               HapticFeedback.selectionClick();
@@ -267,35 +271,46 @@ class _TopBar extends ConsumerWidget {
             CircleIconButton(icon: Icons.arrow_back, tooltip: 'Back', onPressed: () => context.pop()),
             const SizedBox(width: 10),
           ],
-          Flexible(
-            child: Material(
-              color: context.tokens.surfaceLow,
-              shape: StadiumBorder(side: BorderSide(color: context.colors.outlineVariant)),
-              child: InkWell(
-                customBorder: const StadiumBorder(),
-                onTap: () => showSocietySwitcher(context, current: slug),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Avatar(name: name, url: org?.logoUrl, size: 28, square: true),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleSmall),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
-                    ],
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Material(
+                color: context.tokens.surfaceLow,
+                shape: StadiumBorder(side: BorderSide(color: context.colors.outlineVariant)),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => showSocietySwitcher(context, current: slug),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Avatar(name: name, url: org?.logoUrl, size: 28, square: true),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.text.titleSmall,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 10),
           if (canCreate)
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
               onPressed: () => context.push(AppRoutes.newEvent(slug)),
               icon: const Icon(Icons.add, size: 18),
               label: const Text('New event'),
@@ -341,7 +356,9 @@ class _HowItWorks extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 15,
-                  backgroundColor: i < current ? t.successContainer : (i == current ? context.colors.primary : t.surfaceLow),
+                  backgroundColor: i < current
+                      ? t.successContainer
+                      : (i == current ? context.colors.primary : t.surfaceLow),
                   child: i < current
                       ? Icon(Icons.check, size: 16, color: t.success)
                       : Text(
@@ -388,4 +405,3 @@ class _HowItWorks extends StatelessWidget {
     );
   }
 }
-
