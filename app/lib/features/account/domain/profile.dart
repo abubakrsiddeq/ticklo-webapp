@@ -10,6 +10,7 @@ class Profile {
     required this.university,
     required this.avatarUrl,
     required this.deletionRequestedAt,
+    this.isAdmin = false,
   });
 
   final String id;
@@ -19,6 +20,9 @@ class Profile {
   final University? university;
   final String? avatarUrl;
   final DateTime? deletionRequestedAt;
+
+  /// D-133: TickLO team member (opens the admin screens; every admin action is checked on the server).
+  final bool isAdmin;
 
   String get displayName => fullName?.trim().isNotEmpty == true ? fullName!.trim() : (email ?? 'TickLO user');
   String get firstName => displayName.split(' ').first;
@@ -37,6 +41,7 @@ class Profile {
       university: uni is Map<String, dynamic> ? University.fromJson(uni) : null,
       avatarUrl: json['avatar_url'] as String?,
       deletionRequestedAt: deletion is String ? DateTime.parse(deletion) : null,
+      isAdmin: json['is_admin'] == true,
     );
   }
 }

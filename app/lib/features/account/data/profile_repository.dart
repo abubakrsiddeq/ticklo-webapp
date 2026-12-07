@@ -19,7 +19,7 @@ class ProfileRepository {
     final row = await _db
         .from('profiles')
         .select(
-          'id, email, full_name, phone, university_id, avatar_url, deletion_requested_at, '
+          'id, email, full_name, phone, university_id, avatar_url, deletion_requested_at, is_admin, '
           'universities!profiles_university_id_fkey ( id, name, short_name, city )',
         )
         .eq('id', userId)

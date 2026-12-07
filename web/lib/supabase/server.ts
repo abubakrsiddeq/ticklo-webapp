@@ -3,6 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { requirePublicEnv } from "@/lib/env";
 import type { Database } from "@/lib/database.types";
+import { appAccessToken } from "@/lib/supabase/app-token";
+import { createBearerClient } from "@/lib/supabase/bearer";
 
 /**
  * Supabase client for Server Components, Server Actions and Route Handlers.
@@ -12,6 +14,13 @@ import type { Database } from "@/lib/database.types";
 export async function createClient() {
   // Read cookies first: this marks the route as dynamic (rendered per request).
   const cookieStore = await cookies();
+  // D-133: an app request through /api/app/action acts as the app user (Bearer token).
+  const appToken = appAccessToken();
+  if (appToken) return createBearerClient(appToken) as unknown as ReturnType<typeof cookieClient>;
+  return cookieClient(cookieStore);
+}
+
+function cookieClient(cookieStore: Awaited<ReturnType<typeof cookies>>) {
   const { supabaseUrl, supabaseAnonKey } = requirePublicEnv();
   return createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
     cookies: {

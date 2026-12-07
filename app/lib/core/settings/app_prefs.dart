@@ -20,6 +20,10 @@ class AppPrefs {
   String? get lastJob => _prefs.getString('ticklo_last_job');
   Future<void> setLastJob(String job) => _prefs.setString('ticklo_last_job', job);
 
+  /// D-133: the society last opened on Organize (its slug).
+  String? get lastOrg => _prefs.getString('ticklo_last_org');
+  Future<void> setLastOrg(String slug) => _prefs.setString('ticklo_last_org', slug);
+
   /// D-132: ambassador code from a ?ref= link opened in the app, kept for 7 days
   /// per event (last link wins), like the website's `tl_ref_<event>` cookie. A code is
   /// public (the ambassador shares it), so SharedPreferences is fine.

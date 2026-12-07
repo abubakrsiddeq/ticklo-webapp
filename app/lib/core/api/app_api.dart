@@ -11,13 +11,23 @@ import 'package:ticklo/core/supabase/supabase_provider.dart';
 
 /// The answer from a /api/app route: the website's ActionResult shape.
 class ApiResult {
-  const ApiResult({required this.ok, this.data, this.error, this.fieldErrors = const {}, this.code});
+  const ApiResult({
+    required this.ok,
+    this.data,
+    this.error,
+    this.fieldErrors = const {},
+    this.code,
+    this.redirect,
+  });
 
   final bool ok;
   final Object? data;
   final String? error;
   final Map<String, String> fieldErrors;
   final String? code;
+
+  /// D-133: the website page the action would have gone to next (e.g. the new event).
+  final String? redirect;
 
   factory ApiResult.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) return const ApiResult(ok: false, error: 'Unexpected answer from TickLO.');
@@ -27,6 +37,7 @@ class ApiResult {
       data: json['data'],
       error: json['error'] as String?,
       code: json['code'] as String?,
+      redirect: json['redirect'] as String?,
       fieldErrors: fe is Map ? {for (final e in fe.entries) '${e.key}': '${e.value}'} : const {},
     );
   }

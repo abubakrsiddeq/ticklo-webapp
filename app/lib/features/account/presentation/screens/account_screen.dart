@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
@@ -16,8 +15,8 @@ import 'package:ticklo/features/account/data/profile_repository.dart';
 import 'package:ticklo/features/account/presentation/widgets/menu_list.dart';
 import 'package:ticklo/features/ambassador/data/ambassador_repository.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
+import 'package:ticklo/features/organize/data/organize_repository.dart';
 import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Profile tab: who I am, my roles (gate volunteer, society teams, student)
 /// and everything about my account.
@@ -32,6 +31,8 @@ class AccountScreen extends ConsumerWidget {
     final scan = ref.watch(scanEventsProvider).value ?? const [];
     final teams = ref.watch(membershipsProvider).value ?? const [];
     final ambassador = ref.watch(myAmbassadorEventsProvider).value ?? const [];
+    final invites =
+        (ref.watch(myInvitesProvider).value?.length ?? 0) + (ref.watch(myTransfersProvider).value?.length ?? 0);
     final roles = scan.length + teams.length + 1;
     final name = profile?.displayName ?? (user.userMetadata?['full_name'] as String? ?? user.email ?? '');
 
@@ -230,19 +231,25 @@ class AccountScreen extends ConsumerWidget {
                     label: 'Your society teams',
                     onTap: () => context.push(AppRoutes.societyTeams),
                   ),
-                  MenuItem(
-                    icon: Icons.add_business_outlined,
-                    label: 'Register a society',
-                    trailing: const Icon(Icons.open_in_new, size: 18),
-                    onTap: () => launchUrl(Env.site('/org/new'), mode: LaunchMode.externalApplication),
-                  ),
+                  // D-133: organizer screens are native now.
                   if (teams.any((m) => m.role != 'scanner'))
                     MenuItem(
-                      icon: Icons.dashboard_outlined,
-                      label: 'Organizer dashboard',
-                      trailing: const Icon(Icons.open_in_new, size: 18),
-                      onTap: () => launchUrl(Env.site('/org'), mode: LaunchMode.externalApplication),
+                      icon: Icons.dashboard_customize_outlined,
+                      label: 'Organize',
+                      onTap: () => context.go(AppRoutes.organize),
+                    )
+                  else
+                    MenuItem(
+                      icon: Icons.add_business_outlined,
+                      label: 'Register a society',
+                      onTap: () => context.push(AppRoutes.registerSociety),
                     ),
+                  MenuItem(
+                    icon: Icons.mark_email_unread_outlined,
+                    label: 'Invitations',
+                    trailing: invites == 0 ? null : Pill('$invites', tone: PillTone.warning, dense: true),
+                    onTap: () => context.push(AppRoutes.invitations),
+                  ),
                   MenuItem(
                     icon: Icons.qr_code_scanner_rounded,
                     label: 'Event day',

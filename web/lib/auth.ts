@@ -3,6 +3,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { appAccessToken } from "@/lib/supabase/app-token";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { Enums, Tables } from "@/lib/database.types";
 
@@ -28,7 +29,9 @@ export const getSession = cache(async (): Promise<{ id: string; email: string } 
   await cookies(); // always per-request, even when env vars are missing at build time
   if (!isSupabaseConfigured) return null;
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
+  // D-133: the app's access token is verified the same way as the cookie session.
+  const appToken = appAccessToken();
+  const { data, error } = appToken ? await supabase.auth.getClaims(appToken) : await supabase.auth.getClaims();
   const sub = data?.claims?.sub;
   if (error || !sub) return null;
   return { id: sub, email: typeof data.claims.email === "string" ? data.claims.email : "" };

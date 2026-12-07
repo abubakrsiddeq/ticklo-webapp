@@ -39,6 +39,10 @@ import 'package:ticklo/features/events/presentation/screens/societies_screen.dar
 import 'package:ticklo/features/events/presentation/screens/society_screen.dart';
 import 'package:ticklo/features/manage/presentation/screens/manage_session_screen.dart';
 import 'package:ticklo/features/manage/presentation/screens/my_sessions_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/invitations_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/org_home_view.dart';
+import 'package:ticklo/features/organize/presentation/screens/organize_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/register_society_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/door_picker_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/event_day_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/job_guide_screen.dart';
@@ -68,6 +72,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: AppRoutes.societiesTab, builder: (_, _) => const SocietiesScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.organize, builder: (_, _) => const OrganizeScreen())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: AppRoutes.account, builder: (_, _) => const AccountScreen())],
@@ -186,6 +193,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.societyPattern,
         builder: (_, state) => SocietyScreen(idOrSlug: state.pathParameters['id']!),
+      ),
+      // Organize (D-133): fixed paths first, then the society pages.
+      GoRoute(path: AppRoutes.registerSociety, builder: (_, _) => const RegisterSocietyScreen()),
+      GoRoute(path: AppRoutes.invitations, builder: (_, _) => const InvitationsScreen()),
+      GoRoute(
+        path: AppRoutes.orgHomePattern,
+        builder: (_, state) => OrgHomeView(slug: state.pathParameters['society']!),
       ),
       GoRoute(path: AppRoutes.intro, builder: (_, _) => const IntroScreen()),
       GoRoute(

@@ -2333,3 +2333,32 @@ website. No database change.
 - **To make it live:** deploy the website, check both files at their public URLs, and ship a new
   app build. iOS also needs "Associated Domains" on the App ID in the Apple Developer portal
   (automatic signing in Xcode turns it on).
+
+## D-133 Organizer screens in the app, through the website's own actions (owner request, 2026-12-08)
+
+- The owner placed Stitch designs for phase C (society organizers) and phase D (TickLO admin,
+  notifications, system screens) in `design/phase-c-d/` (screens 74 to 125) and asked for the app
+  to follow them, without changing anything for website users.
+- **One bridge for every write:** `POST /api/app/action` with `{ name, args }` (or multipart with
+  `$name`, `$args`, `$form` for forms with files). It runs the exact website server action listed
+  in `web/lib/api/app-actions.ts`, so validation, emails, audit rows, rate limits and permission
+  checks are the same code the website runs. Only listed names run; at most 6 arguments; 1 MB JSON;
+  300 calls a minute per user.
+- **How the action sees the app user:** the route checks the Bearer token (`withAppUser`) and runs
+  the action inside `runAsAppUser(token, ...)` (AsyncLocalStorage). Only inside that context do
+  `createClient()` and `getSession()` use the token instead of cookies. Website requests never
+  enter the context, so they behave exactly as before. React `cache()` has no request store in a
+  route handler and does not share results between calls, so one user never sees another's data.
+- **Redirects and "not found"** thrown by an action come back as data (`{ ok: true, redirect }`,
+  `not_found`) so the app can open the matching screen (`AppRoutes.fromWebPath`).
+- **Reads stay direct:** the app reads organizer data from Supabase with the user's own session,
+  under the same row level security as the website (no new policies, no migrations).
+- **Organize tab:** shows only for people on a society team (Owner or Member), between Societies
+  and Profile. It opens the society used last (remembered on the phone), with a switcher, at a
+  glance numbers (after a first live event), the to-do list ported from `lib/org-nav.ts`, and the
+  society's events. People without a society see "How TickLO works" and Register a society.
+- **Native now:** Register a society (3 steps, same fields and files as the website), the society
+  review states (waiting, sent back with "Send again", suspended), and Invitations (team invites
+  and owner hand-overs). Profile links to them instead of the website.
+- **The website must be deployed** before these app screens can save anything; until then the app
+  shows "This needs a TickLO website update."

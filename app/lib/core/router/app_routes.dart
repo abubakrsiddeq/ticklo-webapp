@@ -87,6 +87,54 @@ abstract final class AppRoutes {
   static const shareKitPattern = '/ambassador/:eventId/share';
   static String shareKit(String eventId) => '/ambassador/$eventId/share';
 
+  // Organize: society organizers (D-133). Paths follow the website's /org/... so
+  // the page an action sends the website to can be opened in the app too.
+  static const organize = '/organize';
+  static const registerSociety = '/org/new';
+  static const invitations = '/org/invitations';
+  static const orgHomePattern = '/org/:society';
+  static String orgHome(String society) => '/org/$society';
+
+  /// Society pages: team, accounts, profile, history.
+  static const orgPagePattern = '/org/:society/:page';
+  static String orgPage(String society, String page) => '/org/$society/$page';
+  static const newEventPattern = '/org/:society/events/new';
+  static String newEvent(String society) => '/org/$society/events/new';
+  static const orgEventPattern = '/org/:society/events/:event';
+
+  /// An event's page; [page] e.g. `payments`, `attendees/<ticket id>`.
+  static String orgEvent(String society, String event, [String? page]) =>
+      '/org/$society/events/$event${page == null ? '' : '/$page'}';
+  static const orgEventPagePattern = '/org/:society/events/:event/:page';
+  static const orgEventItemPattern = '/org/:society/events/:event/:page/:item';
+  static const orgEventSubPattern = '/org/:society/events/:event/:page/:item/:sub';
+
+  /// The app page for a website path an action redirected to (D-133).
+  static String? fromWebPath(String? webPath) {
+    if (webPath == null) return null;
+    final uri = Uri.tryParse(webPath);
+    if (uri == null || !uri.path.startsWith('/org/')) return null;
+    final parts = uri.pathSegments;
+    if (parts.length >= 4 && parts[2] == 'events') {
+      final page = parts.length > 4 ? parts[4] : null;
+      final mapped = switch (page) {
+        null => null,
+        'edit' || 'details' => 'details',
+        _ => page,
+      };
+      return orgEvent(parts[1], parts[3], mapped);
+    }
+    if (parts.length >= 2) return orgHome(parts[1]);
+    return organize;
+  }
+
+  // TickLO admin (D-133)
+  static const admin = '/admin';
+  static const adminPagePattern = '/admin/:page';
+  static String adminPage(String page) => '/admin/$page';
+  static const adminItemPattern = '/admin/:page/:id';
+  static String adminItem(String page, String id) => '/admin/$page/$id';
+
   static const login = '/login';
   static const signup = '/signup';
 
