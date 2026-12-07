@@ -167,6 +167,17 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-08: every TickLO link opens in the app (D-134)
+
+- Any page of the website opens in the app when it is installed (iOS: every path; Android: the
+  home page and every top-level page). Login, password reset and email confirmation links stay in
+  the browser. Pages without an app screen open in the app's built-in browser.
+- Website: "Open in the TickLO app" bar on Android phones (opens the app, or Google Play).
+- How to test (after deploy + new app build): tap `https://ticklo.bkrtechsolutions.com`,
+  `/events`, `/me/tickets` and an event link on WhatsApp; each opens the app. In Chrome on Android
+  the bar shows on the home page; Open goes to the app. Website Google login and a password reset
+  email still finish in the browser.
+
 ## Change 2026-12-05: links open in the app (D-132)
 
 - `https://ticklo.bkrtechsolutions.com/e/...` and `/s/...` links open in the TickLO app when it is

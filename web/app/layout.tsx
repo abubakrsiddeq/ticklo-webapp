@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ServiceWorkerRegister } from "@/components/sw-register";
+import { OpenInAppBar } from "@/components/open-in-app";
 import { isSupabaseConfigured, publicEnv } from "@/lib/env";
 import { COMPANY, CONTACT, SITE_NAME, SOCIAL } from "@/lib/site";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, OG_IMAGE } from "@/lib/seo";
@@ -82,6 +83,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${grotesk.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ORG_JSON_LD }} />
+        {/* D-134: Android phones that opened the website instead of the app */}
+        <OpenInAppBar />
         <TooltipProvider>{isSupabaseConfigured ? children : <SetupNotice />}</TooltipProvider>
         <Toaster />
         <ServiceWorkerRegister />

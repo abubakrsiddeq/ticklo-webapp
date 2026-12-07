@@ -1,5 +1,5 @@
 /**
- * D-132: event and society links open in the TickLO app when it is installed
+ * D-132, D-134: links to this site open in the TickLO app when it is installed
  * (Android App Links, iOS Universal Links), and in the browser when it is not.
  * The phone downloads the two files below from /.well-known/ to check that this
  * site and the app belong together. Only public values live here.
@@ -20,12 +20,60 @@ export const ANDROID_CERT_SHA256 = [
 ] as const;
 
 /**
- * Paths the app opens. Everything else (checkout, login, email links, dashboards,
- * the web scanner, invites) stays on the website. Keep in step with the intent
- * filter in app/android/app/src/main/AndroidManifest.xml and
- * app/lib/core/router/web_links.dart.
+ * D-134: every page of the site opens in the app, except these. They finish a
+ * login or an email link inside the browser (the PKCE verifier and the session
+ * cookie live there), or are files and APIs, not pages.
  */
-export const APP_PATHS = ["/e/*", "/s/*"] as const;
+export const WEB_ONLY_PATHS = ["/auth/*", "/reset-password*", "/confirm-email*", "/api/*", "/.well-known/*", "/_next/*", "/brand/*", "/icons/*"] as const;
+
+/**
+ * Android cannot leave paths out, so its intent filter lists every page instead:
+ * the home page ("/") plus these prefixes. A new top-level page on the website
+ * needs a line here and in app/android/app/src/main/AndroidManifest.xml (a unit
+ * test checks the two match) and a mapping in app/lib/core/router/web_links.dart.
+ */
+export const ANDROID_PATH_PREFIXES = [
+  "/e/",
+  "/events",
+  "/event-day",
+  "/s/",
+  "/societies",
+  "/me",
+  "/checkout",
+  "/login",
+  "/signup",
+  "/scan",
+  "/sell",
+  "/manage",
+  "/org",
+  "/admin",
+  "/invite",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/account-deletion",
+  "/not-allowed",
+  "/offline",
+] as const;
+
+/** Attendee pages the app shows with its own screens: where the website offers "Open in the TickLO app". */
+export const NATIVE_APP_PATHS = ["/", "/events", "/e/", "/s/", "/societies", "/me", "/checkout"] as const;
+
+/** True when the "Open in the app" bar makes sense on this page. */
+export const isNativeAppPath = (pathname: string) =>
+  NATIVE_APP_PATHS.some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`)));
+
+export const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
+
+/**
+ * Android "open in app" link for a page of this site: opens the TickLO app when it
+ * is installed (even before Android has checked assetlinks.json), Google Play when not.
+ */
+export function androidIntentUrl(host: string, pathAndQuery: string): string {
+  const path = pathAndQuery.startsWith("/") ? pathAndQuery : `/${pathAndQuery}`;
+  return `intent://${host}${path}#Intent;scheme=https;package=${ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
+}
 
 /** /.well-known/assetlinks.json */
 export function assetLinks() {
@@ -41,7 +89,13 @@ export function assetLinks() {
 export function appleAppSiteAssociation() {
   return {
     applinks: {
-      details: [{ appIDs: [IOS_APP_ID], components: APP_PATHS.map((path) => ({ "/": path })) }],
+      details: [
+        {
+          appIDs: [IOS_APP_ID],
+          // Read in order: the web-only paths first, then everything else.
+          components: [...WEB_ONLY_PATHS.map((path) => ({ "/": path, exclude: true })), { "/": "*" }],
+        },
+      ],
     },
   };
 }

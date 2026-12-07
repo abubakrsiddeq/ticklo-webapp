@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/settings/app_prefs.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
+import 'package:ticklo/core/utils/open_site.dart';
 import 'package:ticklo/core/utils/pk_formats.dart';
 import 'package:ticklo/core/utils/validators.dart';
 import 'package:ticklo/core/widgets/bottom_action_bar.dart';
@@ -32,7 +32,6 @@ import 'package:ticklo/features/booking/presentation/widgets/form_field_input.da
 import 'package:ticklo/features/booking/presentation/widgets/quantity_stepper.dart';
 import 'package:ticklo/features/events/domain/session_summary.dart';
 import 'package:ticklo/features/tickets/presentation/tickets_providers.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Booking in three steps (D-105, D-111): choose tickets, details for each
 /// ticket, review and hold. Prices here are a preview; Postgres decides.
@@ -209,7 +208,7 @@ class _BookingState extends ConsumerState<_Booking> {
               : e.closedReason(now),
           action: webOnly != null
               ? FilledButton.icon(
-                  onPressed: () => launchUrl(Env.site(e.webPath), mode: LaunchMode.externalApplication),
+                  onPressed: () => openSite(e.webPath),
                   icon: const Icon(Icons.open_in_new),
                   label: const Text('Open the TickLO website'),
                 )

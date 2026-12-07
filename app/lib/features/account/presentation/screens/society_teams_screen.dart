@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/core/utils/open_site.dart';
 import 'package:ticklo/core/widgets/avatar.dart';
 import 'package:ticklo/core/widgets/info_banner.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
@@ -11,7 +11,6 @@ import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/account/data/account_repository.dart';
 import 'package:ticklo/features/events/data/event_page_repository.dart';
 import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// D-093 Your society teams: my role in each society, and Leave (an Owner
 /// hands the society over first, on the website).
@@ -120,7 +119,7 @@ class SocietyTeamsScreen extends ConsumerWidget {
                             const SizedBox(height: 10),
                             OutlinedButton(
                               onPressed: () =>
-                                  launchUrl(Env.site('/org/${m.orgSlug}/team'), mode: LaunchMode.externalApplication),
+                                  openSite('/org/${m.orgSlug}/team'),
                               child: const Text('Hand over ownership'),
                             ),
                           ],

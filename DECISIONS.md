@@ -2362,3 +2362,44 @@ website. No database change.
   and owner hand-overs). Profile links to them instead of the website.
 - **The website must be deployed** before these app screens can save anything; until then the app
   shows "This needs a TickLO website update."
+
+## D-134 Every TickLO link opens in the app, not only event pages (owner request, 2026-12-08)
+
+- The owner asked that any link to `https://ticklo.bkrtechsolutions.com`, whatever the path,
+  opens in the app when it is installed. D-132 only claimed `/e/*` and `/s/*`.
+- **Why links still opened the website:** the live `/.well-known/` files were correct, so the
+  phone itself had not accepted the link. Android checks the files when the app is installed or
+  updated: a build installed before the files went live, or one signed with the debug key
+  (`flutter run`), stays unverified and opens the browser. A new build fixes it; for testing, Settings
+  > Apps > TickLO > Open by default > Add link, or `adb shell pm verify-app-links --re-verify`.
+- **iOS:** `apple-app-site-association` now gives every path (`*`) except, in order first,
+  `/auth/*`, `/reset-password*`, `/confirm-email*`, `/api/*`, `/.well-known/*`, `/_next/*`,
+  `/brand/*`, `/icons/*` (`WEB_ONLY_PATHS`).
+- **Android** cannot leave paths out (before Android 15), so the intent filter lists the home page
+  (`/` and the empty path, for `https://ticklo.bkrtechsolutions.com` without a slash) and a prefix for
+  every top-level page (`ANDROID_PATH_PREFIXES`). A unit test reads `AndroidManifest.xml` and checks it
+  matches. `http` is claimed too, because WhatsApp turns a typed address into an http link. A new
+  top-level website page needs a line in both lists and a mapping in `web_links.dart`.
+- **Login and email links stay in the browser on purpose:** Google login on the website and the
+  confirm / reset emails finish in the browser, where the PKCE verifier and session cookie are. If
+  the app took them, the website login would break.
+- **Which screen:** `/`, `/events`, unknown paths: Explore. `/societies`, `/s/<x>`, `/e/<x>`: societies.
+  `/me/*`: tickets, ticket, history, profile, ambassador. `/checkout/<id>`: the order. `/event-day`,
+  `/scan/<id>`, `/sell/<id>[/promote]`, `/manage[/<id>]`: the event-day, desk, ambassador and session
+  manager screens. `/org`, `/org/new`, `/org/invitations`, `/org/<society>`: the D-133 organizer
+  screens. Pages about the person's own things open the login first and return there.
+- **No app screen yet** (deeper `/org/...` pages, `/admin`, `/invite`, about, contact, privacy,
+  terms, account deletion): the app opens them in its built-in browser (Custom Tab / Safari view).
+  When D-133's event and admin screens land, the `org` case can use `AppRoutes.fromWebPath`.
+- **The app's own website buttons** (Settings legal pages, signup terms, "Book on the website",
+  account deletion, society team) now use `openSite` (built-in browser, `?in_app=1`) instead of the
+  external browser: with the links claimed, an external launch would come straight back into the app.
+- **"Open in the TickLO app" bar** on the website, Android only, on attendee pages (`/`, `/events`,
+  `/e/`, `/s/`, `/societies`, `/me`, `/checkout`): for when the phone opened the website anyway
+  (Instagram's browser, a typed address, an unverified install). It uses an `intent://` link with
+  the app's package, which opens the app even before Android has verified the links, and Google Play
+  when the app is not installed. Hidden inside the app's built-in browser (`in_app=1`, remembered for
+  the tab), in the installed web app, and for 14 days after ×. No iPhone version yet: Apple's Smart
+  App Banner needs the App Store id.
+- **Not tested on a phone yet:** the empty-path entry for the bare domain, and that a Custom Tab the
+  app opens on its own domain stays in the tab. Both need a check on a real Android phone.

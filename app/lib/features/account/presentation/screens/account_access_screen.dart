@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
+import 'package:ticklo/core/utils/open_site.dart';
 import 'package:ticklo/core/widgets/segmented_tabs.dart';
 import 'package:ticklo/core/widgets/t_app_bar.dart';
 import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/account/data/account_repository.dart';
 import 'package:ticklo/features/auth/data/auth_repository.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Log out (saved tickets leave this phone) and account deletion (AUTH-08, D-106).
 class AccountAccessScreen extends ConsumerStatefulWidget {
@@ -123,7 +122,7 @@ class _AccountAccessScreenState extends ConsumerState<AccountAccessScreen> {
                 const SizedBox(height: 10),
                 OutlinedButton(onPressed: () => context.pop(), child: const Text('Keep my account')),
                 TextButton(
-                  onPressed: () => launchUrl(Env.site('/account-deletion'), mode: LaunchMode.externalApplication),
+                  onPressed: () => openSite('/account-deletion'),
                   child: const Text('What is deleted and what is kept'),
                 ),
               ],

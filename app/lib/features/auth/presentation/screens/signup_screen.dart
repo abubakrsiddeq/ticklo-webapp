@@ -2,9 +2,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/core/utils/open_site.dart';
 import 'package:ticklo/core/utils/validators.dart';
 import 'package:ticklo/core/widgets/error_box.dart';
 import 'package:ticklo/core/widgets/field_label.dart';
@@ -15,7 +15,6 @@ import 'package:ticklo/features/auth/presentation/widgets/auth_header.dart';
 import 'package:ticklo/features/auth/presentation/widgets/or_divider.dart';
 import 'package:ticklo/features/auth/presentation/widgets/password_checklist.dart';
 import 'package:ticklo/features/auth/presentation/widgets/social_login_section.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// AUTH-01 sign up with email (confirmation link) or Google / Apple.
 class SignupScreen extends ConsumerStatefulWidget {
@@ -82,7 +81,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   TextSpan _link(String text, String path) => TextSpan(
     text: text,
     style: TextStyle(color: context.colors.primary, fontWeight: FontWeight.w700, decoration: TextDecoration.underline),
-    recognizer: TapGestureRecognizer()..onTap = () => launchUrl(Env.site(path), mode: LaunchMode.externalApplication),
+    recognizer: TapGestureRecognizer()..onTap = () => openSite(path),
   );
 
   @override

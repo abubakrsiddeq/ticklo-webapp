@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ticklo/core/config/env.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
+import 'package:ticklo/core/utils/open_site.dart';
 import 'package:ticklo/core/widgets/error_box.dart';
 import 'package:ticklo/core/widgets/info_banner.dart';
 import 'package:ticklo/core/widgets/pill.dart';
@@ -43,7 +43,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     super.dispose();
   }
 
-  void _open(String path) => launchUrl(Env.site(path), mode: LaunchMode.externalApplication);
+  void _open(String path) => openSite(path);
 
   Future<void> _send() async {
     if (_message.text.trim().length < 20) {

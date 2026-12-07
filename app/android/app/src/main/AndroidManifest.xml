@@ -41,18 +41,45 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="com.bkrtechsolutions.ticklo" android:host="login-callback"/>
             </intent-filter>
-            <!-- D-132: event and society pages of the website open in the app (App Links).
-                 Android checks https://ticklo.bkrtechsolutions.com/.well-known/assetlinks.json.
-                 Only /e/ and /s/: checkout, login and email links stay in the browser.
-                 Keep in step with web/lib/app-links.ts. -->
+            <!-- D-132, D-134: links to the website open in the app (App Links). Android checks
+                 https://ticklo.bkrtechsolutions.com/.well-known/assetlinks.json.
+                 Every page is listed (Android cannot leave paths out) except /auth/,
+                 /reset-password and /confirm-email, which finish logins and email links in the
+                 browser. Keep in step with ANDROID_PATH_PREFIXES in web/lib/app-links.ts
+                 (a unit test compares them). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
+                <!-- http too: WhatsApp turns a typed "ticklo.bkrtechsolutions.com" into an http link -->
                 <data android:scheme="https"/>
+                <data android:scheme="http"/>
                 <data android:host="ticklo.bkrtechsolutions.com"/>
+                <!-- the home page, with and without the slash after the domain -->
+                <data android:path="/"/>
+                <data android:path=""/>
                 <data android:pathPrefix="/e/"/>
+                <data android:pathPrefix="/events"/>
+                <data android:pathPrefix="/event-day"/>
                 <data android:pathPrefix="/s/"/>
+                <data android:pathPrefix="/societies"/>
+                <data android:pathPrefix="/me"/>
+                <data android:pathPrefix="/checkout"/>
+                <data android:pathPrefix="/login"/>
+                <data android:pathPrefix="/signup"/>
+                <data android:pathPrefix="/scan"/>
+                <data android:pathPrefix="/sell"/>
+                <data android:pathPrefix="/manage"/>
+                <data android:pathPrefix="/org"/>
+                <data android:pathPrefix="/admin"/>
+                <data android:pathPrefix="/invite"/>
+                <data android:pathPrefix="/about"/>
+                <data android:pathPrefix="/contact"/>
+                <data android:pathPrefix="/privacy"/>
+                <data android:pathPrefix="/terms"/>
+                <data android:pathPrefix="/account-deletion"/>
+                <data android:pathPrefix="/not-allowed"/>
+                <data android:pathPrefix="/offline"/>
             </intent-filter>
             <!-- Links are handled by app_links (Supabase login, web_link_handler.dart), not by the router. -->
             <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>

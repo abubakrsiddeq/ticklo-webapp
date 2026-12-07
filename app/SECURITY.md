@@ -44,7 +44,7 @@ or Edge Function.
 | Search text breaking database filters | Characters with meaning in PostgREST filters are removed | `cleanSearch`, tested |
 | Same rules as the website | Password rules, suspended accounts blocked, "already has an account" | `auth_repository.dart`, `validators.dart` |
 | Release signed with a shared key | Real upload key from `android/key.properties` (git-ignored); debug key only for test phones | `android/app/build.gradle.kts` |
-| Website links opening the app | Verified App Links / Universal Links for `/e/*` and `/s/*` only (checkout, login and email links stay in the browser). The host must be the TickLO site; slugs and `?ref=` codes are checked before use. A link only opens a screen, never books or accepts anything (D-132) | `web_links.dart`, `web/lib/app-links.ts`, tested |
+| Website links opening the app | Verified App Links / Universal Links for every page except `/auth/`, `/reset-password` and `/confirm-email`, which finish logins and email links in the browser. The host must be the TickLO site; slugs, ids and `?ref=` codes are checked before they go into an app path. A link only opens a screen, never books or accepts anything; pages about the person's own things ask for a login first. Website pages the app opens itself use the built-in browser (`openSite`), never the external one, which would bounce back into the app (D-132, D-134) | `web_links.dart`, `web/lib/app-links.ts`, tested |
 | Reverse engineering | Release Android code shrunk and obfuscated (R8); Dart code obfuscated in store builds (command below) | `build.gradle.kts`, README |
 
 ## Store builds
@@ -74,7 +74,8 @@ orders), use verified Android App Links (`assetlinks.json`) and iOS Universal Li
 domain, not a custom scheme any app can claim. The one exception is the Google / Apple login callback
 `com.bkrtechsolutions.ticklo://login-callback` (D-107): it uses PKCE, so the code in it is useless
 without the verifier kept in `SecureStore`. Flutter's own deep linking is off (Supabase handles that link).
-Event and society pages now open through verified links (D-132); tickets and orders still do not.
+Every page of the website now opens in the app through verified links (D-132, D-134). Ticket and order
+links only open the person's own screen after login; the database still decides what they may see.
 
 **Push notifications:** a notification may name the event, never contain a QR, ticket link token
 or payment detail.
