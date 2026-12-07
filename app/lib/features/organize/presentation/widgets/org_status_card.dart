@@ -103,7 +103,10 @@ class _OrgStatusCardState extends ConsumerState<OrgStatusCard> {
                 Icon(Icons.undo_rounded, color: t.danger),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('TickLO sent your society back', style: context.text.titleMedium?.copyWith(color: t.danger)),
+                  child: Text(
+                    'TickLO sent your society back',
+                    style: context.text.titleMedium?.copyWith(color: t.danger),
+                  ),
                 ),
               ],
             ),
@@ -171,7 +174,9 @@ class _OrgStatusCardState extends ConsumerState<OrgStatusCard> {
                       Icon(Icons.qr_code_2_rounded, color: t.success),
                       const SizedBox(width: 10),
                       const Expanded(
-                        child: Text('Tickets already sold keep working at the gate, and attendees can still open their passes.'),
+                        child: Text(
+                          'Tickets already sold keep working at the gate, and attendees can still open their passes.',
+                        ),
                       ),
                     ],
                   ),

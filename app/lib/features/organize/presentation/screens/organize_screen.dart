@@ -74,8 +74,14 @@ class _NoSociety extends ConsumerWidget {
                     Text('How TickLO works', style: context.text.titleLarge),
                     const SizedBox(height: 14),
                     for (final (i, step) in const [
-                      ('Register your society', 'Name, university, logo and LinkedIn. TickLO checks it, usually within 24 hours.'),
-                      ('Create an event', 'Poster, tickets and your payment accounts. Most events take about 5 minutes.'),
+                      (
+                        'Register your society',
+                        'Name, university, logo and LinkedIn. TickLO checks it, usually within 24 hours.',
+                      ),
+                      (
+                        'Create an event',
+                        'Poster, tickets and your payment accounts. Most events take about 5 minutes.',
+                      ),
                       ('Approve and scan', 'Check payment screenshots in one tap, then scan QR tickets at the gate.'),
                     ].indexed) ...[
                       Row(
@@ -84,7 +90,10 @@ class _NoSociety extends ConsumerWidget {
                           CircleAvatar(
                             radius: 14,
                             backgroundColor: context.tokens.successContainer,
-                            child: Text('${i + 1}', style: context.text.labelLarge?.copyWith(color: context.tokens.success)),
+                            child: Text(
+                              '${i + 1}',
+                              style: context.text.labelLarge?.copyWith(color: context.tokens.success),
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

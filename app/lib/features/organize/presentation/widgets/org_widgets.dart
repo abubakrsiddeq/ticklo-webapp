@@ -92,7 +92,10 @@ class StatTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(value, style: context.text.headlineSmall?.copyWith(color: fg, fontWeight: FontWeight.w800)),
+          Text(
+            value,
+            style: context.text.headlineSmall?.copyWith(color: fg, fontWeight: FontWeight.w800),
+          ),
           if (sub != null)
             Text(
               sub!,
@@ -144,9 +147,16 @@ class StatusDot extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 6),
-        Text(d.label, style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700)),
+        Text(
+          d.label,
+          style: context.text.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+        ),
       ],
     );
   }
@@ -301,7 +311,11 @@ class TaskCard extends StatelessWidget {
       child: Row(
         children: [
           if (task.kind == TaskKind.payments) ...[
-            Container(width: 8, height: 8, decoration: BoxDecoration(color: t.danger, shape: BoxShape.circle)),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: t.danger, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 8),
           ],
           Expanded(

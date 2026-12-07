@@ -75,7 +75,7 @@ void main() {
     expect(parse('$host$ev/edit'), const AppPageLink('$ev/tickets', needsLogin: true));
     expect(parse('$host$ev/guide'), const AppPageLink(ev, needsLogin: true));
     expect(parse('$host$ev/print/b1'), const AppPageLink('$ev/print/b1', needsLogin: true));
-    expect(parse('$host/org/an-nakhlah/events/new'), WebPageLink(Uri.parse('$host/org/an-nakhlah/events/new')));
+    expect(parse('$host/org/an-nakhlah/events/new'), const AppPageLink('/org/an-nakhlah/events/new', needsLogin: true));
     expect(parse('$host/org/an-nakhlah/team'), WebPageLink(Uri.parse('$host/org/an-nakhlah/team')));
   });
 

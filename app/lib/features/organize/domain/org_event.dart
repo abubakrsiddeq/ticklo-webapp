@@ -49,7 +49,7 @@ class OrgEvent {
   final DateTime? cancelledAt;
   final String? cancelReason;
 
-  /// The ticket form (`{ member: [...] }`), for showing buyers' answers.
+  /// The ticket form (a list of fields, D-069), for showing buyers' answers.
   final Object? ticketForm;
 
   bool get isDraft => status == 'draft' || status == 'rejected';
@@ -85,7 +85,13 @@ class OrgEvent {
 
 /// What a draft has so far (same rules as submit_event).
 class SetupCounts {
-  const SetupCounts({this.sessions = 0, this.competitions = 0, this.tickets = 0, this.paidTickets = 0, this.accounts = 0});
+  const SetupCounts({
+    this.sessions = 0,
+    this.competitions = 0,
+    this.tickets = 0,
+    this.paidTickets = 0,
+    this.accounts = 0,
+  });
   final int sessions;
   final int competitions;
   final int tickets;

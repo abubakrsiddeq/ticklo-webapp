@@ -78,7 +78,9 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
     } else if (step == 1) {
       if (_headRole == null) e['head_role'] = 'Tell us who leads the society';
       if (_headName.text.trim().length < 2) e['head_name'] = 'Enter the head\'s full name';
-      if (_headPhone.text.replaceAll(RegExp(r'\D'), '').length < 10) e['head_phone'] = 'Enter a mobile number like 0300 1234567';
+      if (_headPhone.text.replaceAll(RegExp(r'\D'), '').length < 10) {
+        e['head_phone'] = 'Enter a mobile number like 0300 1234567';
+      }
       if (_headRole == 'other' && !_headEmail.text.contains('@')) e['head_email'] = 'Enter a valid email address';
     } else {
       if (_proof == null) e['proof'] = 'Add a photo of your proof';
@@ -87,7 +89,18 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
   }
 
   int _stepOf(Map<String, String> errors) {
-    const first = {'name', 'university_id', 'new_university_name', 'new_university_city', 'logo', 'linkedin', 'instagram', 'website', 'about', 'type'};
+    const first = {
+      'name',
+      'university_id',
+      'new_university_name',
+      'new_university_city',
+      'logo',
+      'linkedin',
+      'instagram',
+      'website',
+      'about',
+      'type',
+    };
     const second = {'head_role', 'head_name', 'head_phone', 'head_email'};
     if (errors.keys.any(first.contains)) return 0;
     if (errors.keys.any(second.contains)) return 1;
@@ -117,30 +130,32 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
       for (final f in files) {
         if (f.length > maxUploadBytes) throw const ActionFailure('Each picture must be 5 MB or smaller.');
       }
-      final res = await ref.read(orgActionsProvider).runForm(
-        'org.create',
-        [OrgActions.form],
-        fields: {
-          'name': _name.text.trim(),
-          'type': _type,
-          'about': _about.text.trim(),
-          'linkedin': _linkedin.text.trim(),
-          'instagram': _instagram.text.trim(),
-          'website': _website.text.trim(),
-          'university_id': switch (uni) {
-            KnownUniversity(:final university) => university.id,
-            OtherUniversity() => 'other',
-          },
-          if (uni is OtherUniversity) 'new_university_name': uni.name,
-          if (uni is OtherUniversity) 'new_university_city': uni.city,
-          'head_role': _headRole!,
-          'head_name': _headName.text.trim(),
-          'head_phone': _headPhone.text.trim(),
-          'head_email': _headRole == 'self' ? (profile?.email ?? '') : _headEmail.text.trim(),
-          'referral_code': _referral.text.trim(),
-        },
-        files: files,
-      );
+      final res = await ref
+          .read(orgActionsProvider)
+          .runForm(
+            'org.create',
+            [OrgActions.form],
+            fields: {
+              'name': _name.text.trim(),
+              'type': _type,
+              'about': _about.text.trim(),
+              'linkedin': _linkedin.text.trim(),
+              'instagram': _instagram.text.trim(),
+              'website': _website.text.trim(),
+              'university_id': switch (uni) {
+                KnownUniversity(:final university) => university.id,
+                OtherUniversity() => 'other',
+              },
+              if (uni is OtherUniversity) 'new_university_name': uni.name,
+              if (uni is OtherUniversity) 'new_university_city': uni.city,
+              'head_role': _headRole!,
+              'head_name': _headName.text.trim(),
+              'head_phone': _headPhone.text.trim(),
+              'head_email': _headRole == 'self' ? (profile?.email ?? '') : _headEmail.text.trim(),
+              'referral_code': _referral.text.trim(),
+            },
+            files: files,
+          );
       ref.invalidate(myOrgsProvider);
       final slug = Uri.tryParse(res.redirect ?? '')?.pathSegments.elementAtOrNull(1);
       if (!mounted) return;
@@ -210,7 +225,13 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LabeledField(label: 'Society name *', controller: _name, hint: 'e.g. LUMS Music Society', error: _errors['name'], capitalization: TextCapitalization.words),
+        LabeledField(
+          label: 'Society name *',
+          controller: _name,
+          hint: 'e.g. LUMS Music Society',
+          error: _errors['name'],
+          capitalization: TextCapitalization.words,
+        ),
         const FieldLabel('University *'),
         InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -229,7 +250,10 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
         const SizedBox(height: 14),
         const FieldLabel('Type'),
         OptionCards<String>(
-          options: const [('society', 'Society', 'A student society or club'), ('department', 'Department', 'A university department or office')],
+          options: const [
+            ('society', 'Society', 'A student society or club'),
+            ('department', 'Department', 'A university department or office'),
+          ],
           value: _type,
           onChanged: (v) => setState(() => _type = v),
         ),
@@ -253,9 +277,27 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
           error: _errors['linkedin'],
           helper: 'TickLO checks this page to verify your society.',
         ),
-        LabeledField(label: 'Instagram (optional)', controller: _instagram, hint: 'https://instagram.com/yoursociety', keyboard: TextInputType.url, error: _errors['instagram']),
-        LabeledField(label: 'Website (optional)', controller: _website, hint: 'https://yoursociety.pk', keyboard: TextInputType.url, error: _errors['website']),
-        LabeledField(label: 'About your society', controller: _about, hint: 'What you do and the events you run', maxLines: 4, error: _errors['about']),
+        LabeledField(
+          label: 'Instagram (optional)',
+          controller: _instagram,
+          hint: 'https://instagram.com/yoursociety',
+          keyboard: TextInputType.url,
+          error: _errors['instagram'],
+        ),
+        LabeledField(
+          label: 'Website (optional)',
+          controller: _website,
+          hint: 'https://yoursociety.pk',
+          keyboard: TextInputType.url,
+          error: _errors['website'],
+        ),
+        LabeledField(
+          label: 'About your society',
+          controller: _about,
+          hint: 'What you do and the events you run',
+          maxLines: 4,
+          error: _errors['about'],
+        ),
       ],
     );
   }
@@ -289,13 +331,33 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
           ),
         const SizedBox(height: 16),
         if (_headRole != null) ...[
-          LabeledField(label: 'Full name *', controller: _headName, error: _errors['head_name'], capitalization: TextCapitalization.words),
+          LabeledField(
+            label: 'Full name *',
+            controller: _headName,
+            error: _errors['head_name'],
+            capitalization: TextCapitalization.words,
+          ),
           if (_headRole == 'other')
-            LabeledField(label: 'Email *', controller: _headEmail, keyboard: TextInputType.emailAddress, error: _errors['head_email'])
+            LabeledField(
+              label: 'Email *',
+              controller: _headEmail,
+              keyboard: TextInputType.emailAddress,
+              error: _errors['head_email'],
+            )
           else
-            InfoBanner(icon: Icons.mail_outline, title: 'Email: ${myEmail ?? 'your account email'}', body: 'Taken from your account.'),
+            InfoBanner(
+              icon: Icons.mail_outline,
+              title: 'Email: ${myEmail ?? 'your account email'}',
+              body: 'Taken from your account.',
+            ),
           if (_headRole == 'self') const SizedBox(height: 14),
-          LabeledField(label: 'Mobile *', controller: _headPhone, hint: '0300 1234567', keyboard: TextInputType.phone, error: _errors['head_phone']),
+          LabeledField(
+            label: 'Mobile *',
+            controller: _headPhone,
+            hint: '0300 1234567',
+            keyboard: TextInputType.phone,
+            error: _errors['head_phone'],
+          ),
         ],
       ],
     );
@@ -360,7 +422,10 @@ class _RegisterSocietyScreenState extends ConsumerState<RegisterSocietyScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(width: 90, child: Text(k, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant))),
+                      SizedBox(
+                        width: 90,
+                        child: Text(k, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+                      ),
                       Expanded(child: Text(v, style: context.text.bodyMedium)),
                     ],
                   ),

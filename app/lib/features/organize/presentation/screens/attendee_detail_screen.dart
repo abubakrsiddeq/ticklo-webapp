@@ -22,7 +22,8 @@ import 'package:ticklo/features/organize/presentation/screens/attendees_screen.d
 /// (answerLabel and ticketFieldsOf on the website; built-in fields are shown
 /// from the ticket itself).
 List<(String, String)> formAnswers(Object? ticketForm, Object? answers) {
-  final member = ticketForm is Map ? ticketForm['member'] : null;
+  // events.ticket_form is the list of fields; a session form is `{ member: [...] }`.
+  final member = ticketForm is List ? ticketForm : (ticketForm is Map ? ticketForm['member'] : null);
   final event = answers is Map ? answers['event'] : null;
   if (member is! List || event is! Map) return const [];
   final out = <(String, String)>[];
@@ -174,7 +175,11 @@ class _AttendeeDetailScreenState extends ConsumerState<AttendeeDetailScreen> {
       child: TCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(title, style: context.text.titleSmall), const SizedBox(height: 6), ...rows],
+          children: [
+            Text(title, style: context.text.titleSmall),
+            const SizedBox(height: 6),
+            ...rows,
+          ],
         ),
       ),
     );
@@ -194,7 +199,10 @@ class _AttendeeDetailScreenState extends ConsumerState<AttendeeDetailScreen> {
                       Text(a.name, style: context.text.headlineSmall),
                       const SizedBox(height: 4),
                       Text(
-                        [if (a.isPaper) a.serial ?? a.code else a.code, if (a.orderRef != null) 'Order ${a.orderRef}'].join(' · '),
+                        [
+                          if (a.isPaper) a.serial ?? a.code else a.code,
+                          if (a.orderRef != null) 'Order ${a.orderRef}',
+                        ].join(' · '),
                         style: monoStyle(size: 13, color: context.colors.onSurfaceVariant),
                       ),
                     ],

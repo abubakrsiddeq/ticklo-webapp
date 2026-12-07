@@ -1,11 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ticklo/features/booking/domain/form_field_def.dart';
 import 'package:ticklo/features/organize/data/attendees_repository.dart';
+import 'package:ticklo/features/organize/data/event_setup_repository.dart';
 import 'package:ticklo/features/organize/data/payments_repository.dart';
 import 'package:ticklo/features/organize/domain/event_stats.dart';
+import 'package:ticklo/features/organize/domain/form_builder_logic.dart';
 import 'package:ticklo/features/organize/domain/org_event.dart';
 import 'package:ticklo/features/organize/domain/org_logic.dart';
+import 'package:ticklo/features/organize/domain/session_logic.dart';
 import 'package:ticklo/features/organize/presentation/screens/attendee_detail_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payments_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/tickets_screen.dart';
 
 OrgEvent ev({
   String status = 'published',
@@ -183,14 +188,12 @@ void main() {
 
   test('form answers skip built-in fields and read yes/no', () {
     final a = formAnswers(
-      {
-        'member': [
-          {'id': 'name', 'type': 'short_text', 'label': 'Full name', 'builtin': true},
-          {'id': 'f1', 'type': 'yes_no', 'label': 'Laptop?'},
-          {'id': 'f2', 'type': 'multi', 'label': 'Days'},
-          {'id': 'f3', 'type': 'short_text', 'label': 'Empty'},
-        ],
-      },
+      [
+        {'id': 'name', 'type': 'short_text', 'label': 'Full name', 'builtin': true},
+        {'id': 'f1', 'type': 'yes_no', 'label': 'Laptop?'},
+        {'id': 'f2', 'type': 'multi', 'label': 'Days'},
+        {'id': 'f3', 'type': 'short_text', 'label': 'Empty'},
+      ],
       {
         'event': {
           'name': 'Ali',
@@ -201,6 +204,20 @@ void main() {
     );
     expect(a, [('Laptop?', 'Yes'), ('Days', 'Fri, Sat')]);
     expect(formAnswers(null, null), isEmpty);
+    // a session form keeps its fields under member
+    expect(
+      formAnswers(
+        {
+          'member': [
+            {'id': 'f1', 'type': 'short_text', 'label': 'Team role'},
+          ],
+        },
+        {
+          'event': {'f1': 'Lead'},
+        },
+      ),
+      [('Team role', 'Lead')],
+    );
   });
 
   test('attendee search and paper serials', () {
@@ -229,5 +246,89 @@ void main() {
     expect(waited(now.subtract(const Duration(minutes: 14)), now), '14m');
     expect(waited(now.subtract(const Duration(hours: 3)), now), '3h');
     expect(waited(now.subtract(const Duration(days: 2)), now), '2d');
+  });
+
+  group('form builder (D-068, D-069, D-099)', () {
+    const yes = FormFieldDef(id: 'f_a', type: 'yes_no', label: 'Built an MVP?', required: true, hidden: false);
+    const deck = FormFieldDef(
+      id: 'f_b',
+      type: 'file',
+      label: 'Pitch deck',
+      required: true,
+      hidden: false,
+      showIfField: 'f_a',
+      showIfEquals: 'yes',
+    );
+
+    test('moving a field above its condition drops the condition', () {
+      final moved = moveField([yes, deck], 1, -1);
+      expect(moved.map((f) => f.id), ['f_b', 'f_a']);
+      expect(moved.first.showIfField, isNull);
+      expect(moveField([yes, deck], 0, -1), [yes, deck]);
+    });
+
+    test('removing a field clears conditions that waited for it', () {
+      final left = removeField([yes, deck], 'f_a');
+      expect(left.single.id, 'f_b');
+      expect(left.single.showIfField, isNull);
+    });
+
+    test('copying a form gives its own questions fresh ids and keeps conditions', () {
+      final copy = copyForm(const EditableForm(member: [...defaultMemberFields], team: [yes, deck]));
+      expect(copy.member.map((f) => f.id), defaultMemberFields.map((f) => f.id).toList()..[5] = copy.member[5].id);
+      expect(copy.member[5].id, isNot('department'));
+      expect(copy.team[0].id, isNot('f_a'));
+      expect(copy.team[1].showIfField, copy.team[0].id);
+    });
+
+    test('templates and checks', () {
+      final named = ticketTemplates.firstWhere((t) => t.$1 == 'named').$3();
+      expect(levelOf(named.firstWhere((f) => f.id == 'name')), 'required');
+      for (final t in formTemplates) {
+        expect(checkForm(t.$3(), ticket: false), isNull, reason: t.$1);
+      }
+      expect(checkForm(const EditableForm(member: [deck, yes]), ticket: true), contains('earlier choice'));
+      expect(checkForm(const EditableForm(member: [yes]), ticket: false), 'Full name is always asked.');
+      expect(conditionAnswers(yes), ['yes', 'no']);
+    });
+
+    test('copyWith clears and keeps min, max and show_if; toJson sends them', () {
+      final f = deck.copyWith(min: 1, max: 9);
+      expect(f.showIfField, 'f_a');
+      expect(f.copyWith(clearMax: true).max, isNull);
+      expect(f.toJson()['show_if'], {'field': 'f_a', 'equals': 'yes'});
+      expect(f.copyWith(clearShowIf: true).toJson().containsKey('show_if'), isFalse);
+    });
+  });
+
+  test('team size rules (parseTeamSize)', () {
+    expect(teamSizeErrors(team: false, min: '', max: ''), isEmpty);
+    expect(teamSizeErrors(team: true, min: '2', max: '4'), isEmpty);
+    expect(teamSizeErrors(team: true, min: '5', max: '4'), {'team_max': 'Must be at least the minimum'});
+    expect(teamSizeErrors(team: true, min: '0', max: '1').keys, containsAll(['team_min', 'team_max']));
+    expect(stylesForKind('concert'), nightStyles);
+    expect(stylesForKind('talk'), isEmpty);
+  });
+
+  test('ticket groups and session ticket names (D-087)', () {
+    EditorTicket t({bool all = false, List<String> ids = const [], String? reg}) => EditorTicket(
+      id: 'x',
+      name: 'T',
+      pricePaisa: 0,
+      quantity: 1,
+      requiresCard: false,
+      allSessions: all,
+      sessionIds: ids,
+      booked: false,
+      taken: 0,
+      registrationFor: reg,
+    );
+    expect(ticketGroupOf(t(all: true)), 'pass');
+    expect(ticketGroupOf(t(ids: ['s'])), 'session');
+    expect(ticketGroupOf(t()), 'entry');
+    expect(ticketGroupOf(t(all: true, reg: 'Pitch')), 'team');
+    expect(defaultSessionTicketName('Sufi Night'), 'Sufi Night ticket');
+    expect(defaultSessionTicketName('VIP Ticket'), 'VIP Ticket');
+    expect(defaultSessionTicketName('  '), '');
   });
 }

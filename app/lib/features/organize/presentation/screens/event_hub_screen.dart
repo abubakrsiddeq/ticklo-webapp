@@ -80,7 +80,9 @@ class _EventHubScreenState extends ConsumerState<EventHubScreen> {
     if (h == null) {
       body = hub.hasError
           ? MessageView(
-              icon: hub.error is EventNotFound || hub.error is OrgNotAllowed ? Icons.search_off : Icons.wifi_off_rounded,
+              icon: hub.error is EventNotFound || hub.error is OrgNotAllowed
+                  ? Icons.search_off
+                  : Icons.wifi_off_rounded,
               title: switch (hub.error) {
                 EventNotFound() => 'Event not found',
                 OrgNotAllowed() => 'Not allowed',
@@ -126,7 +128,8 @@ class _EventHubScreenState extends ConsumerState<EventHubScreen> {
             tone: StepTone.urgent,
             icon: Icons.hourglass_top_rounded,
             title: '$pending payment${pending == 1 ? '' : 's'} to check',
-            body: 'Students sent money and are waiting for their tickets. Look at each screenshot, then approve or reject it.',
+            body:
+                'Students sent money and are waiting for their tickets. Look at each screenshot, then approve or reject it.',
             action: FilledButton(
               style: FilledButton.styleFrom(backgroundColor: context.tokens.danger),
               onPressed: () => _open('payments'),
@@ -189,7 +192,10 @@ class _EventHubScreenState extends ConsumerState<EventHubScreen> {
             const SizedBox(height: 12),
           ],
           _setupStep(h, now),
-          if (h.steps != null) ...[const SizedBox(height: 12), SetupChecklist(steps: h.steps!, onOpen: (x) => _open(x.page))],
+          if (h.steps != null) ...[
+            const SizedBox(height: 12),
+            SetupChecklist(steps: h.steps!, onOpen: (x) => _open(x.page)),
+          ],
         ],
         EventStage.review => [
           NextStepCard(
@@ -204,7 +210,10 @@ class _EventHubScreenState extends ConsumerState<EventHubScreen> {
               child: const Text('Preview page'),
             ),
           ),
-          if (h.steps != null) ...[const SizedBox(height: 12), SetupChecklist(steps: h.steps!, onOpen: (x) => _open(x.page))],
+          if (h.steps != null) ...[
+            const SizedBox(height: 12),
+            SetupChecklist(steps: h.steps!, onOpen: (x) => _open(x.page)),
+          ],
         ],
         EventStage.selling => [
           paymentsStep ??
@@ -272,14 +281,13 @@ class _EventHubScreenState extends ConsumerState<EventHubScreen> {
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
       children: [
         Appear(
-          child: EventHero(
-            event: e,
-            societyName: h.org.name,
-            onView: () => context.push(AppRoutes.eventDetails(e.id)),
-          ),
+          child: EventHero(event: e, societyName: h.org.name, onView: () => context.push(AppRoutes.eventDetails(e.id))),
         ),
         const SizedBox(height: 16),
-        Appear(index: 1, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top)),
+        Appear(
+          index: 1,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: top),
+        ),
         const SizedBox(height: 22),
         MenuGroup(
           title: 'Setup',
@@ -363,7 +371,8 @@ class _EventHubScreenState extends ConsumerState<EventHubScreen> {
       return NextStepCard(
         icon: Icons.rocket_launch_outlined,
         title: 'Change the date first',
-        body: 'The start time has passed, so TickLO cannot approve it. Nobody can buy tickets until the event is approved.',
+        body:
+            'The start time has passed, so TickLO cannot approve it. Nobody can buy tickets until the event is approved.',
         action: FilledButton(onPressed: () => _open('details'), child: const Text('Do this now')),
       );
     }
@@ -415,12 +424,10 @@ class _EventDayCard extends StatelessWidget {
             children: [
               Icon(Icons.qr_code_scanner, color: t.nightAccent),
               const SizedBox(width: 10),
-              Expanded(child: Text('Event day', style: context.text.titleMedium?.copyWith(color: t.onNight))),
-              Pill(
-                '${hub.stats.checkedIn} in',
-                tone: PillTone.brand,
-                dense: true,
+              Expanded(
+                child: Text('Event day', style: context.text.titleMedium?.copyWith(color: t.onNight)),
               ),
+              Pill('${hub.stats.checkedIn} in', tone: PillTone.brand, dense: true),
             ],
           ),
           const SizedBox(height: 6),
@@ -455,9 +462,7 @@ class _EventDayCard extends StatelessWidget {
           TextButton(
             style: TextButton.styleFrom(foregroundColor: t.nightAccent),
             onPressed: onSetup,
-            child: Text(
-              hub.staff.isEmpty ? 'Add gate volunteers' : 'Gate volunteers (${hub.staff.length})',
-            ),
+            child: Text(hub.staff.isEmpty ? 'Add gate volunteers' : 'Gate volunteers (${hub.staff.length})'),
           ),
         ],
       ),

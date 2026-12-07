@@ -121,7 +121,9 @@ class _InvitationsScreenState extends ConsumerState<InvitationsScreen> {
                             children: [
                               Avatar(name: x.orgName, url: x.orgLogo, size: 48, square: true),
                               const SizedBox(width: 12),
-                              Expanded(child: Text('Owner hand-over for ${x.orgName}', style: context.text.titleMedium)),
+                              Expanded(
+                                child: Text('Owner hand-over for ${x.orgName}', style: context.text.titleMedium),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 10),
@@ -138,7 +140,10 @@ class _InvitationsScreenState extends ConsumerState<InvitationsScreen> {
                             children: [
                               Expanded(
                                 child: FilledButton(
-                                  style: FilledButton.styleFrom(backgroundColor: tk.warning, foregroundColor: Colors.white),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: tk.warning,
+                                    foregroundColor: Colors.white,
+                                  ),
                                   onPressed: _busy == null ? () => _respond(x, true) : null,
                                   child: const Text('Accept ownership'),
                                 ),

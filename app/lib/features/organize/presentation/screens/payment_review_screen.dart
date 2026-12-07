@@ -73,7 +73,9 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
         context: context,
         builder: (c) => AlertDialog(
           title: const Text('Approve anyway?'),
-          content: Text('${o.refCode} is flagged as a possible duplicate. Approve only if the money really reached you.'),
+          content: Text(
+            '${o.refCode} is flagged as a possible duplicate. Approve only if the money really reached you.',
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Back')),
             FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Approve anyway')),
@@ -101,7 +103,10 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
 
   Future<void> _reject(Org org, OrgEvent e, PayOrder o, List<String> queue) async {
     final done = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(fullscreenDialog: true, builder: (_) => RejectPaymentScreen(orgSlug: org.slug, order: o)),
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => RejectPaymentScreen(orgSlug: org.slug, order: o),
+      ),
     );
     if (done != true || !mounted) return;
     _done.add(o.id);
@@ -162,7 +167,11 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
       ),
       body: o == null
           ? (single?.hasError ?? false)
-                ? MessageView(icon: Icons.error_outline, title: 'Could not load this order', body: actionError(single!.error!))
+                ? MessageView(
+                    icon: Icons.error_outline,
+                    title: 'Could not load this order',
+                    body: actionError(single!.error!),
+                  )
                 : (single?.isLoading ?? reviewList == null)
                 ? const Padding(padding: EdgeInsets.all(20), child: SkeletonList(tall: true))
                 : const MessageView(icon: Icons.search_off, title: 'Order not found')
@@ -203,7 +212,9 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
                           )
                         : FilledButton(
                             onPressed: _busy ? null : () => _approve(data.org, e, o, queue),
-                            child: Text(_busy ? 'Approving…' : (inQueue && queue.length > 1 ? 'Approve & next' : 'Approve')),
+                            child: Text(
+                              _busy ? 'Approving…' : (inQueue && queue.length > 1 ? 'Approve & next' : 'Approve'),
+                            ),
                           ),
                   ),
                 ],
@@ -399,7 +410,10 @@ class _OrderBody extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Expected amount', style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+                    child: Text(
+                      'Expected amount',
+                      style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                    ),
                   ),
                   Text(
                     formatPkr(o.totalPaisa, freeLabel: 'Free'),
@@ -412,10 +426,7 @@ class _OrderBody extends ConsumerWidget {
               if (p != null) ...[
                 row('Transaction ID', p.transactionId ?? '-', mono: true, color: p.isDuplicate ? t.danger : null),
                 row('Sender name', p.senderName ?? '-', bold: true),
-                row(
-                  'Paid into',
-                  p.accountLabel == null ? '-' : '${p.accountLabel} (${_last4(p.accountNumber)})',
-                ),
+                row('Paid into', p.accountLabel == null ? '-' : '${p.accountLabel} (${_last4(p.accountNumber)})'),
                 row('Uploaded at', formatShortDateTime(p.createdAt)),
               ] else
                 row(
@@ -423,14 +434,15 @@ class _OrderBody extends ConsumerWidget {
                   '${formatShortDateTime(o.createdAt)}'
                       '${o.holdExpiresAt != null ? '\nHold until ${formatShortDateTime(o.holdExpiresAt!)}' : ''}',
                 ),
-              row(
-                'Tickets',
-                '${o.itemsLabel}${o.promoCode != null ? ' (${o.promoCode})' : ''}',
-              ),
+              row('Tickets', '${o.itemsLabel}${o.promoCode != null ? ' (${o.promoCode})' : ''}'),
               if (o.discountPaisa > 0)
                 row(
                   'Discount',
-                  '-${formatPkr(o.discountPaisa)}${o.promoCode != null ? ' (${o.promoCode})' : o.sellerName != null ? ' (ambassador)' : ''}',
+                  '-${formatPkr(o.discountPaisa)}${o.promoCode != null
+                      ? ' (${o.promoCode})'
+                      : o.sellerName != null
+                      ? ' (ambassador)'
+                      : ''}',
                 ),
               if (o.teamName != null)
                 row(
@@ -438,8 +450,14 @@ class _OrderBody extends ConsumerWidget {
                   '${o.teamName} · ${o.teamSession ?? ''} (${o.teamMembers ?? 1} ${o.teamMembers == 1 ? 'member' : 'members'})',
                 ),
               if (o.sellerName != null)
-                row('Ambassador', '${o.sellerName} · ${o.sellerCode ?? ''} (${o.referralSource == 'code' ? 'code' : 'link'})'),
-              row('Buyer', '${o.buyerName}\n${formatPhone(o.buyerPhone)}${o.buyerEmail != null ? '\n${o.buyerEmail}' : ''}'),
+                row(
+                  'Ambassador',
+                  '${o.sellerName} · ${o.sellerCode ?? ''} (${o.referralSource == 'code' ? 'code' : 'link'})',
+                ),
+              row(
+                'Buyer',
+                '${o.buyerName}\n${formatPhone(o.buyerPhone)}${o.buyerEmail != null ? '\n${o.buyerEmail}' : ''}',
+              ),
               if (o.status == 'rejected' && (o.rejectReason?.isNotEmpty ?? false))
                 row('Reject reason', o.rejectReason!, color: t.danger),
               if (!o.toCheck) row('Status', _statusWord(o.status), bold: true),
@@ -449,7 +467,9 @@ class _OrderBody extends ConsumerWidget {
         if (p != null && p.hasCard) ...[
           const SizedBox(height: 14),
           TCard(
-            onTap: images?.value?.card == null ? null : () => showProofImage(context, images!.value!.card!, 'Student card'),
+            onTap: images?.value?.card == null
+                ? null
+                : () => showProofImage(context, images!.value!.card!, 'Student card'),
             child: Row(
               children: [
                 ClipRRect(
@@ -459,7 +479,11 @@ class _OrderBody extends ConsumerWidget {
                     height: 56,
                     child: images?.value?.card == null
                         ? ColoredBox(color: t.surfaceLow, child: const Icon(Icons.badge_outlined))
-                        : Image.network(images!.value!.card!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.badge_outlined)),
+                        : Image.network(
+                            images!.value!.card!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Icon(Icons.badge_outlined),
+                          ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -468,7 +492,10 @@ class _OrderBody extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Student card attached', style: context.text.titleSmall),
-                      Text('Tap to see it full size', style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+                      Text(
+                        'Tap to see it full size',
+                        style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      ),
                     ],
                   ),
                 ),
@@ -527,11 +554,7 @@ Future<void> showProofImage(BuildContext context, String url, String title) => N
     fullscreenDialog: true,
     builder: (c) => Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(title),
-      ),
+      appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(title)),
       body: InteractiveViewer(
         maxScale: 6,
         child: Center(child: Image.network(url, fit: BoxFit.contain)),

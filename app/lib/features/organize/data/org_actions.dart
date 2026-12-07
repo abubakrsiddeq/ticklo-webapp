@@ -55,7 +55,11 @@ class OrgActions {
     if (res.code == 'bad_request') {
       throw const ActionFailure('This needs a TickLO website update.', code: 'bad_request');
     }
-    throw ActionFailure(res.error ?? 'That did not work. Please try again.', fieldErrors: res.fieldErrors, code: res.code);
+    throw ActionFailure(
+      res.error ?? 'That did not work. Please try again.',
+      fieldErrors: res.fieldErrors,
+      code: res.code,
+    );
   }
 }
 

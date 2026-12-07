@@ -54,7 +54,9 @@ class _EventSwitcher extends ConsumerWidget {
                   subtitle: Text(formatDay(e.startsAt)),
                   trailing: e.slug == current
                       ? Icon(Icons.check_circle_outline, color: context.colors.primary)
-                      : (e.pending > 0 ? Text('${e.pending} to check', style: TextStyle(color: context.tokens.danger)) : null),
+                      : (e.pending > 0
+                            ? Text('${e.pending} to check', style: TextStyle(color: context.tokens.danger))
+                            : null),
                   onTap: () => open(e),
                 ),
             ],
@@ -64,7 +66,10 @@ class _EventSwitcher extends ConsumerWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
         child: home.isLoading && events.isEmpty
-            ? const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+            ? const Padding(
+                padding: EdgeInsets.all(40),
+                child: Center(child: CircularProgressIndicator()),
+              )
             : ListView(
                 shrinkWrap: true,
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),

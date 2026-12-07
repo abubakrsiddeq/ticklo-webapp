@@ -66,8 +66,7 @@ class EventHub {
   bool get showSchedule => event.format != 'single' || sessionCount > 0;
 
   /// Gate access ends 6 hours after the event (same window as the website).
-  bool scanWindowOpen(DateTime now) =>
-      event.isLive && !now.isAfter(event.endsAt.add(const Duration(hours: 6)));
+  bool scanWindowOpen(DateTime now) => event.isLive && !now.isAfter(event.endsAt.add(const Duration(hours: 6)));
 }
 
 class EventHubRepository {
@@ -117,7 +116,10 @@ class EventHubRepository {
             forRegistration: t['registration_session_id'] != null,
           ),
       ];
-      final oneSession = [for (final t in types) if (!t.forRegistration && !t.allSessions) t.id];
+      final oneSession = [
+        for (final t in types)
+          if (!t.forRegistration && !t.allSessions) t.id,
+      ];
       var opened = <String>{};
       if (event.isFestival && oneSession.isNotEmpty) {
         final o = await _db.from('ticket_type_sessions').select('session_id').inFilter('ticket_type_id', oneSession);

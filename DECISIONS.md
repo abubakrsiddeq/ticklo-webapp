@@ -2442,3 +2442,45 @@ website. No database change.
 - **Tests:** widget smoke tests render the Organize home, Register a society, the event screen in
   every stage, Payments, Payment review and Attendees on a 360-wide phone, so overflow mistakes
   fail in `flutter test`. They found and fixed three overflows in the top bars.
+
+## D-136 Creating and setting up an event in the app (owner request, 2026-12-08)
+
+- Follows D-133 and D-135, designs 80 to 84 in `design/phase-c-d/`. Every save goes through the
+  website's own actions (`events.create`, `events.update`, `events.saveTicketType`,
+  `events.deleteTicketType`, `events.setAccounts`, `sessions.save`, `sessions.delete`), so the
+  rules, RLS and Postgres checks stay in one place. No database change was needed.
+- **New event** (design 80, `/org/<society>/events/new`): pick single event, festival or
+  competition, then the details form. A society that is not approved sees why it cannot create
+  events yet. The website decides the next step after create, like on the web: tickets for a
+  single event, the schedule for a festival, and the schedule with the competition form already
+  open for a competition (`?add=competition`). The app opens the event screen under it, so back
+  goes to the event, not to the empty form.
+- **Event details** (design 81, also the edit page): poster in its own shape, name, description,
+  start and end in Pakistan time (the same `YYYY-MM-DDTHH:mm` value the website's form sends),
+  venue, seats and max per order (not for festivals), Public or Hidden, and the details asked on
+  each ticket. Like the website, only `ticket_form` is sent; Postgres sets the name and university
+  columns from it. Problems scroll the form back to the top.
+- **Form builder** (design 84): one screen for ticket forms and competition forms (per
+  participant and per team). Cards show who is asked, the type, Required / Optional / Hidden and
+  "Show only if". Tapping a card opens its settings (type, help, options, min and max, condition,
+  move, delete). Templates and "copy from another competition" are the website's, with fresh ids
+  for copied questions. Once people have booked or registered, the same lock rules as the website
+  apply: no delete, no type change, new questions stay optional. Preview shows the form as the
+  buyer sees it, with conditions working.
+- **Passes and tickets** (design 82): ticket types grouped like the website (passes, single
+  session tickets, entry, competition entries), each with price, early bird, student card and
+  what it opens. A booked ticket shows the lock (price and card setting) and cannot be deleted.
+  Festivals first ask "pass or ticket for one session", like the web. The payment accounts card
+  picks which society accounts this event shows. The design's bottom "Save tickets" became
+  "Done", because each ticket saves on its own.
+- **Schedule** (design 83): sessions by day with their kind, time, place, seats and how people get
+  in, and red "Poster missing" and "No way in" badges (the same check as the setup steps). The
+  session editor has the poster (required, as on the website), kind and style, time and place,
+  "How do people get in?" (in passes, its own ticket), the ticket details or the competition
+  rules (individuals or teams, size, fee, early bird, closing time, shortlist) and the form.
+- **Links:** `/org/<society>/events/new` from the website now opens the app's screen (D-134).
+- **Tests:** smoke tests render every new screen on a 360-wide phone, open the sheets, and check
+  that an empty form shows its problems instead of being sent. They found overflows in the
+  Off / Optional / Required picker and the field sheet (fixed: the picker shrinks a little, Done
+  has its own row). Unit tests cover the form builder rules, team size, ticket groups and
+  session ticket names.

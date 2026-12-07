@@ -120,7 +120,10 @@ class _AttendeesScreenState extends ConsumerState<AttendeesScreen> {
         actions: [
           if (all.isNotEmpty)
             FilledButton.tonal(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 38), padding: const EdgeInsets.symmetric(horizontal: 12)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
               onPressed: _exporting ? null : () => _export(e, all),
               child: Text(_exporting ? '…' : 'Export CSV'),
             ),
@@ -161,7 +164,10 @@ class _AttendeesScreenState extends ConsumerState<AttendeesScreen> {
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 14)),
             if (async.isLoading && !async.hasValue)
-              const SliverPadding(padding: EdgeInsets.symmetric(horizontal: 20), sliver: SliverToBoxAdapter(child: SkeletonList()))
+              const SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverToBoxAdapter(child: SkeletonList()),
+              )
             else if (async.hasError && !async.hasValue)
               SliverToBoxAdapter(
                 child: MessageView(
@@ -191,9 +197,8 @@ class _AttendeesScreenState extends ConsumerState<AttendeesScreen> {
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (_, i) => _AttendeeCard(
                     a: shown[i],
-                    onTap: () => context.push(
-                      AppRoutes.orgEvent(widget.society, widget.event, 'attendees/${shown[i].id}'),
-                    ),
+                    onTap: () =>
+                        context.push(AppRoutes.orgEvent(widget.society, widget.event, 'attendees/${shown[i].id}')),
                   ),
                 ),
               ),
@@ -222,7 +227,11 @@ class _AttendeeCard extends StatelessWidget {
                 Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleMedium),
                 const SizedBox(height: 2),
                 Text(
-                  [a.type, if (a.isPaper) 'Paper ${a.serial ?? ''}'.trim() else 'Online', if (!a.isPaper) a.code].join(' · '),
+                  [
+                    a.type,
+                    if (a.isPaper) 'Paper ${a.serial ?? ''}'.trim() else 'Online',
+                    if (!a.isPaper) a.code,
+                  ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),

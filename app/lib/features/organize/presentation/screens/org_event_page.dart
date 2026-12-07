@@ -5,18 +5,24 @@ import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/t_app_bar.dart';
 import 'package:ticklo/features/organize/presentation/screens/attendee_detail_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/attendees_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/event_details_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/org_schedule_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payment_review_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payments_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/tickets_screen.dart';
 
 /// The page of an event at `/org/<society>/events/<event>/<page>[/<item>]`.
 /// Pages without an app screen yet open the same page of the website in the
 /// built-in browser (D-134).
 class OrgEventPage extends StatelessWidget {
-  const OrgEventPage({super.key, required this.society, required this.event, required this.page, this.item});
+  const OrgEventPage({super.key, required this.society, required this.event, required this.page, this.item, this.add});
   final String society;
   final String event;
   final String page;
   final String? item;
+
+  /// `?add=competition` on the schedule (a competition event was just created).
+  final String? add;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +32,9 @@ class OrgEventPage extends StatelessWidget {
       'payments' => PaymentsScreen(society: s, event: e),
       'attendees' when i != null => AttendeeDetailScreen(society: s, event: e, ticketId: i),
       'attendees' => AttendeesScreen(society: s, event: e),
+      'details' => EventDetailsScreen.edit(society: s, event: e),
+      'tickets' => TicketsScreen(society: s, event: e),
+      'schedule' => OrgScheduleScreen(society: s, event: e, add: add),
       _ => _OnWebsite(society: s, event: e, page: page),
     };
   }
@@ -52,13 +61,7 @@ class _OnWebsite extends StatelessWidget {
   };
 
   /// The website page with the same job.
-  static const _webPage = {
-    'tickets': 'edit',
-    'promo': 'ambassadors',
-    'event-day': '',
-    'share': '',
-    'actions': '',
-  };
+  static const _webPage = {'tickets': 'edit', 'promo': 'ambassadors', 'event-day': '', 'share': '', 'actions': ''};
 
   @override
   Widget build(BuildContext context) {

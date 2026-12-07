@@ -102,7 +102,12 @@ class OrganizeRepository {
 
   /// A society by its slug, for a TickLO admin who is not on its team (acts as owner, D-084).
   Future<Org?> orgForAdmin(String slug) async {
-    final row = await _db.from('organizations').select(Org.select).eq('slug', slug).isFilter('deleted_at', null).maybeSingle();
+    final row = await _db
+        .from('organizations')
+        .select(Org.select)
+        .eq('slug', slug)
+        .isFilter('deleted_at', null)
+        .maybeSingle();
     return row == null ? null : Org.fromRow(row, role: 'owner');
   }
 
@@ -155,7 +160,9 @@ class OrganizeRepository {
         .take(8)
         .toList();
     final stats = await Future.wait(
-      glanceEvents.map((e) => _db.rpc<Object?>('event_stats', params: {'p_event_id': e.id}).catchError((Object _) => null)),
+      glanceEvents.map(
+        (e) => _db.rpc<Object?>('event_stats', params: {'p_event_id': e.id}).catchError((Object _) => null),
+      ),
     );
     var online = 0, cash = 0, sold = 0;
     for (final s in stats) {

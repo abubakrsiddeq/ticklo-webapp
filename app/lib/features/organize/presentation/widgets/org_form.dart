@@ -82,6 +82,15 @@ class ChoiceRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Shrinks a little on narrow phones instead of overflowing.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: _pills(context),
+    );
+  }
+
+  Widget _pills(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(color: context.tokens.surfaceLow, borderRadius: BorderRadius.circular(12)),
@@ -218,7 +227,8 @@ class ImagePickTile extends StatelessWidget {
                       width: 56,
                       height: square ? 56 : 72,
                       color: context.tokens.surfaceLow,
-                      child: preview ?? Icon(Icons.add_photo_alternate_outlined, color: context.colors.onSurfaceVariant),
+                      child:
+                          preview ?? Icon(Icons.add_photo_alternate_outlined, color: context.colors.onSurfaceVariant),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -257,6 +267,111 @@ class ImagePickTile extends StatelessWidget {
   }
 }
 
+/// A poster in its own shape (design 81), with Replace, or an empty area to add one.
+class PosterPickTile extends StatelessWidget {
+  const PosterPickTile({super.key, required this.file, required this.onPick, this.url, this.error});
+  final XFile? file;
+  final String? url;
+  final VoidCallback onPick;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final has = file != null || (url?.isNotEmpty ?? false);
+    final border = error != null ? context.colors.error : context.colors.outlineVariant;
+    Widget? image;
+    if (file != null) {
+      image = FutureBuilder(
+        future: file!.readAsBytes(),
+        builder: (_, s) => s.hasData ? Image.memory(s.data!, fit: BoxFit.contain) : const SizedBox.shrink(),
+      );
+    } else if (url?.isNotEmpty ?? false) {
+      image = Image.network(
+        url!,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => Icon(Icons.image_outlined, color: context.colors.onSurfaceVariant),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onPick,
+            child: Container(
+              height: has ? 260 : 150,
+              decoration: BoxDecoration(
+                color: context.tokens.surfaceLow,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child:
+                        image ??
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.add_photo_alternate_outlined, size: 32, color: context.colors.primary),
+                            const SizedBox(height: 6),
+                            Text('Add a poster', style: context.text.titleSmall),
+                            Text(
+                              'Portrait (4:5) looks best. JPG, PNG or WebP.',
+                              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                  ),
+                  if (has)
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 12,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: context.tokens.card.withValues(alpha: 0.9),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                'Shown in its own shape',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.text.bodySmall,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton.tonal(
+                            style: FilledButton.styleFrom(minimumSize: const Size(0, 38)),
+                            onPressed: onPick,
+                            child: const Text('Replace'),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(error!, style: context.text.bodySmall?.copyWith(color: context.colors.error)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Section card title inside forms.
 class FormSection extends StatelessWidget {
   const FormSection({super.key, required this.title, this.subtitle, required this.children, this.trailing});
@@ -267,31 +382,40 @@ class FormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      decoration: BoxDecoration(
+    // A Material (not a coloured box) so list tiles inside show their ink.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
         color: context.tokens.card,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.tokens.cardBorder),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: context.tokens.cardBorder),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: _body(context),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(title, style: context.text.titleMedium)),
-              ?trailing,
-            ],
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(subtitle!, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(title, style: context.text.titleMedium)),
+            ?trailing,
           ],
-          const SizedBox(height: 12),
-          ...children,
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(subtitle!, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
         ],
-      ),
+        const SizedBox(height: 12),
+        ...children,
+      ],
     );
   }
 }

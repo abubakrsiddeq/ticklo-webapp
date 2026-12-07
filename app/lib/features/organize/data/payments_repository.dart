@@ -180,7 +180,9 @@ payment_proofs ( id, status, transaction_id, sender_name, screenshot_path, stude
       promoCode: promo is Map ? promo['code'] as String? : null,
       teamName: team is Map ? team['team_name'] as String? : null,
       teamMembers: team is Map ? (team['member_count'] as num?)?.toInt() : null,
-      teamSession: team is Map && team['event_sessions'] is Map ? (team['event_sessions'] as Map)['name'] as String? : null,
+      teamSession: team is Map && team['event_sessions'] is Map
+          ? (team['event_sessions'] as Map)['name'] as String?
+          : null,
       items: [
         for (final i in (r['order_items'] as List?) ?? const [])
           (
@@ -292,6 +294,7 @@ final duplicatesProvider = FutureProvider.autoDispose.family<List<DuplicateMatch
   (ref, k) => ref.watch(paymentsRepositoryProvider).duplicates(k.eventId, k.ids.isEmpty ? const [] : k.ids.split(',')),
 );
 
-final proofImagesProvider = FutureProvider.autoDispose.family<({String? screenshot, String? card}), ({String org, String proofId})>(
-  (ref, k) => ref.watch(paymentsRepositoryProvider).proofImages(k.org, k.proofId),
-);
+final proofImagesProvider = FutureProvider.autoDispose
+    .family<({String? screenshot, String? card}), ({String org, String proofId})>(
+      (ref, k) => ref.watch(paymentsRepositoryProvider).proofImages(k.org, k.proofId),
+    );

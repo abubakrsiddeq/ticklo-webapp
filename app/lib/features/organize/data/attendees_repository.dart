@@ -123,7 +123,10 @@ print_batches ( prefix )''';
       rows.addAll(chunk);
       if (chunk.length < page || rows.length >= 20000) break;
     }
-    final scannerIds = {for (final r in rows) if (r['checked_in_by'] != null) r['checked_in_by'] as String};
+    final scannerIds = {
+      for (final r in rows)
+        if (r['checked_in_by'] != null) r['checked_in_by'] as String,
+    };
     final names = <String, String>{};
     if (scannerIds.isNotEmpty) {
       try {

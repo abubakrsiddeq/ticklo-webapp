@@ -103,9 +103,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
             ChipTabs(
               tabs: [
                 for (final t in PayTab.values)
-                  ChipTab(
-                    t == PayTab.waiting ? 'Waiting' : '${t.label}${counts == null ? '' : ' (${counts[t]})'}',
-                  ),
+                  ChipTab(t == PayTab.waiting ? 'Waiting' : '${t.label}${counts == null ? '' : ' (${counts[t]})'}'),
               ],
               selected: _tab.index,
               onChanged: (i) => setState(() => _tab = PayTab.values[i]),
@@ -157,7 +155,10 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
               for (final (i, o) in orders.indexed)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                  child: Appear(index: i.clamp(0, 8), child: _OrderCard(order: o, now: now, onTap: () => _openOrder(o.id))),
+                  child: Appear(
+                    index: i.clamp(0, 8),
+                    child: _OrderCard(order: o, now: now, onTap: () => _openOrder(o.id)),
+                  ),
                 ),
             if ((list.value?.length ?? 0) >= 100)
               Padding(
