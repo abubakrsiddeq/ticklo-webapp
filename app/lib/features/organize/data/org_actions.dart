@@ -35,17 +35,20 @@ class OrgActions {
   }
 
   /// Same, with a form: [fields] and [files] become the FormData that replaces
-  /// [form] in [args] (posters, logos, proof documents).
+  /// [form] in [args] (posters, logos, proof documents). [repeated] are fields
+  /// sent more than once under one name (`form.getAll` on the website, e.g.
+  /// milestones or ticket types); they go as plain text parts.
   Future<ApiResult> runForm(
     String name,
     List<Object?> args, {
     Map<String, String> fields = const {},
     List<http.MultipartFile> files = const [],
+    List<(String, String)> repeated = const [],
   }) async {
     final res = await _api.postForm(
       '/action',
       fields: {r'$name': name, r'$args': jsonEncode(args), ...fields},
-      files: files,
+      files: [for (final (k, v) in repeated) http.MultipartFile.fromString(k, v), ...files],
     );
     return _check(res);
   }

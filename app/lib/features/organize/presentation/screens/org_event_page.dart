@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:ticklo/core/utils/open_site.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
 import 'package:ticklo/core/widgets/t_app_bar.dart';
+import 'package:ticklo/features/organize/presentation/screens/ambassador_add_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/ambassador_settings_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/ambassadors_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/attendee_detail_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/attendees_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/event_actions_screen.dart';
@@ -13,6 +16,8 @@ import 'package:ticklo/features/organize/presentation/screens/org_history_screen
 import 'package:ticklo/features/organize/presentation/screens/org_schedule_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payment_review_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payments_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/promo_codes_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/rewards_given_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/share_event_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/tickets_screen.dart';
 
@@ -44,6 +49,12 @@ class OrgEventPage extends StatelessWidget {
       'event-day' => EventDaySetupScreen(society: s, event: e),
       'actions' => EventActionsScreen(society: s, event: e),
       'report' => EventReportScreen(society: s, event: e),
+      'ambassadors' when i == 'settings' => AmbassadorSettingsScreen(society: s, event: e),
+      'ambassadors' when i == 'add' => AmbassadorAddScreen(society: s, event: e),
+      'ambassadors' when i == 'rewards' => RewardsGivenScreen(society: s, event: e),
+      'ambassadors' when i == 'promo' => PromoCodesScreen(society: s, event: e),
+      'ambassadors' => AmbassadorsScreen(society: s, event: e),
+      'promo' => PromoCodesScreen(society: s, event: e),
       'history' => OrgHistoryScreen(society: s, event: e),
       _ => _OnWebsite(society: s, event: e, page: page),
     };

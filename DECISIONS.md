@@ -2555,3 +2555,40 @@ website. No database change.
 - **Tests:** smoke tests for every new screen on a 360-wide phone (one overflow fixed in the
   Role / Remove buttons), unit tests for the history filters, the report sums and the CSV, and
   the web link test for the new society paths.
+
+## D-139 Ambassadors, program settings, applications, promo codes and rewards in the app (owner request, 2026-12-08)
+
+- Follows D-138, designs 103 to 107 in `design/phase-c-d/`. Reads are the website's
+  getAmbassadorPage reads (`ambassador_summary`, `referral_settings`, `promo_codes`, promo use
+  from `orders`, `referral_payouts`, `ambassador_applications_for`, `org_team`, ticket types).
+  Every change uses the website's actions (`ambassadors.saveSettings`, `ambassadors.setCode`,
+  `ambassadors.decideApplication`, `ambassadors.addPayout`, `ambassadors.deletePayout`,
+  `promo.save`, `promo.setActive`, `promo.delete`, `print.saveSeller`, `print.deleteSeller`).
+  No database change.
+- **Repeated form fields:** `OrgActions.runForm` can now send one field name more than once
+  (as plain text parts), because the website reads milestones and promo ticket types with
+  `form.getAll`. The action route already keeps every entry, so the website needed no change.
+- **Ambassadors** (design 103): ambassadors, tickets brought (online and paper), money brought
+  and rewards due, quick links to Add & apps, Rewards given and Promo codes, and each ambassador
+  ranked with link (copy), code (change), link opens, online / paper, counted, money, reward,
+  due, milestones hit, the same-phone warning and "Send link on WhatsApp" (the website's Roman
+  Urdu invite to their own number). The design's "34% of total sales" is left out because the
+  website does not compute it.
+- **Program settings** (design 104): reward (none, Rs per ticket, % of money), buyer discount,
+  when a ticket counts (payment approved or scanned at the gate), leaderboard, applications and
+  up to 10 milestones, saved together.
+- **Add & applications** (design 105): accept or decline applications, with the applicant's past
+  record from the website. Add an ambassador as a team member or an outside person, and change a
+  code. The design's "Ambassador code" field when adding is left out: the website gives every new
+  ambassador a code, which can be changed right after in the list below. The design's warning
+  about orders from one phone on a past event is not shown for applications, because the website
+  only has that number for current ambassadors (shown on their card).
+- **Promo codes** (design 106): code, Rs or % off, uses and limits, dates and ticket types. A
+  used code shows only its on/off switch (no edit or delete) so past orders stay accurate.
+- **Rewards given** (design 107): earned, given and due in total and per ambassador, "Give Rs X"
+  opens the log with the due amount filled in, money or a gift note, and the entries with delete.
+  TickLO never holds or sends money; this is the society's own record.
+- **Routes:** `/org/<s>/events/<e>/ambassadors` with `/settings`, `/add`, `/rewards`, and `promo`,
+  so website links open these screens too.
+- **Tests:** smoke tests for the five screens on a 360-wide phone and unit tests for the labels,
+  milestones, codes and the WhatsApp invite.
