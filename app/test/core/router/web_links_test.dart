@@ -81,7 +81,20 @@ void main() {
       expect(parse('$host/org/an-nakhlah/$page'), AppPageLink('/org/an-nakhlah/$page', needsLogin: true));
     }
     expect(AppRoutes.fromWebPath('/org/an-nakhlah/payment-accounts'), '/org/an-nakhlah/payment-accounts');
-    expect(parse('$host/org/an-nakhlah/billing'), WebPageLink(Uri.parse('$host/org/an-nakhlah/billing')));
+    // D-143: nothing under /org opens the website any more
+    expect(parse('$host/org/an-nakhlah/billing'), AppPageLink(AppRoutes.orgHome('an-nakhlah'), needsLogin: true));
+    expect(parse('$host/org/an-nakhlah/events'), AppPageLink(AppRoutes.orgHome('an-nakhlah'), needsLogin: true));
+    expect(parse('$host$ev/print/new'), const AppPageLink('$ev/print/new', needsLogin: true));
+    expect(parse('$host$ev/print/b1/design'), const AppPageLink('$ev/print/b1', needsLogin: true));
+    expect(parse('$host$ev/schedule?add=competition'), const AppPageLink('$ev/schedule', needsLogin: true));
+    expect(parse('$host/org/new/'), const AppPageLink(AppRoutes.registerSociety, needsLogin: true));
+  });
+
+  test('team invite links open the invite screen (D-143)', () {
+    final token = 'a1b2c3d4' * 8;
+    expect(parse('$host/invite/$token'), AppPageLink(AppRoutes.invite(token), needsLogin: true));
+    expect(parse('$host/invite'), const AppPageLink(AppRoutes.invitations, needsLogin: true));
+    expect(parse('$host/invite/%3Cx%3E'), const AppPageLink(AppRoutes.events));
   });
 
   test('admin pages open the admin screens (D-141), keeping only their query words', () {
@@ -97,13 +110,7 @@ void main() {
   });
 
   test('pages without an app screen open in the built-in browser, always https', () {
-    for (final path in [
-      '/invite/abc',
-      '/privacy',
-      '/terms',
-      '/about',
-      '/contact',
-    ]) {
+    for (final path in ['/privacy', '/terms', '/about', '/contact', '/account-deletion']) {
       expect(parse('$host$path'), WebPageLink(Uri.parse('$host$path')), reason: path);
     }
     expect(parse('http://ticklo.bkrtechsolutions.com/privacy'), WebPageLink(Uri.parse('$host/privacy')));

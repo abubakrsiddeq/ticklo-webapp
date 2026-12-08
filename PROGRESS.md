@@ -167,6 +167,19 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-08: organizer, admin and invite links open app screens (D-143)
+
+- Now that the organizer and admin screens are in the app (D-133 to D-142), every `/org/...` and
+  `/admin/...` link opens an app screen, never the website. Team invite links from the email
+  (`/invite/<token>`) open a new "Team invite" screen with Accept. Only about, contact, privacy,
+  terms and account deletion still open in the app's built-in browser.
+- Website: the "Open in the TickLO app" bar also shows on `/org`, `/admin`, `/event-day`, `/scan`,
+  `/sell`, `/manage` and `/invite/...` (not on the paper ticket editor).
+- How to test (after deploy + new app build): from WhatsApp or Gmail tap an organizer event link
+  (`/org/<society>/events/<event>/payments`), an admin link and a team invite link; each opens its
+  app screen (log in first if needed). An invite sent to another email shows "This invite is for
+  another email" with "Log out and switch account".
+
 ## Change 2026-12-08: every TickLO link opens in the app (D-134)
 
 - Any page of the website opens in the app when it is installed (iOS: every path; Android: the

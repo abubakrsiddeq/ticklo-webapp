@@ -57,11 +57,33 @@ export const ANDROID_PATH_PREFIXES = [
   "/offline",
 ] as const;
 
-/** Attendee pages the app shows with its own screens: where the website offers "Open in the TickLO app". */
-export const NATIVE_APP_PATHS = ["/", "/events", "/e/", "/s/", "/societies", "/me", "/checkout"] as const;
+/**
+ * Pages the app shows with its own screens (attendees, organizers, admins and team
+ * invites; D-143): where the website offers "Open in the TickLO app".
+ */
+export const NATIVE_APP_PATHS = [
+  "/",
+  "/events",
+  "/e/",
+  "/s/",
+  "/societies",
+  "/me",
+  "/checkout",
+  "/event-day",
+  "/scan",
+  "/sell",
+  "/manage",
+  "/org",
+  "/admin",
+  "/invite/",
+] as const;
+
+/** The paper ticket editor: the app opens it on the website, so no bar there. */
+const TICKET_EDITOR = /^\/org\/[^/]+\/events\/[^/]+\/print\/(new|[^/]+\/design)\/?$/;
 
 /** True when the "Open in the app" bar makes sense on this page. */
 export const isNativeAppPath = (pathname: string) =>
+  !TICKET_EDITOR.test(pathname) &&
   NATIVE_APP_PATHS.some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`)));
 
 export const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;

@@ -60,6 +60,41 @@ class TeamInvite {
   String get roleLabel => role == 'member' ? 'Member' : 'Gate volunteer';
 }
 
+/// One invite link (`/invite/<token>`, D-143), as get_invite shows it: who it
+/// is for and whether it can still be accepted.
+class InviteLink {
+  const InviteLink({
+    required this.orgName,
+    required this.orgSlug,
+    required this.email,
+    required this.role,
+    required this.state,
+    this.orgLogo,
+  });
+
+  factory InviteLink.fromJson(Map<String, dynamic> j) => InviteLink(
+    orgName: j['org_name'] as String? ?? 'A society',
+    orgSlug: j['org_slug'] as String? ?? '',
+    email: j['email'] as String? ?? '',
+    role: j['role'] as String? ?? 'scanner',
+    state: j['state'] as String? ?? 'expired',
+    orgLogo: j['org_logo_url'] as String?,
+  );
+
+  final String orgName;
+  final String orgSlug;
+  final String email;
+  final String role;
+
+  /// open, accepted, revoked or expired.
+  final String state;
+  final String? orgLogo;
+
+  bool get isOpen => state == 'open';
+  String get roleLabel => role == 'member' ? 'a team member' : 'a gate volunteer';
+  bool isFor(String? myEmail) => myEmail != null && myEmail.toLowerCase() == email.toLowerCase();
+}
+
 /// An owner hand-over waiting for me (accept within 7 days, D-093).
 class OwnerTransferRequest {
   const OwnerTransferRequest({
@@ -211,6 +246,13 @@ class OrganizeRepository {
     ];
   }
 
+  /// The invite behind a link, or null when the token is unknown (same RPC as
+  /// the website's /invite page).
+  Future<InviteLink?> inviteLink(String token) async {
+    final data = await _db.rpc<dynamic>('get_invite', params: {'p_token': token});
+    return data is Map<String, dynamic> ? InviteLink.fromJson(data) : null;
+  }
+
   /// Owner hand-overs waiting for me.
   Future<List<OwnerTransferRequest>> myTransfers(String userId) async {
     final rows = await _db
@@ -265,6 +307,13 @@ final myInvitesProvider = FutureProvider.autoDispose<List<TeamInvite>>((ref) asy
   final userId = ref.watch(currentUserProvider.select((u) => u?.id));
   if (userId == null) return const [];
   return ref.watch(organizeRepositoryProvider).myInvites();
+});
+
+/// The invite behind `/invite/<token>` (D-143). Read again when the login changes.
+final inviteLinkProvider = FutureProvider.autoDispose.family<InviteLink?, String>((ref, token) async {
+  final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+  if (userId == null) return null;
+  return ref.watch(organizeRepositoryProvider).inviteLink(token);
 });
 
 final myTransfersProvider = FutureProvider.autoDispose<List<OwnerTransferRequest>>((ref) async {

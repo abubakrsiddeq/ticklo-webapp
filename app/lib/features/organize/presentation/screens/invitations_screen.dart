@@ -15,6 +15,40 @@ import 'package:ticklo/features/organize/data/org_actions.dart';
 import 'package:ticklo/features/organize/data/organize_repository.dart';
 import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
 
+/// Accepts a team invite through the website's own action (it checks the email
+/// and the token again), then opens Event day (gate volunteers) or Organize.
+/// Used here and by the invite link screen (D-143).
+Future<void> acceptTeamInvite(
+  BuildContext context,
+  WidgetRef ref, {
+  required String token,
+  required String orgName,
+  required String role,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final res = await ref.read(orgActionsProvider).run('org.acceptInvite', [token]);
+    ref
+      ..invalidate(myInvitesProvider)
+      ..invalidate(myTransfersProvider)
+      ..invalidate(myOrgsProvider)
+      ..invalidate(membershipsProvider)
+      ..invalidate(scanEventsProvider)
+      ..invalidate(inviteLinkProvider(token));
+    messenger.showSnackBar(SnackBar(content: Text('Welcome to $orgName!')));
+    if (!context.mounted) return;
+    final slug = Uri.tryParse(res.redirect ?? '')?.pathSegments;
+    if (role == 'scanner') {
+      context.go(AppRoutes.eventDay);
+    } else if (slug != null && slug.length >= 2 && slug.first == 'org') {
+      await ref.read(appPrefsProvider).setLastOrg(slug[1]);
+      if (context.mounted) context.go(AppRoutes.organize);
+    }
+  } on Object catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(actionError(e))));
+  }
+}
+
 /// ORG-02 invitations (D-093, D-133): team invites sent to my email and owner
 /// hand-overs waiting for me.
 class InvitationsScreen extends ConsumerStatefulWidget {
@@ -38,21 +72,8 @@ class _InvitationsScreenState extends ConsumerState<InvitationsScreen> {
 
   Future<void> _accept(TeamInvite i) async {
     setState(() => _busy = i.id);
-    final messenger = ScaffoldMessenger.of(context);
     try {
-      final res = await ref.read(orgActionsProvider).run('org.acceptInvite', [i.token]);
-      _refreshAll();
-      messenger.showSnackBar(SnackBar(content: Text('Welcome to ${i.orgName}!')));
-      if (!mounted) return;
-      final slug = Uri.tryParse(res.redirect ?? '')?.pathSegments;
-      if (i.role == 'scanner') {
-        context.go(AppRoutes.eventDay);
-      } else if (slug != null && slug.length >= 2 && slug.first == 'org') {
-        await ref.read(appPrefsProvider).setLastOrg(slug[1]);
-        if (mounted) context.go(AppRoutes.organize);
-      }
-    } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(actionError(e))));
+      await acceptTeamInvite(context, ref, token: i.token, orgName: i.orgName, role: i.role);
     } finally {
       if (mounted) setState(() => _busy = null);
     }
