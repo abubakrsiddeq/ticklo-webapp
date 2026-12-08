@@ -8,6 +8,8 @@ import 'package:ticklo/features/organize/presentation/screens/attendees_screen.d
 import 'package:ticklo/features/organize/presentation/screens/event_actions_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/event_day_setup_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/event_details_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/event_report_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/org_history_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_schedule_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payment_review_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payments_screen.dart';
@@ -41,6 +43,8 @@ class OrgEventPage extends StatelessWidget {
       'share' => ShareEventScreen(society: s, event: e),
       'event-day' => EventDaySetupScreen(society: s, event: e),
       'actions' => EventActionsScreen(society: s, event: e),
+      'report' => EventReportScreen(society: s, event: e),
+      'history' => OrgHistoryScreen(society: s, event: e),
       _ => _OnWebsite(society: s, event: e, page: page),
     };
   }

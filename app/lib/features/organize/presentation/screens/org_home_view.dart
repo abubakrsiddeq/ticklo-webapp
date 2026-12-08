@@ -19,6 +19,7 @@ import 'package:ticklo/features/organize/data/org_actions.dart';
 import 'package:ticklo/features/organize/data/organize_repository.dart';
 import 'package:ticklo/features/organize/domain/org.dart';
 import 'package:ticklo/features/organize/domain/org_logic.dart';
+import 'package:ticklo/features/organize/presentation/widgets/event_widgets.dart';
 import 'package:ticklo/features/organize/presentation/widgets/invitations_banner.dart';
 import 'package:ticklo/features/organize/presentation/widgets/org_status_card.dart';
 import 'package:ticklo/features/organize/presentation/widgets/org_widgets.dart';
@@ -241,10 +242,26 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
           ],
         ],
         const SizedBox(height: 14),
+        MenuGroup(
+          title: 'Society',
+          rows: [
+            MenuRow('Team', icon: Icons.groups_outlined, onTap: () => _page(org, 'team')),
+            if (org.isOwner)
+              MenuRow(
+                'Payment accounts',
+                icon: Icons.account_balance_outlined,
+                onTap: () => _page(org, 'payment-accounts'),
+              ),
+            MenuRow('Society profile', icon: Icons.badge_outlined, onTap: () => _page(org, 'settings')),
+            MenuRow('History & decisions', icon: Icons.history, onTap: () => _page(org, 'history')),
+          ],
+        ),
         HelpCard(societyName: org.name),
       ],
     );
   }
+
+  void _page(Org org, String page) => context.push(AppRoutes.orgPage(org.slug, page));
 
   void _openFirstPending(OrgHome h) {
     final e = h.events.firstWhere((x) => x.pending > 0);

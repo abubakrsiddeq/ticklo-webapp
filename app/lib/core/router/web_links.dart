@@ -146,14 +146,18 @@ WebLink? parseWebLink(Uri uri, {required Uri site}) {
       return const AppPageLink(AppRoutes.eventDay, needsLogin: true);
     // Organizer screens (D-133, D-135): the Organize tab, register, invitations,
     // a society's home and its events (an event page without an app screen
-    // offers the website itself). Society settings open in the built-in browser
-    // until their app screens exist.
+    // offers the website itself) and the society pages (team, payment accounts,
+    // profile, history; D-138).
     case 'org':
       return switch (p) {
         ['org'] => const AppPageLink(AppRoutes.organize, needsLogin: true),
         ['org', 'new'] => const AppPageLink(AppRoutes.registerSociety, needsLogin: true),
         ['org', 'invitations'] => const AppPageLink(AppRoutes.invitations, needsLogin: true),
         ['org', final society] => AppPageLink(AppRoutes.orgHome(society), needsLogin: true),
+        ['org', final society, final page] when AppRoutes.societyPages.contains(page) => AppPageLink(
+          AppRoutes.orgPage(society, page),
+          needsLogin: true,
+        ),
         ['org', final society, 'events', 'new'] => AppPageLink(AppRoutes.newEvent(society), needsLogin: true),
         ['org', _, 'events', final event, ...] when event != 'new' => AppPageLink(
           AppRoutes.fromWebPath(uri.path)!,

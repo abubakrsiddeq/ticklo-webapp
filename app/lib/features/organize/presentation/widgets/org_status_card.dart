@@ -202,20 +202,55 @@ class _OrgStatusCardState extends ConsumerState<OrgStatusCard> {
           const SizedBox(height: 10),
           TCard(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text('What you can still do', style: context.text.titleMedium),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
+                _CanDo(
+                  icon: Icons.qr_code_scanner,
+                  title: 'Open gate scanner',
+                  body: 'Check in people who already have tickets',
+                  action: 'Open',
+                  onTap: () => context.push(AppRoutes.eventDay),
+                ),
+                const Divider(height: 1),
+                _CanDo(
+                  icon: Icons.history,
+                  title: 'View reports & history',
+                  body: 'Read-only access to past sales and decisions',
+                  action: 'View',
+                  onTap: () => context.push(AppRoutes.orgPage(org.slug, 'history')),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          TCard(
+            color: t.surfaceLow,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  'Open the gate scanner from Event day, and see reports and history of past events.',
-                  style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                  'Locked while suspended',
+                  style: context.text.labelLarge?.copyWith(color: context.colors.onSurfaceVariant),
                 ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () => context.push(AppRoutes.eventDay),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('Open Event day'),
-                ),
+                const SizedBox(height: 8),
+                for (final label in const ['Create event', 'Edit payment accounts & team', 'Change society details'])
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Icon(Icons.lock_outline, size: 18, color: context.colors.onSurfaceVariant),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            label,
+                            style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -224,6 +259,42 @@ class _OrgStatusCardState extends ConsumerState<OrgStatusCard> {
     }
     return const SizedBox.shrink();
   }
+}
+
+/// A row of "What you can still do" (design 113).
+class _CanDo extends StatelessWidget {
+  const _CanDo({required this.icon, required this.title, required this.body, required this.action, required this.onTap});
+  final IconData icon;
+  final String title;
+  final String body;
+  final String action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Row(
+      children: [
+        Icon(icon, color: context.tokens.success),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: context.text.titleSmall),
+              Text(body, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 38)),
+          onPressed: onTap,
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Step extends StatelessWidget {

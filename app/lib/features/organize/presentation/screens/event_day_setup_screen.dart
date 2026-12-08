@@ -294,7 +294,7 @@ class _VolunteersState extends ConsumerState<_Volunteers> {
               OutlinedButton(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  openSite('/org/${_hub.org.slug}/team');
+                  context.push(AppRoutes.orgPage(_hub.org.slug, 'team'));
                 },
                 child: const Text('Open the Team page'),
               ),

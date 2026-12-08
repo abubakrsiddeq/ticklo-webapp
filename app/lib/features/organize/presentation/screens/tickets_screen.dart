@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
-import 'package:ticklo/core/utils/open_site.dart';
 import 'package:ticklo/core/widgets/bottom_action_bar.dart';
 import 'package:ticklo/core/widgets/error_box.dart';
 import 'package:ticklo/core/widgets/info_banner.dart';
@@ -822,7 +823,10 @@ class _AccountsCardState extends ConsumerState<_AccountsCard> {
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
-                onPressed: () => openSite('/org/${widget.org.slug}/payment-accounts'),
+                onPressed: () async {
+                  await context.push(AppRoutes.orgPage(widget.org.slug, 'payment-accounts'));
+                  if (mounted) ref.invalidate(eventAccountsProvider(widget.eventKey));
+                },
                 child: const Text('Add an account'),
               ),
             ),

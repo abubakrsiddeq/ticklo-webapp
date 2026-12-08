@@ -76,7 +76,12 @@ void main() {
     expect(parse('$host$ev/guide'), const AppPageLink(ev, needsLogin: true));
     expect(parse('$host$ev/print/b1'), const AppPageLink('$ev/print/b1', needsLogin: true));
     expect(parse('$host/org/an-nakhlah/events/new'), const AppPageLink('/org/an-nakhlah/events/new', needsLogin: true));
-    expect(parse('$host/org/an-nakhlah/team'), WebPageLink(Uri.parse('$host/org/an-nakhlah/team')));
+    // D-138: the society pages
+    for (final page in ['team', 'payment-accounts', 'settings', 'history']) {
+      expect(parse('$host/org/an-nakhlah/$page'), AppPageLink('/org/an-nakhlah/$page', needsLogin: true));
+    }
+    expect(AppRoutes.fromWebPath('/org/an-nakhlah/payment-accounts'), '/org/an-nakhlah/payment-accounts');
+    expect(parse('$host/org/an-nakhlah/billing'), WebPageLink(Uri.parse('$host/org/an-nakhlah/billing')));
   });
 
   test('pages without an app screen open in the built-in browser, always https', () {

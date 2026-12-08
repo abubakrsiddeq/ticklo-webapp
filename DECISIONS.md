@@ -2511,3 +2511,47 @@ website. No database change.
   its own page (`/e/<society>/<event>/s/<slug>`).
 - **Tests:** smoke tests for the three screens on a 360-wide phone (one overflow fixed in the
   action titles) and unit tests for the share offer, message and event day texts.
+
+## D-138 Society pages in the app: team, payment accounts, profile, history, report (owner request, 2026-12-08)
+
+- Follows D-137, designs 108 to 113 in `design/phase-c-d/`. Reads go straight to Supabase under
+  RLS (`org_team`, `org_invites`, `org_owner_transfer`, `payment_accounts`, `organization_heads`,
+  `org_decision_history`, `orders`, `print_batches`, `ambassador_summary`); every change uses the
+  website's own actions (`team.*`, `accounts.save`, `accounts.setActive`, `org.update`,
+  `org.updateHead`, `org.setReferral`). No database change, so the website is not affected.
+- **Routes:** `/org/<society>/team`, `/payment-accounts`, `/settings` (also `/profile`) and
+  `/history` open app screens, and website links to them open the app too. The org home has a
+  new "Society" menu (Payment accounts only for the owner). The tickets screen and event day
+  setup now open the app's accounts and team screens instead of the website.
+- **Team** (design 110): invite by email (Members invite gate volunteers only, the owner also
+  Members), pending invites with Revoke and an "Expired" mark, people with their role in one line,
+  Role and Remove for the owner, hand over to a Member (type the society name, 7 days to accept,
+  Cancel), and Leave for everyone but the owner. A TickLO admin acting as owner sees the website's
+  note about changing the owner from the admin panel instead of the handover card.
+- **Payment accounts** (design 111): every account with an on/off switch and Edit for the owner,
+  read only for Members. The add/edit sheet has Bank, JazzCash, Easypaisa and Other wallet (D-127)
+  with the website's checks (title, number, Pakistani IBAN). The design's "IBAN or mobile number"
+  field became the website's separate number and optional IBAN fields.
+- **Society profile** (design 112): logo with Change logo, the public link with Copy, the details
+  form (name, university picker, type, about, LinkedIn, Instagram, website), an optional new proof
+  photo while the society is not approved, and the society head card (owner only, change in a
+  sheet). The design's "Campus ambassador code" card is the real AMB-14 meaning: the owner enters
+  the code of the TickLO ambassador who helped them sign up, once, in the first 30 days, with the
+  days left shown. A society does not get its own code to share.
+- **History** (design 109): the society's (or one event's, from the event menu) approvals and
+  rejections, newest first, with chips All, TickLO reviews (society and event reviews), Payments,
+  Teams & apps (teams and ambassadors), Everything / Approved / Rejected, search and "Show older".
+  Payment rows open the payment, event rows open the event.
+- **Report** (design 108): net after printing cost (or collected), gross, check-ins, by payment
+  account (plus paper desk cash), by ticket type with discounts, order counts, paper tickets,
+  ambassadors and promo codes, and per-session numbers. Export CSV is made on the phone with the
+  website's columns and formula-safe cells, and goes to the share sheet (it holds buyer phone
+  numbers, the same as the website's download for organizers). Export PDF opens the website's
+  printable report in the built-in browser, so no PDF library was added to the app.
+- **Suspended society** (design 113): the status card now lists what still works (gate scanner,
+  reports and history) and what is locked (create event, accounts and team, society details). The
+  team, accounts and profile screens turn read only while suspended, as the website says nothing
+  can be changed then.
+- **Tests:** smoke tests for every new screen on a 360-wide phone (one overflow fixed in the
+  Role / Remove buttons), unit tests for the history filters, the report sums and the CSV, and
+  the web link test for the new society paths.

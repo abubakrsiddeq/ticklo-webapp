@@ -44,6 +44,7 @@ import 'package:ticklo/features/organize/presentation/screens/invitations_screen
 import 'package:ticklo/features/organize/presentation/screens/new_event_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_event_page.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_home_view.dart';
+import 'package:ticklo/features/organize/presentation/screens/org_society_page.dart';
 import 'package:ticklo/features/organize/presentation/screens/organize_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/register_society_screen.dart';
 import 'package:ticklo/features/scanner/presentation/screens/door_picker_screen.dart';
@@ -207,6 +208,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.newEventPattern,
         builder: (_, state) => NewEventScreen(society: state.pathParameters['society']!),
+      ),
+      GoRoute(
+        path: AppRoutes.orgPagePattern,
+        builder: (_, state) =>
+            OrgSocietyPage(society: state.pathParameters['society']!, page: state.pathParameters['page']!),
       ),
       GoRoute(
         path: AppRoutes.orgEventPattern,

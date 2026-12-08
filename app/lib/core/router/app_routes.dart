@@ -95,8 +95,9 @@ abstract final class AppRoutes {
   static const orgHomePattern = '/org/:society';
   static String orgHome(String society) => '/org/$society';
 
-  /// Society pages: team, accounts, profile, history.
+  /// Society pages: team, accounts, profile, history (the website's paths).
   static const orgPagePattern = '/org/:society/:page';
+  static const societyPages = {'team', 'payment-accounts', 'settings', 'history'};
   static String orgPage(String society, String page) => '/org/$society/$page';
   static const newEventPattern = '/org/:society/events/new';
   static String newEvent(String society) => '/org/$society/events/new';
@@ -125,6 +126,7 @@ abstract final class AppRoutes {
       final item = page != null && parts.length > 5 ? '/${parts[5]}' : '';
       return orgEvent(parts[1], parts[3], page == null ? null : '$page$item');
     }
+    if (parts.length >= 3 && societyPages.contains(parts[2])) return orgPage(parts[1], parts[2]);
     if (parts.length >= 2) return orgHome(parts[1]);
     return organize;
   }
