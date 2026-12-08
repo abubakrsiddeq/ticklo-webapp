@@ -155,6 +155,38 @@ describe("printed ticket sales (SAL-01 .. SAL-08)", () => {
     await expectTL(asUser(c, member.id, () => rpc(c, "assign_printed_tickets", [eventId, sara, 7, 10], ["uuid", "uuid", "int", "int"])), "FORBIDDEN");
   });
 
+  it("shows a seller their remaining handover balance, including cash corrections", async () => {
+    const { eventId } = await setup(2);
+    const member = await createUser(c, "Seller balance");
+    const outsider = await createUser(c, "Not a seller");
+    await c.query(
+      "insert into public.organization_members (org_id, user_id, role) values ($1, $2, 'scanner')",
+      [SEED.org, member.id],
+    );
+    const sellerId = await seller(eventId, "", member.id);
+    await assign(eventId, sellerId, 1, 2);
+    await sell(member.id, eventId, 1, 2);
+    await org(() =>
+      rpc(c, "add_print_cash", [eventId, sellerId, 100000, "cash", "handover"], [
+        "uuid", "uuid", "int8", "text", "text",
+      ]),
+    );
+    await org(() =>
+      rpc(c, "add_print_cash", [eventId, sellerId, -35000, "cash", "balance correction"], [
+        "uuid", "uuid", "int8", "text", "text",
+      ]),
+    );
+
+    const balance = await asUser(c, member.id, () =>
+      rpc<number>(c, "my_print_balance", [eventId], ["uuid"]),
+    );
+    expect(Number(balance)).toBe(335000);
+    await expectTL(
+      asUser(c, outsider.id, () => rpc(c, "my_print_balance", [eventId], ["uuid"])),
+      "FORBIDDEN",
+    );
+  });
+
   it("lets all sellers access shared stock, while crediting sales to the seller who records them", async () => {
     const { eventId } = await setup(6);
     const alice = await createUser(c, "Seller Alice");

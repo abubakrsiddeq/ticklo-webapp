@@ -71,12 +71,14 @@ export function SellScreen({
   sellerName,
   initialStock,
   sharedStock,
+  balanceDuePaisa,
 }: {
   eventId: string;
   eventName: string;
   sellerName: string;
   initialStock: StockRow[];
   sharedStock: boolean;
+  balanceDuePaisa: number | null;
 }) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -103,6 +105,15 @@ export function SellScreen({
       value: sold.reduce((sum, s) => sum + (s.sale_price_paisa ?? s.price_paisa), 0),
     };
   }, [initialStock]);
+  const balanceValue = balanceDuePaisa === null ? mine.value : Math.abs(balanceDuePaisa);
+  const balanceLabel =
+    balanceDuePaisa === null
+      ? "to hand over"
+      : balanceDuePaisa > 0
+        ? "due to organizer"
+        : balanceDuePaisa < 0
+          ? "extra handed over"
+          : "settled";
 
   const onDecoded = useCallback((text: string) => {
     if (pendingRef.current) return;
@@ -203,8 +214,8 @@ export function SellScreen({
           <p className="text-xs text-slate-300">sold{mine.comp ? ` · ${mine.comp} free` : ""}</p>
         </div>
         <div className="rounded-xl bg-white/10 p-3">
-          <p className="font-heading text-lg font-bold tabular-nums">{formatPKR(mine.value)}</p>
-          <p className="text-xs text-slate-300">to hand over</p>
+          <p className="font-heading text-lg font-bold tabular-nums">{formatPKR(balanceValue)}</p>
+          <p className="text-xs text-slate-300">{balanceLabel}</p>
         </div>
       </div>
 

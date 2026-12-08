@@ -3401,6 +3401,12 @@ export type Database = {
           joined_at: string;
         }[];
       };
+      my_print_balance: {
+        Args: {
+          p_event_id: string | null;
+        };
+        Returns: number;
+      };
       my_print_stock: {
         Args: {
           p_event_id: string | null;

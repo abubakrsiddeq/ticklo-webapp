@@ -24,6 +24,10 @@ export default async function SellEventPage({ params }: { params: Promise<{ even
     supabase.from("print_sellers").select("id").eq("event_id", eventId).eq("user_id", user.id).maybeSingle(),
   ]);
   if (!event) redirect("/event-day");
+  const { data: balanceDuePaisa, error: balanceError } = me
+    ? await supabase.rpc("my_print_balance", { p_event_id: eventId })
+    : { data: null, error: null };
+  if (balanceError) throw balanceError;
   // D-043: no paper tickets for this event → the ambassador screen is all there is
   const hasPrinted = (sellEvents ?? []).some((e) => e.event_id === eventId && e.has_printed);
   if (!hasPrinted && me) redirect(`/sell/${eventId}/promote`);
@@ -42,6 +46,7 @@ export default async function SellEventPage({ params }: { params: Promise<{ even
         sellerName={user.profile.full_name ?? user.email}
         initialStock={stock ?? []}
         sharedStock={event.shared_print_stock}
+        balanceDuePaisa={balanceDuePaisa}
       />
     </>
   );
