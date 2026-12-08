@@ -14,6 +14,9 @@ import 'package:ticklo/features/organize/presentation/screens/event_details_scre
 import 'package:ticklo/features/organize/presentation/screens/event_report_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_history_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_schedule_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/paper_batch_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/paper_sales_screen.dart';
+import 'package:ticklo/features/organize/presentation/screens/paper_tickets_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payment_review_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/payments_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/promo_codes_screen.dart';
@@ -56,10 +59,15 @@ class OrgEventPage extends StatelessWidget {
       'ambassadors' => AmbassadorsScreen(society: s, event: e),
       'promo' => PromoCodesScreen(society: s, event: e),
       'history' => OrgHistoryScreen(society: s, event: e),
+      'print' when i == 'sales' => PaperSalesScreen(society: s, event: e),
+      'print' when i != null && _id.hasMatch(i) => PaperBatchScreen(society: s, event: e, batchId: i),
+      'print' => PaperTicketsScreen(society: s, event: e),
       _ => _OnWebsite(society: s, event: e, page: page),
     };
   }
 }
+
+final _id = RegExp(r'^[0-9a-fA-F-]{36}$');
 
 class _OnWebsite extends StatelessWidget {
   const _OnWebsite({required this.society, required this.event, required this.page});
@@ -71,7 +79,6 @@ class _OnWebsite extends StatelessWidget {
     'details': 'Details & poster',
     'schedule': 'Schedule',
     'tickets': 'Tickets',
-    'print': 'Paper tickets',
     'ambassadors': 'Ambassadors',
     'promo': 'Promo codes',
     'event-day': 'Event day setup',

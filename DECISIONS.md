@@ -2592,3 +2592,52 @@ website. No database change.
   so website links open these screens too.
 - **Tests:** smoke tests for the five screens on a 360-wide phone and unit tests for the labels,
   milestones, codes and the WhatsApp invite.
+
+## D-140 Paper tickets in the app: overview, batches, sellers and cash (owner request, 2026-12-08)
+
+- Follows D-139, designs 97 to 102 in `design/phase-c-d/`. Reads are the website's Paper
+  tickets and Sales & cash reads (`print_batches`, printed `tickets` paged by 1000, ticket
+  types without competition entry fees, `event_availability`, `print_sellers`,
+  `print_cash_entries`, `org_team`, the next serial number). Every change uses the website's
+  actions (`print.createBatch`, `print.void`, `print.setBuyer`, `print.batchOptions`,
+  `print.saveSeller`, `print.deleteSeller`, `print.range`, `print.addCash`, `print.deleteCash`,
+  `print.settleSeller`). No database change and no website change.
+- **The numbers:** `computeSalesSummary` from `web/lib/print/sales.ts` is ported as it is
+  (seller accounts, organizer account, totals, by ticket type, by payment method, "changed after
+  closing"), so the app, the website page and its CSV always agree. Unit tests pin it.
+- **Paper tickets** (design 97): sales value with money received and what sellers still hold,
+  sold / in stock / can still print, each ticket type with its prefix and stage (Active, Ready,
+  Not printed), the batches with sold, in stock, used, voided and the PDF download count, the
+  three steps when nothing is printed yet, and "Sell on this phone" (the desk screen).
+- **New batch** (designs 98 to 100): the ticket design editor and the print-ready PDF stay on
+  the website. They are one renderer (`web/lib/print/render.ts`, `pdf.ts`, 1,200 lines of
+  templates) that draws exactly what the server checks and what the printer gets: fonts, bleed,
+  cut marks, the fixed "Ticket partner: TickLO" mark and the QR rules. A second renderer in
+  Flutter could print tickets that look different from the preview. So "New batch" offers:
+  - **Same design as before** (in the app): for a ticket that already has a batch, pick how many
+    (50 / 100 / 200 / 500 or any number up to the places left and 2,000), the serial prefix and
+    an optional batch name, see "Creates 100 General Entry tickets numbered QWL-0101 to
+    QWL-0200", and create. The design is the earlier batch's saved design, sent to
+    `print.createBatch`, which checks it again. Also on a batch as "Print more with this design".
+  - **New design**: opens the website's ticket editor inside the app (D-134). The new batch
+    shows up when the person comes back.
+- **Batch** (design 101): range, type, price, downloads, "Edit design (same QRs)" and "Download
+  PDF" (the website's batch page inside the app, where each download is logged), filters All /
+  In stock / Sold / Used / Returned / Voided with counts, search by serial, buyer or phone, the
+  buyer sheet (the gate shows that name), "Valid only after sale" and the printing cost, and
+  voiding a serial range with a reason after a warning. The design's per-ticket void reason is
+  not shown: the website does not keep it on the ticket (it is in the log).
+- **Sellers & cash** (design 102): expected from sales, cash received, difference due, printing
+  cost and net paper revenue, free passes, in stock, returned / voided, found at the gate,
+  "Update tickets" (give to seller, mark sold, free pass, return unsold, undo sale), CSV (the
+  website's columns, made on the phone and shared), the Sell link (copy, open the Sell screen),
+  each seller with their serials, sold / free / returned / in stock, received and the
+  difference, "Mark range sold/free", "Record cash" (the amount still due filled in), close or
+  reopen the account (closed accounts are locked) and "Send link on WhatsApp" for sellers with
+  an account. Money entries can be deleted while the seller's account is open.
+- **Festival headlines:** the website names a festival ticket after the session it opens
+  (D-083). The app shows the ticket type's name; the printed ticket itself is not affected.
+- **Routes:** `/org/<s>/events/<e>/print`, `/print/sales` and `/print/<batch id>`, so website
+  links and the website's own redirects open these screens.
+- **Tests:** screens on a 360-wide phone (home, empty, draft, sellers & cash, update sheet,
+  batch, how many) and unit tests for the hisaab, serials, labels, WhatsApp link and CSV.

@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:ticklo/core/supabase/supabase_provider.dart';
+import 'package:ticklo/features/organize/domain/print_logic.dart';
+
+export 'package:ticklo/features/organize/domain/print_logic.dart' show serialLabel;
 
 /// ORG-09: one ticket of the event on the organizer's Attendees list. Phone
 /// numbers and emails are private to the team: kept in memory while the screen
@@ -94,8 +97,6 @@ class OrgAttendee {
   );
 }
 
-/// Paper serials look like QWL-0042 (serialLabel on the website).
-String serialLabel(String prefix, int n) => '$prefix-${n.toString().padLeft(4, '0')}';
 
 class AttendeesRepository {
   AttendeesRepository(this._db);
