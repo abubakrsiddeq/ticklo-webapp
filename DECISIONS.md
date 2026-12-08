@@ -2641,3 +2641,57 @@ website. No database change.
   links and the website's own redirects open these screens.
 - **Tests:** screens on a 360-wide phone (home, empty, draft, sellers & cash, update sheet,
   batch, how many) and unit tests for the hisaab, serials, labels, WhatsApp link and CSV.
+
+## D-141 TickLO admin in the app (owner request, 2026-12-08)
+
+- Follows D-140, designs 114 to 119 in `design/phase-c-d/`. The app gets the website's admin
+  pages for the TickLO team. Reads go straight to the database under the existing rules (admins
+  read everything through `is_admin()`; proofs, payment screenshots and student cards are opened
+  with 10 minute signed links and never saved). Every change uses the website's admin actions
+  through the app bridge (D-133), which check `is_admin` again and write the audit log:
+  `admin.reviewOrg`, `reviewEvent`, `approveOrder`, `rejectOrder`, `resendTickets`,
+  `markRefunded`, `cancelTicket`, `updateBuyer`, `resolveDispute`, `setUserSuspended`,
+  `updateUser`, `passwordReset`, `signOutUser`, `setPlatformAdmin`, `deleteUser`, `setOrgRole`,
+  `removeOrgMember`, `suspendOrg`, `restoreOrg`, `deleteOrg`, `updateOrg`, `setAccountActive`,
+  `setSalesPaused`, `unpublishEvent`, `cancelEvent`, `deleteEvent`, `saveSettings`,
+  `approveUniversity`, `saveUniversity`, `mergeUniversity`, `deleteUniversity`,
+  `saveCampusAmbassador`, `resendEmail`. No database change and no website change.
+- **Who sees it:** "TickLO admin" in Account only when `profiles.is_admin`. Anyone else who opens
+  an admin link sees "TickLO team only". That only hides screens: the website refuses every
+  action from a non-admin.
+- **Home** (design 114): waiting approvals, open disputes, possible duplicates, deletion requests
+  and failed emails (each opens its list), this week's money to societies, tickets and events,
+  upcoming events, societies and users, events today and tomorrow, deletion requests and recent
+  admin activity.
+- **Approvals** (design 115): events and societies, how long each has waited (red after 24
+  hours), the details to check (ticket types, venue, head of society and whether they entered it
+  themselves, links, the proof file, earlier decisions), approve, or reject with a reason that is
+  emailed.
+- **Orders** (design 116): one search box for TL reference, email, phone, name or order id (the
+  website's rules). An order shows buyer, payment proofs with duplicate warnings and links to the
+  other orders, screenshot and student card, tickets with their scans, disputes, the society team
+  and the audit trail, with approve, reject, resend, mark refunded, cancel ticket, edit buyer and
+  suspend or restore the buyer.
+- **Disputes & fraud** (design 117): open disputes with "Resolve with note", duplicate flags with
+  Inspect, buyers with 3 or more rejected proofs with Suspend, and recently resolved disputes.
+- **Directory** (design 118): Users, Societies and Events with search and the website's filters.
+  A user page has edit profile, password reset, sign out everywhere, make or remove admin,
+  suspend or restore, society roles (change, remove, add to a society), orders and delete account
+  (type DELETE). A society page has "Open dashboard as owner" (the organizer screens, which admins
+  can already open), public page, edit (name, link, university, type), suspend (with "also cancel
+  its upcoming events"), lift suspension or bring back, team, events with their actions, payment
+  accounts on or off, delete (type the name) and history. Event actions everywhere follow the
+  website: Open, Pause or Resume sales, Unpublish (no bookings), Cancel (upcoming), Delete (no
+  bookings, type DELETE). The reason sheets use the website's words.
+- **More** (design 119): announcement banner (300 characters, info or warning, on or off),
+  university requests (approve with the spelling fixed, merge, reject) and adding a university,
+  campus ambassadors (on or off, add by email), the decisions log with All, Approvals, Disputes
+  and Suspensions, and email logs with "Failed only" and "Send again" for the four email kinds
+  the website can resend.
+- **Links:** `/admin` and every `/admin/...` page now open these screens (they were website only),
+  with the website's query words (`q`, `filter`, `status`, `show`, `tab`); `/admin/logs` opens the
+  email logs and `/admin/universities`, `/ambassadors`, `/decisions`, `/settings` open their part
+  of More. `/admin` was already in the Android link prefixes.
+- **Tests:** the gate, home, approvals with the reject sheet, fraud, an order, the directory with
+  event actions and More on a 360-wide phone, plus the order search rules, event action rules,
+  resendable emails, link and reason rules, audit labels and the page map.

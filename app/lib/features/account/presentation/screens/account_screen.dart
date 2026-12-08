@@ -255,6 +255,13 @@ class AccountScreen extends ConsumerWidget {
                     label: 'Event day',
                     onTap: () => context.push(AppRoutes.eventDay),
                   ),
+                  // D-141: the admin screens, only for the TickLO team.
+                  if (profile?.isAdmin == true)
+                    MenuItem(
+                      icon: Icons.admin_panel_settings_outlined,
+                      label: 'TickLO admin',
+                      onTap: () => context.push(AppRoutes.admin),
+                    ),
                   MenuItem(
                     icon: Icons.help_outline,
                     label: 'Settings and help',

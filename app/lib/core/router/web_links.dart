@@ -5,7 +5,7 @@ import 'package:ticklo/core/router/app_routes.dart';
 /// D-132, D-134: a link to the TickLO website that the app opens itself (Android
 /// App Links, iOS Universal Links). Every page of the site: the ones the app has a
 /// screen for open that screen, the others (deeper organizer dashboard pages,
-/// admin, legal pages, invites) open in the app's built-in browser. Keep in step with
+/// legal pages, invites) open in the app's built-in browser. Keep in step with
 /// web/lib/app-links.ts and the intent filter in AndroidManifest.xml.
 ///
 /// A link only opens a screen. It never books, joins, accepts or pays
@@ -79,7 +79,10 @@ final _slug = RegExp(r'^[A-Za-z0-9-]{1,100}$');
 final _id = RegExp(r'^[0-9a-fA-F-]{36}$');
 
 /// Website sections without an app screen (yet): opened in the built-in browser.
-const _webOnlySections = {'about', 'contact', 'privacy', 'terms', 'account-deletion', 'admin', 'invite'};
+const _webOnlySections = {'about', 'contact', 'privacy', 'terms', 'account-deletion', 'invite'};
+
+/// The query words the admin pages read (search, filters, tabs).
+const _adminQuery = {'q', 'filter', 'status', 'show', 'tab', 'section'};
 
 /// Paths that finish a login or an email link in the browser, and files. The phone
 /// does not send them to the app (see WEB_ONLY_PATHS); if one arrives anyway it is
@@ -165,6 +168,17 @@ WebLink? parseWebLink(Uri uri, {required Uri site}) {
         ),
         _ => WebPageLink(page),
       };
+    // TickLO admin (D-141): the same pages in the app. Everyone else sees
+    // "TickLO team only", and the website checks is_admin on every action.
+    case 'admin':
+      final keep = {
+        for (final e in uri.queryParameters.entries)
+          if (_adminQuery.contains(e.key)) e.key: e.value,
+      };
+      return AppPageLink(
+        Uri(path: '/${p.take(3).join('/')}', queryParameters: keep.isEmpty ? null : keep).toString(),
+        needsLogin: true,
+      );
     case 'manage':
       return AppPageLink(id == null ? AppRoutes.mySessions : AppRoutes.manageSession(id), needsLogin: true);
     default:

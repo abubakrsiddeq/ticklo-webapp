@@ -84,9 +84,20 @@ void main() {
     expect(parse('$host/org/an-nakhlah/billing'), WebPageLink(Uri.parse('$host/org/an-nakhlah/billing')));
   });
 
+  test('admin pages open the admin screens (D-141), keeping only their query words', () {
+    expect(parse('$host/admin'), const AppPageLink('/admin', needsLogin: true));
+    expect(parse('$host/admin/approvals'), const AppPageLink('/admin/approvals', needsLogin: true));
+    const id = '0b6f3b4e-8c1d-4b5a-9a51-2f0f6f4b6c11';
+    expect(parse('$host/admin/orders/$id'), const AppPageLink('/admin/orders/$id', needsLogin: true));
+    expect(
+      parse('$host/admin/logs?tab=emails&failed=1&utm=x'),
+      const AppPageLink('/admin/logs?tab=emails', needsLogin: true),
+    );
+    expect(parse('$host/admin/users?q=ali'), const AppPageLink('/admin/users?q=ali', needsLogin: true));
+  });
+
   test('pages without an app screen open in the built-in browser, always https', () {
     for (final path in [
-      '/admin',
       '/invite/abc',
       '/privacy',
       '/terms',

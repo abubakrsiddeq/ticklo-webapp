@@ -11,6 +11,8 @@ import 'package:ticklo/features/account/presentation/screens/edit_profile_screen
 import 'package:ticklo/features/account/presentation/screens/my_history_screen.dart';
 import 'package:ticklo/features/account/presentation/screens/settings_screen.dart';
 import 'package:ticklo/features/account/presentation/screens/society_teams_screen.dart';
+import 'package:ticklo/features/admin/presentation/screens/admin_home_screen.dart';
+import 'package:ticklo/features/admin/presentation/screens/admin_page.dart';
 import 'package:ticklo/features/ambassador/presentation/screens/leaderboard_screen.dart';
 import 'package:ticklo/features/ambassador/presentation/screens/my_ambassador_screen.dart';
 import 'package:ticklo/features/ambassador/presentation/screens/promote_screen.dart';
@@ -235,6 +237,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           event: state.pathParameters['event']!,
           page: state.pathParameters['page']!,
           item: state.pathParameters['item'],
+        ),
+      ),
+      // TickLO admin (D-141): the website's /admin pages; AdminGate hides them
+      // from everyone but admins and every action checks is_admin again.
+      GoRoute(path: AppRoutes.admin, builder: (_, _) => const AdminHomeScreen()),
+      GoRoute(
+        path: AppRoutes.adminPagePattern,
+        builder: (_, state) =>
+            AdminPage(page: state.pathParameters['page']!, query: state.uri.queryParameters),
+      ),
+      GoRoute(
+        path: AppRoutes.adminItemPattern,
+        builder: (_, state) => AdminPage(
+          page: state.pathParameters['page']!,
+          id: state.pathParameters['id'],
+          query: state.uri.queryParameters,
         ),
       ),
       GoRoute(path: AppRoutes.intro, builder: (_, _) => const IntroScreen()),
