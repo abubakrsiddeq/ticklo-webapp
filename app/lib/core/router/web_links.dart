@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 
 import 'package:ticklo/core/router/app_routes.dart';
 
-/// D-132, D-134, D-143: a link to the TickLO website that the app opens itself
-/// (Android App Links, iOS Universal Links). Every page of the site: attendee,
-/// organizer, admin and invite pages open their app screen; only the about and
-/// legal pages open in the app's built-in browser. Keep in step with
+/// D-132, D-134: a link to the TickLO website that the app opens itself (Android
+/// App Links, iOS Universal Links). Every page of the site: the ones the app has a
+/// screen for open that screen, the others (deeper organizer dashboard pages,
+/// legal pages, invites) open in the app's built-in browser. Keep in step with
 /// web/lib/app-links.ts and the intent filter in AndroidManifest.xml.
 ///
 /// A link only opens a screen. It never books, joins, accepts or pays
@@ -78,8 +78,8 @@ final class WebPageLink extends WebLink {
 final _slug = RegExp(r'^[A-Za-z0-9-]{1,100}$');
 final _id = RegExp(r'^[0-9a-fA-F-]{36}$');
 
-/// Website sections without an app screen: opened in the built-in browser.
-const _webOnlySections = {'about', 'contact', 'privacy', 'terms', 'account-deletion'};
+/// Website sections without an app screen (yet): opened in the built-in browser.
+const _webOnlySections = {'about', 'contact', 'privacy', 'terms', 'account-deletion', 'invite'};
 
 /// The query words the admin pages read (search, filters, tabs).
 const _adminQuery = {'q', 'filter', 'status', 'show', 'tab', 'section'};
@@ -147,21 +147,27 @@ WebLink? parseWebLink(Uri uri, {required Uri site}) {
       return AppPageLink(promote ? AppRoutes.promote(id) : AppRoutes.desk(id), needsLogin: true);
     case 'event-day' || 'scan' || 'sell':
       return const AppPageLink(AppRoutes.eventDay, needsLogin: true);
-    // Organizer screens (D-133, D-135, D-138, D-143): the Organize tab,
-    // register, invitations, a society's home and pages (team, payment
-    // accounts, profile, history) and its events. Any other address under a
-    // society opens that society's home, never the website.
+    // Organizer screens (D-133, D-135): the Organize tab, register, invitations,
+    // a society's home and its events (an event page without an app screen
+    // offers the website itself) and the society pages (team, payment accounts,
+    // profile, history; D-138).
     case 'org':
       return switch (p) {
         ['org'] => const AppPageLink(AppRoutes.organize, needsLogin: true),
-        ['org', 'new', ...] => const AppPageLink(AppRoutes.registerSociety, needsLogin: true),
-        ['org', 'invitations', ...] => const AppPageLink(AppRoutes.invitations, needsLogin: true),
-        ['org', final society, 'events', 'new', ...] => AppPageLink(AppRoutes.newEvent(society), needsLogin: true),
-        _ => AppPageLink(AppRoutes.fromWebPath('/${p.join('/')}')!, needsLogin: true),
+        ['org', 'new'] => const AppPageLink(AppRoutes.registerSociety, needsLogin: true),
+        ['org', 'invitations'] => const AppPageLink(AppRoutes.invitations, needsLogin: true),
+        ['org', final society] => AppPageLink(AppRoutes.orgHome(society), needsLogin: true),
+        ['org', final society, final page] when AppRoutes.societyPages.contains(page) => AppPageLink(
+          AppRoutes.orgPage(society, page),
+          needsLogin: true,
+        ),
+        ['org', final society, 'events', 'new'] => AppPageLink(AppRoutes.newEvent(society), needsLogin: true),
+        ['org', _, 'events', final event, ...] when event != 'new' => AppPageLink(
+          AppRoutes.fromWebPath(uri.path)!,
+          needsLogin: true,
+        ),
+        _ => WebPageLink(page),
       };
-    // Team invite from the email (D-143): the app shows it, Accept is a tap.
-    case 'invite':
-      return AppPageLink(second == null ? AppRoutes.invitations : AppRoutes.invite(second), needsLogin: true);
     // TickLO admin (D-141): the same pages in the app. Everyone else sees
     // "TickLO team only", and the website checks is_admin on every action.
     case 'admin':

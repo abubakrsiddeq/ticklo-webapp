@@ -44,7 +44,6 @@ import 'package:ticklo/features/manage/presentation/screens/my_sessions_screen.d
 import 'package:ticklo/features/notifications/presentation/notifications_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/event_hub_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/invitations_screen.dart';
-import 'package:ticklo/features/organize/presentation/screens/invite_link_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/new_event_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_event_page.dart';
 import 'package:ticklo/features/organize/presentation/screens/org_home_view.dart';
@@ -205,10 +204,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Organize (D-133): fixed paths first, then the society pages.
       GoRoute(path: AppRoutes.registerSociety, builder: (_, _) => const RegisterSocietyScreen()),
       GoRoute(path: AppRoutes.invitations, builder: (_, _) => const InvitationsScreen()),
-      GoRoute(
-        path: AppRoutes.invitePattern,
-        builder: (_, state) => InviteLinkScreen(token: state.pathParameters['token']!),
-      ),
       GoRoute(
         path: AppRoutes.orgHomePattern,
         builder: (_, state) => OrgHomeView(slug: state.pathParameters['society']!),

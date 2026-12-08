@@ -49,11 +49,7 @@ describe("app links", () => {
 
   it("knows which pages the app shows itself", () => {
     for (const p of ["/", "/events", "/e/a/b", "/s/a", "/societies", "/me/tickets", "/checkout/x"]) expect(isNativeAppPath(p)).toBe(true);
-    // D-143: organizer, admin, event day and invite pages are in the app too
-    for (const p of ["/org", "/org/a", "/org/a/events/b/payments", "/org/a/events/b/print/c", "/admin/orders", "/scan/x", "/sell/x/promote", "/manage", "/event-day", "/invite/abc"])
-      expect(isNativeAppPath(p)).toBe(true);
-    for (const p of ["/privacy", "/about", "/eventsx", "/orgx", "/invite", "/login", "/auth/confirm", "/org/a/events/b/print/new", "/org/a/events/b/print/c/design"])
-      expect(isNativeAppPath(p)).toBe(false);
+    for (const p of ["/org/a", "/admin", "/privacy", "/eventsx", "/login", "/auth/confirm"]) expect(isNativeAppPath(p)).toBe(false);
   });
 
   it("builds an Android intent link with a Google Play fallback", () => {

@@ -92,10 +92,6 @@ abstract final class AppRoutes {
   static const organize = '/organize';
   static const registerSociety = '/org/new';
   static const invitations = '/org/invitations';
-
-  /// A team invite link from the email, the website's path (D-143).
-  static const invitePattern = '/invite/:token';
-  static String invite(String token) => '/invite/$token';
   static const orgHomePattern = '/org/:society';
   static String orgHome(String society) => '/org/$society';
 
