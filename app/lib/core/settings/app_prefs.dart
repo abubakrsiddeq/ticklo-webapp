@@ -24,6 +24,24 @@ class AppPrefs {
   String? get lastOrg => _prefs.getString('ticklo_last_org');
   Future<void> setLastOrg(String slug) => _prefs.setString('ticklo_last_org', slug);
 
+  /// D-142: the notifications inbox was read up to this time, and the live
+  /// lines (holds, payments to check...) that were seen. Nothing personal.
+  DateTime? get inboxReadAt {
+    final ms = _prefs.getInt('ticklo_inbox_read_at');
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+
+  Set<String> get inboxSeenLive => (_prefs.getStringList('ticklo_inbox_seen_live') ?? const []).toSet();
+
+  Future<void> markInboxRead(DateTime at, Iterable<String> liveKeys) async {
+    await _prefs.setInt('ticklo_inbox_read_at', at.toUtc().millisecondsSinceEpoch);
+    await _prefs.setStringList('ticklo_inbox_seen_live', liveKeys.take(200).toList());
+  }
+
+  /// D-142: a permission explainer ('camera', 'photos') was shown once.
+  bool primerSeen(String kind) => _prefs.getBool('ticklo_primer_$kind') ?? false;
+  Future<void> markPrimerSeen(String kind) => _prefs.setBool('ticklo_primer_$kind', true);
+
   /// D-132: ambassador code from a ?ref= link opened in the app, kept for 7 days
   /// per event (last link wins), like the website's `tl_ref_<event>` cookie. A code is
   /// public (the ambassador shares it), so SharedPreferences is fine.

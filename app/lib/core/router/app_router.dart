@@ -41,6 +41,7 @@ import 'package:ticklo/features/events/presentation/screens/societies_screen.dar
 import 'package:ticklo/features/events/presentation/screens/society_screen.dart';
 import 'package:ticklo/features/manage/presentation/screens/manage_session_screen.dart';
 import 'package:ticklo/features/manage/presentation/screens/my_sessions_screen.dart';
+import 'package:ticklo/features/notifications/presentation/notifications_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/event_hub_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/invitations_screen.dart';
 import 'package:ticklo/features/organize/presentation/screens/new_event_screen.dart';
@@ -239,6 +240,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           item: state.pathParameters['item'],
         ),
       ),
+      GoRoute(path: AppRoutes.notifications, builder: (_, _) => const NotificationsScreen()),
       // TickLO admin (D-141): the website's /admin pages; AdminGate hides them
       // from everyone but admins and every action checks is_admin again.
       GoRoute(path: AppRoutes.admin, builder: (_, _) => const AdminHomeScreen()),

@@ -14,6 +14,7 @@ import 'package:ticklo/features/organize/data/org_actions.dart';
 import 'package:ticklo/features/organize/data/organize_repository.dart';
 import 'package:ticklo/features/organize/data/society_repository.dart';
 import 'package:ticklo/features/organize/presentation/widgets/org_form.dart';
+import 'package:ticklo/features/organize/presentation/widgets/org_widgets.dart';
 
 /// ORG-02 Payment accounts (design 111): where students send money. Only the
 /// owner adds, edits or turns accounts off (the website checks it again).
@@ -68,13 +69,13 @@ class _PaymentAccountsScreenState extends ConsumerState<PaymentAccountsScreen> {
       return Scaffold(
         appBar: const TAppBar(title: 'Payment accounts', center: true),
         body: async.hasError
-            ? MessageView(
-                icon: async.error is OrgNotAllowed ? Icons.lock_outline : Icons.error_outline,
-                title: async.error is OrgNotAllowed ? 'Not allowed' : 'Could not load the accounts',
-                body: async.error is OrgNotAllowed
-                    ? 'Only the society Owner and Members can open this.'
-                    : actionError(async.error!),
-              )
+            ? async.error is OrgNotAllowed
+              ? const OrgNotAllowedView()
+              : MessageView(
+                  icon: Icons.error_outline,
+                  title: 'Could not load the accounts',
+                  body: actionError(async.error!),
+                )
             : const SingleChildScrollView(
                 padding: EdgeInsets.all(20),
                 physics: NeverScrollableScrollPhysics(),

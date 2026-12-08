@@ -82,14 +82,14 @@ class _OrgHomeViewState extends ConsumerState<OrgHomeView> {
     Widget body;
     if (data == null) {
       body = home.hasError
-          ? MessageView(
-              icon: home.error is OrgNotAllowed ? Icons.lock_outline : Icons.wifi_off_rounded,
-              title: home.error is OrgNotAllowed ? 'Not allowed' : 'Could not load this society',
-              body: home.error is OrgNotAllowed
-                  ? 'Only the society Owner and Members can open this.'
-                  : actionError(home.error!, fallback: 'Check your connection and try again.'),
-              action: FilledButton(onPressed: _refresh, child: const Text('Try again')),
-            )
+          ? home.error is OrgNotAllowed
+            ? const OrgNotAllowedView()
+            : MessageView(
+                icon: Icons.wifi_off_rounded,
+                title: 'Could not load this society',
+                body: actionError(home.error!, fallback: 'Check your connection and try again.'),
+                action: FilledButton(onPressed: _refresh, child: const Text('Try again')),
+              )
           : const SkeletonList();
     } else {
       body = _content(context, data, profile?.firstName);

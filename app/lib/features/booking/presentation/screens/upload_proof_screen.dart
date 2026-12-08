@@ -10,6 +10,7 @@ import 'package:ticklo/core/widgets/bottom_action_bar.dart';
 import 'package:ticklo/core/widgets/error_box.dart';
 import 'package:ticklo/core/widgets/field_label.dart';
 import 'package:ticklo/core/widgets/message_view.dart';
+import 'package:ticklo/core/widgets/permission_primer.dart';
 import 'package:ticklo/core/widgets/t_app_bar.dart';
 import 'package:ticklo/features/booking/data/booking_repository.dart';
 import 'package:ticklo/features/booking/domain/booking_failure.dart';
@@ -110,7 +111,9 @@ class _UploadFormState extends ConsumerState<_UploadForm> {
         ),
       ),
     );
-    if (source == null) return null;
+    if (source == null || !mounted) return null;
+    // D-142: the first time, say why before the phone asks.
+    if (!await askPrimer(context, source == ImageSource.camera ? PrimerKind.camera : PrimerKind.photos)) return null;
     try {
       // Re-encoded as JPEG at a sensible size: always under 5 MB and a type the server accepts.
       final file = await _picker.pickImage(source: source, imageQuality: 85, maxWidth: 2000, maxHeight: 2000);

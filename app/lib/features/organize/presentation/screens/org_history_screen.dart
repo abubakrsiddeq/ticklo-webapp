@@ -15,6 +15,7 @@ import 'package:ticklo/features/organize/data/org_actions.dart';
 import 'package:ticklo/features/organize/data/organize_repository.dart';
 import 'package:ticklo/features/organize/data/society_repository.dart';
 import 'package:ticklo/features/organize/domain/org_decision.dart';
+import 'package:ticklo/features/organize/presentation/widgets/org_widgets.dart';
 
 /// D-077 History (design 109): every approval and rejection of the society,
 /// or of one event, with who decided, when and why. Read only.
@@ -69,14 +70,14 @@ class _OrgHistoryScreenState extends ConsumerState<OrgHistoryScreen> {
     if (page == null && async.hasError) {
       return Scaffold(
         appBar: const TAppBar(title: 'History', center: true),
-        body: MessageView(
-          icon: async.error is OrgNotAllowed ? Icons.lock_outline : Icons.error_outline,
-          title: async.error is OrgNotAllowed ? 'Not allowed' : 'History could not be loaded',
-          body: async.error is OrgNotAllowed
-              ? 'Only the society Owner and Members can open this.'
-              : actionError(async.error!),
-          action: FilledButton(onPressed: () => ref.invalidate(orgHistoryProvider(_q)), child: const Text('Try again')),
-        ),
+        body: async.error is OrgNotAllowed
+            ? const OrgNotAllowedView()
+            : MessageView(
+                icon: Icons.error_outline,
+                title: 'History could not be loaded',
+                body: actionError(async.error!),
+                action: FilledButton(onPressed: () => ref.invalidate(orgHistoryProvider(_q)), child: const Text('Try again')),
+              ),
       );
     }
 

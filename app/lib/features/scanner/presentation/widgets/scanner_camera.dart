@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'package:ticklo/core/settings/app_prefs.dart';
+import 'package:ticklo/core/widgets/permission_primer.dart';
+
 /// SCN-02: the camera with a green frame. Shows a clear message when the
-/// camera permission is blocked or there is no camera.
-class ScannerCamera extends StatelessWidget {
+/// camera permission is blocked or there is no camera. The first time, it
+/// explains why TickLO needs the camera before the phone asks (D-142).
+class ScannerCamera extends ConsumerStatefulWidget {
   const ScannerCamera({
     super.key,
     required this.controller,
@@ -22,7 +27,43 @@ class ScannerCamera extends StatelessWidget {
   final Color frameColor;
 
   @override
+  ConsumerState<ScannerCamera> createState() => _ScannerCameraState();
+}
+
+class _ScannerCameraState extends ConsumerState<ScannerCamera> {
+  late bool _primed = ref.read(appPrefsProvider).primerSeen(PrimerKind.camera.name);
+
+  @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final onCode = widget.onCode;
+    final checking = widget.checking;
+    final frameColor = widget.frameColor;
+    if (!_primed) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: ColoredBox(
+            color: Colors.black,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: PrimerCard(
+                  kind: PrimerKind.camera,
+                  dark: true,
+                  onContinue: () async {
+                    await ref.read(appPrefsProvider).markPrimerSeen(PrimerKind.camera.name);
+                    if (mounted) setState(() => _primed = true);
+                  },
+                  onNotNow: () => Navigator.maybePop(context),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: AspectRatio(

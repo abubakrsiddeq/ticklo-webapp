@@ -10,6 +10,7 @@ import 'package:ticklo/core/utils/validators.dart';
 import 'package:ticklo/core/widgets/avatar.dart';
 import 'package:ticklo/core/widgets/error_box.dart';
 import 'package:ticklo/core/widgets/field_label.dart';
+import 'package:ticklo/core/widgets/permission_primer.dart';
 import 'package:ticklo/core/widgets/pill.dart';
 import 'package:ticklo/features/account/data/profile_repository.dart';
 import 'package:ticklo/features/account/domain/profile.dart';
@@ -58,6 +59,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   }
 
   Future<void> _pickPhoto() async {
+    if (!await askPrimer(context, PrimerKind.photos)) return;
     final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       imageQuality: 85,

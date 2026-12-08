@@ -2695,3 +2695,53 @@ website. No database change.
 - **Tests:** the gate, home, approvals with the reject sheet, fraud, an order, the directory with
   event actions and More on a 360-wide phone, plus the order search rules, event action rules,
   resendable emails, link and reason rules, audit labels and the page map.
+
+## D-142 Notifications inbox, permission explainers and edge screens in the app (owner request, 2026-12-08)
+
+- Follows D-141, designs 120 to 125 in `design/phase-c-d/`.
+- **Notifications inbox** (design 120): a bell on Explore (dot when something is unread) and
+  "Notifications" in Account open one list with All, My tickets, Organizer and TickLO team
+  (chips only for the groups that have lines), Today and Earlier, and "Mark all read". It is made
+  on the phone from what the app already reads, so there is no new table and nothing to keep in
+  step with the website: running holds ("Hold ends in 10 minutes", pay and upload), decisions
+  from My history (payment approved or not, team accepted or not, report answered, ambassador
+  application), a waitlist ticket held for me, my events today and tomorrow (Pakistan time),
+  team invites and owner hand-overs, payments to check per event for my societies, events
+  TickLO sent back with its note, and for admins the approvals queue and open disputes. Lines
+  that need doing now (hold, held waitlist ticket, payments to check, admin queue, owner
+  hand-over) stay on top while they last. "Read" is kept on the phone: a time for normal lines
+  and the keys of live lines (a new proof makes "payments to check" new again). A part that
+  fails to load is left out instead of hiding the whole inbox.
+- **Push and Live Activity** (design 121) and **home screen widgets and app icon shortcuts**
+  (design 125) are not built. They need native parts the app does not have yet: Apple Push
+  Notification keys or Firebase, a server job that sends pushes, a WidgetKit / Live Activity
+  extension with an App Group, and Android widget code, each set up in Xcode or the Apple
+  developer account. The inbox is the in-app version of the same alerts until then.
+- **Permission explainers** (design 122): the first time the camera opens (gate and desk
+  scanner, "Take a photo") and the first time photos are picked (payment screenshot, student
+  card, logos, profile photo), TickLO says why before the phone asks, with Continue and Not now
+  ("Not now" asks again next time). Shown once per phone (SharedPreferences, nothing personal).
+  The notifications explainer waits for push.
+- **System patterns** (design 123): offline banner, retry on errors, skeletons and empty states
+  were already in place; the inbox uses the same ones ("No notifications yet").
+- **Edge screens** (design 124): one `EdgeState` layout. "Not allowed" now uses it on the
+  society home, event, team, payment accounts, profile and history screens, with "Go to
+  Organize". "Update required" and "Quick maintenance" are new and cover the whole app:
+  - Migration `20261208000100_app_gate.sql` adds two optional columns to the one
+    `site_settings` row, `app_min_build` and `app_maintenance` (300 characters), and
+    `admin_save_app_gate(p_min_build, p_maintenance)`, which checks `is_admin()` and writes the
+    audit log (`site.app_gate`). Additive only: the website reads its own columns by name and is
+    not affected. Applied to TickLO Production on 2026-12-08 with `supabase db push` (only this
+    migration was new; the list was checked first).
+  - The app reads them at start and whenever it comes back to the front, and never blocks
+    because of its own error (offline means open). Below the minimum build: "Update required"
+    with "Update TickLO" (Play Store on Android; the App Store link is set in `AppInfo` once the
+    listing exists, until then the TickLO website). With a maintenance message: "Quick
+    maintenance" with the message, "Open my saved tickets" (saved tickets work offline) and
+    "Try again". TickLO admins are let through maintenance so they can turn it off.
+  - Admins set both in Admin > More > Banner > Mobile app (asks before turning maintenance on).
+  - `AppInfo.version` / `AppInfo.build` must match pubspec.yaml's `version`; a test checks it.
+  - "Invite link expired" stays on the website, where invite links open (D-134).
+- **Tests:** inbox rules (order, words, events tomorrow, read state), the inbox screen (filters,
+  mark all read, empty, logged out), the update and maintenance gate, the build number check and
+  the explainer card.

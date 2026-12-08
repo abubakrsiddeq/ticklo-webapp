@@ -6,6 +6,7 @@ import 'package:ticklo/core/router/web_link_handler.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/features/auth/presentation/after_login.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
+import 'package:ticklo/features/system/presentation/app_gate_view.dart';
 
 class TickloApp extends ConsumerWidget {
   const TickloApp({super.key});
@@ -30,6 +31,8 @@ class TickloApp extends ConsumerWidget {
       themeMode: ThemeMode.light,
       routerConfig: router,
       scrollBehavior: const _SmoothScroll(),
+      // D-142: "Update required" and "Quick maintenance" in front of everything.
+      builder: (context, child) => AppGateView(child: child ?? const SizedBox.shrink()),
     );
   }
 }

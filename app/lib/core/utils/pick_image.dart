@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:ticklo/core/widgets/permission_primer.dart';
+
 /// Asks "photos or camera" and returns the picked image (or null).
 /// [maxWidth] keeps uploads small; the server checks the real bytes again.
 Future<XFile?> pickImage(BuildContext context, {double maxWidth = 2000, bool camera = true}) async {
@@ -28,7 +30,9 @@ Future<XFile?> pickImage(BuildContext context, {double maxWidth = 2000, bool cam
           ),
         )
       : ImageSource.gallery;
-  if (source == null) return null;
+  if (source == null || !context.mounted) return null;
+  // D-142: the first time, say why before the phone asks.
+  if (!await askPrimer(context, source == ImageSource.camera ? PrimerKind.camera : PrimerKind.photos)) return null;
   return ImagePicker().pickImage(source: source, maxWidth: maxWidth, imageQuality: 88);
 }
 

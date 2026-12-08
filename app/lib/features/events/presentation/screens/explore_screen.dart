@@ -17,6 +17,7 @@ import 'package:ticklo/features/events/presentation/events_providers.dart';
 import 'package:ticklo/features/events/presentation/widgets/event_card.dart';
 import 'package:ticklo/features/events/presentation/widgets/search_field_button.dart';
 import 'package:ticklo/features/events/presentation/widgets/session_card.dart';
+import 'package:ticklo/features/notifications/data/inbox_repository.dart';
 import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
 import 'package:ticklo/features/tickets/domain/ticket_group.dart';
 import 'package:ticklo/features/tickets/presentation/tickets_providers.dart';
@@ -87,7 +88,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                               ],
                             ),
                           ),
-                          _BellButton(dot: pendingActions > 0, onTap: () => context.go(AppRoutes.tickets)),
+                          _BellButton(
+                            dot: pendingActions > 0 || ref.watch(inboxUnreadProvider) > 0,
+                            onTap: () => context.push(AppRoutes.notifications),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),

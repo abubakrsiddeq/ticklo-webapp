@@ -18,6 +18,7 @@ import 'package:ticklo/features/organize/data/org_actions.dart';
 import 'package:ticklo/features/organize/data/organize_repository.dart';
 import 'package:ticklo/features/organize/data/society_repository.dart';
 import 'package:ticklo/features/organize/presentation/widgets/org_form.dart';
+import 'package:ticklo/features/organize/presentation/widgets/org_widgets.dart';
 
 /// ORG-03 / D-093 Team (design 110): invite by email, open invites, the
 /// people and their roles, handing the society over and leaving it. The same
@@ -157,13 +158,13 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       return Scaffold(
         appBar: const TAppBar(title: 'Team', center: true),
         body: async.hasError
-            ? MessageView(
-                icon: async.error is OrgNotAllowed ? Icons.lock_outline : Icons.error_outline,
-                title: async.error is OrgNotAllowed ? 'Not allowed' : 'Could not load the team',
-                body: async.error is OrgNotAllowed
-                    ? 'Only the society Owner and Members can open this.'
-                    : actionError(async.error!),
-              )
+            ? async.error is OrgNotAllowed
+              ? const OrgNotAllowedView()
+              : MessageView(
+                  icon: Icons.error_outline,
+                  title: 'Could not load the team',
+                  body: actionError(async.error!),
+                )
             : const SingleChildScrollView(
                 padding: EdgeInsets.all(20),
                 physics: NeverScrollableScrollPhysics(),

@@ -15,6 +15,7 @@ import 'package:ticklo/features/account/data/profile_repository.dart';
 import 'package:ticklo/features/account/presentation/widgets/menu_list.dart';
 import 'package:ticklo/features/ambassador/data/ambassador_repository.dart';
 import 'package:ticklo/features/auth/presentation/auth_providers.dart';
+import 'package:ticklo/features/notifications/data/inbox_repository.dart';
 import 'package:ticklo/features/organize/data/organize_repository.dart';
 import 'package:ticklo/features/scanner/presentation/scanner_providers.dart';
 
@@ -28,6 +29,7 @@ class AccountScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     if (user == null) return const _LoggedOut();
     final profile = ref.watch(profileProvider).value;
+    final unread = ref.watch(inboxUnreadProvider);
     final scan = ref.watch(scanEventsProvider).value ?? const [];
     final teams = ref.watch(membershipsProvider).value ?? const [];
     final ambassador = ref.watch(myAmbassadorEventsProvider).value ?? const [];
@@ -213,6 +215,12 @@ class AccountScreen extends ConsumerWidget {
               const SizedBox(height: 18),
               MenuList(
                 items: [
+                  MenuItem(
+                    icon: Icons.notifications_none_rounded,
+                    label: 'Notifications',
+                    trailing: unread == 0 ? null : Pill('$unread', tone: PillTone.success, dense: true),
+                    onTap: () => context.push(AppRoutes.notifications),
+                  ),
                   MenuItem(
                     icon: Icons.history_rounded,
                     label: 'My history',

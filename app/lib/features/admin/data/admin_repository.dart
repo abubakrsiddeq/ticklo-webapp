@@ -704,8 +704,15 @@ class AdminRepository {
       active: s['announcement_active'] == true,
       updatedAt: dateOf(s['updated_at']),
       updatedBy: by == null ? null : names[by],
+      appMinBuild: (s['app_min_build'] as num?)?.toInt(),
+      appMaintenance: s['app_maintenance'] as String?,
     );
   }
+
+  /// D-142: the app's minimum build and maintenance message (is_admin checked
+  /// in the database function, which also writes the audit log).
+  Future<void> saveAppGate({int? minBuild, String? maintenance}) =>
+      _db.rpc<void>('admin_save_app_gate', params: {'p_min_build': minBuild, 'p_maintenance': maintenance});
 
   Future<AdminUniversities> universities() async {
     final all = await _db

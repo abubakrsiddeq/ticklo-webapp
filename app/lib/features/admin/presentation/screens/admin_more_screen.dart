@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:ticklo/core/config/app_info.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
@@ -211,6 +212,101 @@ class _BannerFormState extends ConsumerState<_BannerForm> {
           const SizedBox(height: 10),
           Text('Last changed ${formatShortDateTime(s.updatedAt!)}${s.updatedBy == null ? '' : ' by ${s.updatedBy}'}', style: muted),
         ],
+        const AdminSection('Mobile app'),
+        _AppGateForm(settings: s),
+      ],
+    );
+  }
+}
+
+/// D-142: "Update required" below a build number, and "Quick maintenance".
+class _AppGateForm extends ConsumerStatefulWidget {
+  const _AppGateForm({required this.settings});
+  final SiteSettings settings;
+
+  @override
+  ConsumerState<_AppGateForm> createState() => _AppGateFormState();
+}
+
+class _AppGateFormState extends ConsumerState<_AppGateForm> {
+  late final _build = TextEditingController(text: widget.settings.appMinBuild?.toString() ?? '');
+  late final _message = TextEditingController(text: widget.settings.appMaintenance ?? '');
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _build.dispose();
+    _message.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final raw = _build.text.trim();
+    final build = raw.isEmpty ? null : int.tryParse(raw);
+    if (raw.isNotEmpty && (build == null || build < 0)) {
+      setState(() => _error = 'Enter a build number, or leave it empty.');
+      return;
+    }
+    final message = _message.text.trim();
+    if (message.isNotEmpty &&
+        !await adminConfirm(
+          context,
+          title: 'Turn on maintenance?',
+          body: 'Everyone except TickLO admins sees the maintenance screen in the app until you clear the message.',
+          yes: 'Turn on',
+          danger: true,
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(adminRepositoryProvider).saveAppGate(minBuild: build, maintenance: message.isEmpty ? null : message);
+      ref.invalidate(adminSettingsProvider);
+      messenger.showSnackBar(const SnackBar(content: Text('App settings saved.')));
+    } on Object catch (e) {
+      setState(() => _error = actionError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Only the app reads these. This phone runs TickLO ${AppInfo.version} (build ${AppInfo.build}).',
+          style: muted,
+        ),
+        const SizedBox(height: 12),
+        if (_error != null) ...[
+          Text(_error!, style: context.text.bodySmall?.copyWith(color: context.colors.error)),
+          const SizedBox(height: 8),
+        ],
+        LabeledField(
+          label: 'Minimum build',
+          controller: _build,
+          hint: 'Empty: every build works',
+          helper: 'Phones below this build see "Update required".',
+          keyboard: TextInputType.number,
+        ),
+        LabeledField(
+          label: 'Maintenance message',
+          controller: _message,
+          hint: 'e.g. TickLO is updating for a few minutes.',
+          helper: 'While set, the app shows "Quick maintenance". Clear it to turn it off.',
+          maxLines: 3,
+          capitalization: TextCapitalization.sentences,
+        ),
+        FilledButton.tonal(onPressed: _busy ? null : _save, child: Text(_busy ? 'Saving...' : 'Save app settings')),
       ],
     );
   }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
+import 'package:ticklo/core/widgets/edge_state.dart';
 import 'package:ticklo/core/widgets/pill.dart';
 import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/organize/domain/org_event.dart';
@@ -337,4 +340,19 @@ class TaskCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Not on this society's team (design 124, D-142).
+class OrgNotAllowedView extends StatelessWidget {
+  const OrgNotAllowedView({super.key});
+
+  @override
+  Widget build(BuildContext context) => EdgeState(
+    icon: Icons.block_rounded,
+    title: 'Not allowed',
+    body: 'Only the society Owner and Members can open this; ask the society Owner to add you to the team.',
+    actionLabel: 'Go to Organize',
+    onAction: () => context.go(AppRoutes.organize),
+    danger: true,
+  );
 }

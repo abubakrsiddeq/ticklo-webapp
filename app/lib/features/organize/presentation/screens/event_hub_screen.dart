@@ -78,19 +78,14 @@ class _EventHubScreenState extends ConsumerState<EventHubScreen> {
     final h = hub.value;
     Widget body;
     if (h == null) {
-      body = hub.hasError
+      body = hub.error is OrgNotAllowed
+          ? const OrgNotAllowedView()
+          : hub.hasError
           ? MessageView(
-              icon: hub.error is EventNotFound || hub.error is OrgNotAllowed
-                  ? Icons.search_off
-                  : Icons.wifi_off_rounded,
-              title: switch (hub.error) {
-                EventNotFound() => 'Event not found',
-                OrgNotAllowed() => 'Not allowed',
-                _ => 'Could not load this event',
-              },
+              icon: hub.error is EventNotFound ? Icons.search_off : Icons.wifi_off_rounded,
+              title: hub.error is EventNotFound ? 'Event not found' : 'Could not load this event',
               body: switch (hub.error) {
                 EventNotFound() => 'It may have been renamed or deleted.',
-                OrgNotAllowed() => 'Only the society Owner and Members can open this.',
                 final e => actionError(e!, fallback: 'Check your connection and try again.'),
               },
               action: FilledButton(onPressed: _refresh, child: const Text('Try again')),

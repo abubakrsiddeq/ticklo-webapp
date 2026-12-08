@@ -947,12 +947,24 @@ class EmailLogEntry {
 
 /// The announcement banner (site_settings).
 class SiteSettings {
-  const SiteSettings({this.announcement = '', this.tone = 'info', this.active = false, this.updatedAt, this.updatedBy});
+  const SiteSettings({
+    this.announcement = '',
+    this.tone = 'info',
+    this.active = false,
+    this.updatedAt,
+    this.updatedBy,
+    this.appMinBuild,
+    this.appMaintenance,
+  });
   final String announcement;
   final String tone;
   final bool active;
   final DateTime? updatedAt;
   final String? updatedBy;
+
+  /// D-142: app builds below this must update; a maintenance message.
+  final int? appMinBuild;
+  final String? appMaintenance;
 }
 
 /// The reason rule of every admin action: 3 to 1000 characters.

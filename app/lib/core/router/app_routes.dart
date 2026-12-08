@@ -131,6 +131,9 @@ abstract final class AppRoutes {
     return organize;
   }
 
+  // Notifications inbox (D-142)
+  static const notifications = '/notifications';
+
   // TickLO admin (D-133)
   static const admin = '/admin';
   static const adminPagePattern = '/admin/:page';
