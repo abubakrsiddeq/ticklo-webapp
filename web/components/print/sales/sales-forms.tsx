@@ -135,21 +135,34 @@ const RANGE_ACTIONS = [
 ] as const;
 
 /** One form for all serial-range actions. */
-export function RangeActionForm({ orgSlug, eventId, sellers, examplePrefix }: { orgSlug: string; eventId: string; sellers: SellerOption[]; examplePrefix: string }) {
-  const [action, setAction] = useState<(typeof RANGE_ACTIONS)[number]["key"]>("assign");
+export function RangeActionForm({
+  orgSlug,
+  eventId,
+  sellers,
+  examplePrefix,
+  sharedStock,
+}: {
+  orgSlug: string;
+  eventId: string;
+  sellers: SellerOption[];
+  examplePrefix: string;
+  sharedStock: boolean;
+}) {
+  const [action, setAction] = useState<(typeof RANGE_ACTIONS)[number]["key"]>(sharedStock ? "sell" : "assign");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const { pending, run } = useAction();
+  const selectedAction = sharedStock && action === "assign" ? "sell" : action;
   const single = !to || to === from;
-  const current = RANGE_ACTIONS.find((a) => a.key === action)!;
+  const current = RANGE_ACTIONS.find((a) => a.key === selectedAction)!;
   return (
     <form
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
-        fd.set("action", action);
-        if (action === "return" && !window.confirm("Returned tickets stop working at the gate and their places go back on sale. Continue?")) return;
+        fd.set("action", selectedAction);
+        if (selectedAction === "return" && !window.confirm("Returned tickets stop working at the gate and their places go back on sale. Continue?")) return;
         run(() => printedRangeAction(orgSlug, eventId, fd), () => {
           setFrom("");
           setTo("");
@@ -157,16 +170,16 @@ export function RangeActionForm({ orgSlug, eventId, sellers, examplePrefix }: { 
       }}
     >
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="What to do">
-        {RANGE_ACTIONS.map((a) => (
+        {RANGE_ACTIONS.filter((a) => !sharedStock || a.key !== "assign").map((a) => (
           <button
             key={a.key}
             type="button"
             role="radio"
-            aria-checked={action === a.key}
+            aria-checked={selectedAction === a.key}
             onClick={() => setAction(a.key)}
             className={cn(
               "rounded-full border px-3 py-1.5 text-sm transition-colors",
-              action === a.key ? "border-navy bg-navy text-white" : "border-input bg-white text-navy hover:bg-muted",
+              selectedAction === a.key ? "border-navy bg-navy text-white" : "border-input bg-white text-navy hover:bg-muted",
             )}
           >
             {a.label}
@@ -181,7 +194,7 @@ export function RangeActionForm({ orgSlug, eventId, sellers, examplePrefix }: { 
         <FormField id="r-to" label="To serial (optional)">
           <Input id="r-to" name="to" value={to} onChange={(e) => setTo(e.target.value)} placeholder={`${examplePrefix}-0025`} className="font-mono" autoComplete="off" />
         </FormField>
-        {action === "assign" ? (
+        {selectedAction === "assign" ? (
           <FormField id="r-seller" label="Seller" className="sm:col-span-2">
             <NativeSelect id="r-seller" name="sellerId" defaultValue={sellers.find((s) => !s.settled)?.id ?? ""}>
               <option value="">Organizer (take back from seller)</option>
@@ -194,7 +207,7 @@ export function RangeActionForm({ orgSlug, eventId, sellers, examplePrefix }: { 
             </NativeSelect>
           </FormField>
         ) : null}
-        {action === "sell" ? (
+        {selectedAction === "sell" ? (
           <FormField id="r-method" label="Paid by">
             <NativeSelect id="r-method" name="method" defaultValue="cash">
               {SALE_METHODS.map((m) => (
@@ -205,7 +218,7 @@ export function RangeActionForm({ orgSlug, eventId, sellers, examplePrefix }: { 
             </NativeSelect>
           </FormField>
         ) : null}
-        {(action === "sell" || action === "comp") && single ? (
+        {(selectedAction === "sell" || selectedAction === "comp") && single ? (
           <>
             <FormField id="r-buyer" label="Buyer name (optional)">
               <Input id="r-buyer" name="buyerName" maxLength={80} autoComplete="off" />
@@ -215,13 +228,13 @@ export function RangeActionForm({ orgSlug, eventId, sellers, examplePrefix }: { 
             </FormField>
           </>
         ) : null}
-        {action === "return" ? (
+        {selectedAction === "return" ? (
           <FormField id="r-note" label="Note (optional)" className="sm:col-span-2">
             <Input id="r-note" name="note" maxLength={200} placeholder="e.g. Ali – unsold after the event" />
           </FormField>
         ) : null}
       </div>
-      <Button type="submit" variant={action === "return" ? "destructive" : "brand"} disabled={pending} className="justify-self-start">
+      <Button type="submit" variant={selectedAction === "return" ? "destructive" : "brand"} disabled={pending} className="justify-self-start">
         {pending ? <Loader2 className="animate-spin" /> : null} {current.label}
       </Button>
     </form>

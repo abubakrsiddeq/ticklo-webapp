@@ -14,6 +14,7 @@ import { formatPKR, formatShortDateTime } from "@/lib/format";
 import { absoluteUrl } from "@/lib/site";
 import { PrintSubnav } from "@/components/print/print-subnav";
 import { CashDialog, DeleteCashButton, DeleteSellerButton, RangeActionForm, SellerDialog, SettleButton } from "@/components/print/sales/sales-forms";
+import { SharedStockToggle } from "@/components/print/sales/shared-stock-toggle";
 
 export const metadata: Metadata = { title: "Printed ticket sales" };
 
@@ -43,7 +44,7 @@ export default async function PrintSalesPage({ params }: { params: Promise<{ soc
   const { society, event: eventSlug } = await params;
   const { org, event } = await requireOrgEvent(society, eventSlug, `/org/${society}/events/${eventSlug}/print/sales`);
   const supabase = await createClient();
-  const [{ summary, cash, hasBatches }, { data: team }, { data: prefixRow }] = await Promise.all([
+  const [{ summary, cash, hasBatches, sharedStock }, { data: team }, { data: prefixRow }] = await Promise.all([
     getPrintSales(event.id),
     supabase.rpc("org_team", { p_org_id: org.id }),
     supabase.from("print_batches").select("prefix").eq("event_id", event.id).order("created_at").limit(1).maybeSingle(),
@@ -88,6 +89,7 @@ export default async function PrintSalesPage({ params }: { params: Promise<{ soc
                     eventId={event.id}
                     examplePrefix={prefixRow?.prefix ?? "QWL"}
                     sellers={summary.sellers.filter((s) => s.id).map((s) => ({ id: s.id!, name: s.name, settled: Boolean(s.settledAt) }))}
+                    sharedStock={sharedStock}
                   />
                 </CardContent>
               </Card>
@@ -118,6 +120,8 @@ export default async function PrintSalesPage({ params }: { params: Promise<{ soc
               </CardContent>
             </Card>
           </div>
+
+          <SharedStockToggle orgSlug={org.slug} eventId={event.id} shared={sharedStock} disabled={!editable} />
 
           <section className="grid gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

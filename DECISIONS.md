@@ -2745,3 +2745,35 @@ website. No database change.
 - **Tests:** inbox rules (order, words, events tomorrow, read state), the inbox screen (filters,
   mark all read, empty, logged out), the update and maintenance gate, the build number check and
   the explainer card.
+
+## D-143 Organizer, admin and invite links open app screens (owner request, 2026-12-08)
+
+- The owner asked, once the organizer and admin screens were in the app (D-133 to D-142), to make
+  sure every TickLO link opens in the app for anyone who has it installed.
+- **Checked:** every website page (`web/app/**/page.tsx`) against `web_links.dart` and the app's
+  routes. Android verification was confirmed with Google's Digital Asset Links API: both
+  fingerprints (Play key and upload key) are listed for the site. Flutter's own deep linking is off
+  on both platforms, so only `webLinksProvider` handles links.
+- **`/org/...`:** `AppRoutes.fromWebPath` now handles everything under a society, not only event
+  pages: society pages, every event page (`edit` is Tickets, `guide` the overview, `print/<id>/design`
+  the batch), and any other address opens the society's home. Before, an unknown page opened the
+  website; nothing under `/org` does now. `/org/new/...` and `/org/<x>/events/new` stay register and
+  new event.
+- **`/invite/<token>`** (the team invite email, EML-09): a new `InviteLinkScreen` at the website's own
+  path. It reads `get_invite` (the same RPC as the website page) and shows the same states: not valid,
+  accepted / revoked / expired, sent to another email (with "Log out and switch account", which asks
+  first because saved tickets leave the phone, then returns to the invite after login), and open
+  with "Accept invite". Accept runs the website's `org.acceptInvite` action through the bridge, which
+  checks the token and the email again; the code is shared with the Invitations screen
+  (`acceptTeamInvite`). Opening the link never joins anything. Tokens are 64 hex characters, so they
+  pass the slug check before going into the path. This replaces the D-142 note that expired invite
+  links stay on the website.
+- **Still in the built-in browser:** about, contact, privacy, terms and account deletion (no app
+  screens; the app shows them the same way from Settings). Login, password reset and email confirm
+  links stay in the phone's browser (D-134).
+- **"Open in the TickLO app" bar:** now also on `/org`, `/admin`, `/event-day`, `/scan`, `/sell`,
+  `/manage` and `/invite/...`. Not on the paper ticket editor (`print/new`, `print/<id>/design`),
+  because the app opens that page on the website anyway.
+- **Live site, 2026-12-08:** `assetlinks.json` is correct. `apple-app-site-association` still serves the
+  D-132 version (`/e/*`, `/s/*` only), so the website needs a deploy before iPhones open the other pages
+  in the app. Android does not read paths from the site, so it only needs the new app build.

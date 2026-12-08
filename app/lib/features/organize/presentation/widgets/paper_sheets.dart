@@ -285,20 +285,27 @@ const rangeActions = <(String, String, String)>[
 /// One form for every serial range action (print.range): give to a seller,
 /// mark sold, free pass, return unsold, undo.
 class RangeSheet extends ConsumerStatefulWidget {
-  const RangeSheet({super.key, required this.data, required this.eventKey, this.action = 'assign', this.sellerId});
+  const RangeSheet({
+    super.key,
+    required this.data,
+    required this.eventKey,
+    this.action = 'assign',
+    this.sellerId,
+    this.allowAssign = true,
+  });
   final PaperData data;
   final EventKey eventKey;
   final String action;
   final String? sellerId;
+  final bool allowAssign;
 
   @override
   ConsumerState<RangeSheet> createState() => _RangeSheetState();
 }
 
 class _RangeSheetState extends ConsumerState<RangeSheet> {
-  late String _action = widget.action;
-  late String _seller =
-      widget.sellerId ?? widget.data.sellers.where((s) => s.settledAt == null).firstOrNull?.id ?? '';
+  late String _action = widget.allowAssign || widget.action != 'assign' ? widget.action : 'sell';
+  late String _seller = widget.sellerId ?? widget.data.sellers.where((s) => s.settledAt == null).firstOrNull?.id ?? '';
   String _method = 'cash';
   final _from = TextEditingController();
   final _to = TextEditingController();
@@ -387,7 +394,10 @@ class _RangeSheetState extends ConsumerState<RangeSheet> {
       children: [
         _SheetHead('Update tickets', 'Use the serial numbers on the tickets.', error: _error),
         _Choices<String>(
-          options: [for (final (k, label, _) in rangeActions) (k, label)],
+          options: [
+            for (final (k, label, _) in rangeActions)
+              if (widget.allowAssign || k != 'assign') (k, label),
+          ],
           value: _action,
           onChanged: (v) => setState(() => _action = v),
         ),

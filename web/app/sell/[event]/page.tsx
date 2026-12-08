@@ -18,7 +18,7 @@ export default async function SellEventPage({ params }: { params: Promise<{ even
   const { data: allowed } = await supabase.rpc("can_sell_printed", { p_event_id: eventId, p_user_id: user.id });
   if (!allowed) redirect("/not-allowed");
   const [{ data: event }, { data: stock }, { data: sellEvents }, { data: me }] = await Promise.all([
-    supabase.from("events").select("id, name").eq("id", eventId).maybeSingle(),
+    supabase.from("events").select("id, name, shared_print_stock").eq("id", eventId).maybeSingle(),
     supabase.rpc("my_print_stock", { p_event_id: eventId }),
     supabase.rpc("my_sell_events"),
     supabase.from("print_sellers").select("id").eq("event_id", eventId).eq("user_id", user.id).maybeSingle(),
@@ -36,7 +36,13 @@ export default async function SellEventPage({ params }: { params: Promise<{ even
       </ModeStrip>
       <div className="h-3" />
       {me ? <SellTabs eventId={event.id} active="sell" /> : null}
-      <SellScreen eventId={event.id} eventName={event.name} sellerName={user.profile.full_name ?? user.email} initialStock={stock ?? []} />
+      <SellScreen
+        eventId={event.id}
+        eventName={event.name}
+        sellerName={user.profile.full_name ?? user.email}
+        initialStock={stock ?? []}
+        sharedStock={event.shared_print_stock}
+      />
     </>
   );
 }

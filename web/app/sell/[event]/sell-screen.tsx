@@ -65,7 +65,19 @@ function describe(r: SellResult): { ok: boolean; title: string; sub?: string } {
  * SAL-03: seller's phone. Scan a paper ticket's QR → choose how it was paid →
  * the sale is recorded at once. Or sell by serial numbers.
  */
-export function SellScreen({ eventId, eventName, sellerName, initialStock }: { eventId: string; eventName: string; sellerName: string; initialStock: StockRow[] }) {
+export function SellScreen({
+  eventId,
+  eventName,
+  sellerName,
+  initialStock,
+  sharedStock,
+}: {
+  eventId: string;
+  eventName: string;
+  sellerName: string;
+  initialStock: StockRow[];
+  sharedStock: boolean;
+}) {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
   const controlsRef = useRef<IScannerControls | null>(null);
@@ -178,6 +190,7 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
       <div>
         <p className="truncate font-semibold">{eventName}</p>
         <p className="text-xs text-slate-300">Signed in as {sellerName}</p>
+        {sharedStock ? <p className="mt-1 text-xs font-semibold text-amber-200">Shared stock · any unsold ticket can be sold</p> : null}
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center">
@@ -293,7 +306,9 @@ export function SellScreen({ eventId, eventName, sellerName, initialStock }: { e
 
       {mine.inStock.length ? (
         <details className="rounded-2xl bg-white/5 p-3 text-sm">
-          <summary className="cursor-pointer font-semibold">My unsold tickets ({mine.inStock.length})</summary>
+          <summary className="cursor-pointer font-semibold">
+            {sharedStock ? "Shared unsold tickets" : "My unsold tickets"} ({mine.inStock.length})
+          </summary>
           <p className="mt-2 font-mono text-xs break-words text-slate-300">{compressSerials(mine.inStock.map((s) => ({ prefix: s.serial.replace(/-\d+$/, ""), serial_no: s.serial_no })))}</p>
         </details>
       ) : null}

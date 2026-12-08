@@ -43,6 +43,8 @@ const seller = (eventId: string, name: string, userId: string | null = null) =>
   org(() => rpc<string>(c, "save_print_seller", [eventId, null, name, "03001234567", userId], ["uuid", "uuid", "text", "text", "uuid"]));
 const assign = (eventId: string, sellerId: string | null, from: number, to: number) =>
   org(() => rpc<number>(c, "assign_printed_tickets", [eventId, sellerId, from, to], ["uuid", "uuid", "int", "int"]));
+const setSharedStock = (eventId: string, shared: boolean) =>
+  org(() => rpc(c, "set_shared_print_stock", [eventId, shared], ["uuid", "bool"]));
 const sell = (user: string, eventId: string, from: number, to: number, method = "cash", comp = false) =>
   asUser(c, user, () => rpc<number>(c, "mark_printed_sold", [eventId, from, to, method, comp, null, null], ["uuid", "int", "int", "text", "bool", "text", "text"]));
 const ticketId = async (eventId: string, serial: number) =>
@@ -151,6 +153,60 @@ describe("printed ticket sales (SAL-01 .. SAL-08)", () => {
     // outsiders: nothing
     await expectTL(sell(SEED.student, eventId, 7, 7), "FORBIDDEN");
     await expectTL(asUser(c, member.id, () => rpc(c, "assign_printed_tickets", [eventId, sara, 7, 10], ["uuid", "uuid", "int", "int"])), "FORBIDDEN");
+  });
+
+  it("lets all sellers access shared stock, while crediting sales to the seller who records them", async () => {
+    const { eventId } = await setup(6);
+    const alice = await createUser(c, "Seller Alice");
+    const bob = await createUser(c, "Seller Bob");
+    await c.query(
+      "insert into public.organization_members (org_id, user_id, role) values ($1, $2, 'scanner'), ($1, $3, 'scanner')",
+      [SEED.org, alice.id, bob.id],
+    );
+    const aliceSeller = await seller(eventId, "", alice.id);
+    const bobSeller = await seller(eventId, "", bob.id);
+    await assign(eventId, aliceSeller, 1, 3);
+    await assign(eventId, bobSeller, 4, 6);
+    await setSharedStock(eventId, true);
+    const promoId = await createPromo(eventId, "SHARED10", 10);
+
+    for (const user of [alice.id, bob.id]) {
+      const stock = await asUser(c, user, () => c.query("select serial_no from public.my_print_stock($1) order by serial_no", [eventId]));
+      expect(stock.rows.map((r) => r.serial_no)).toEqual([1, 2, 3, 4, 5, 6]);
+    }
+
+    expect(await sell(alice.id, eventId, 1, 2)).toBe(2);
+    expect(await sell(bob.id, eventId, 1, 2)).toBe(0);
+    const sharedTicket = await ticketId(eventId, 3);
+    const promos = await asUser(c, bob.id, () =>
+      c.query("select code from public.printed_sale_promos($1, $2)", [eventId, sharedTicket]),
+    );
+    expect(promos.rows).toEqual([{ code: "SHARED10" }]);
+    const scanned = await asUser(c, bob.id, () =>
+      rpc<{ result: string }>(
+        c,
+        "sell_printed_ticket",
+        [sharedTicket, "cash", false, null, null, promoId],
+        ["uuid", "text", "bool", "text", "text", "uuid"],
+      ),
+    );
+    expect(scanned.result).toBe("ok");
+    expect(await sell(bob.id, eventId, 4, 4)).toBe(1);
+    await expectTL(assign(eventId, aliceSeller, 5, 5), "INVALID_STATE");
+    const credited = await c.query("select serial_no, seller_id from public.tickets where event_id = $1 order by serial_no", [eventId]);
+    expect(credited.rows.map((r) => r.seller_id)).toEqual([
+      aliceSeller,
+      aliceSeller,
+      bobSeller,
+      bobSeller,
+      null,
+      null,
+    ]);
+
+    await setSharedStock(eventId, false);
+    expect(await sell(alice.id, eventId, 5, 6)).toBe(0);
+    await assign(eventId, bobSeller, 5, 6);
+    expect(await sell(bob.id, eventId, 5, 6)).toBe(2);
   });
 
   it("shows applicable active promos and applies them atomically to QR sales", async () => {

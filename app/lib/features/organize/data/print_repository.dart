@@ -23,6 +23,7 @@ class PaperData {
     required this.cash,
     required this.team,
     required this.nextSerial,
+    this.sharedPrintStock = false,
     this.now,
   });
 
@@ -40,6 +41,7 @@ class PaperData {
 
   /// The next serial number of the event (batches continue the numbering).
   final int nextSerial;
+  final bool sharedPrintStock;
   final DateTime? now;
 
   /// A cancelled event is read only (as on the website).
@@ -153,6 +155,7 @@ class PrintRepository {
           .order('serial_no', ascending: false)
           .limit(1)
           .maybeSingle(),
+      _db.from('events').select('shared_print_stock').eq('id', id).single(),
     ]);
 
     final batches = [for (final b in _rows(r[0])) PrintBatch.fromRow(b)];
@@ -194,6 +197,7 @@ class PrintRepository {
       cash: cash,
       team: [for (final p in _rows(r[6])) TeamPerson.fromRow(p)],
       nextSerial: (last?.toInt() ?? 0) + 1,
+      sharedPrintStock: (r[8] as Map)['shared_print_stock'] as bool,
     );
   }
 

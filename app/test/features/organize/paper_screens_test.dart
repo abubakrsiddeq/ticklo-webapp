@@ -105,7 +105,7 @@ void main() {
     ),
   ];
 
-  PaperData data({List<PrintBatch>? b, OrgEvent? e}) {
+  PaperData data({List<PrintBatch>? b, OrgEvent? e, bool sharedStock = false}) {
     final bs = b ?? batches;
     final ts = bs.isEmpty ? <SaleTicket>[] : tickets;
     return PaperData(
@@ -140,6 +140,7 @@ void main() {
       cash: cash,
       team: const [TeamPerson(userId: 'u2', name: 'Hamza Sheikh', role: 'member')],
       nextSerial: 101,
+      sharedPrintStock: sharedStock,
     );
   }
 
@@ -238,6 +239,21 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Mark sold'));
     await tester.pump();
     await tester.scrollUntilVisible(find.textContaining('Enter a serial number'), -300, scrollable: sheet);
+  });
+
+  testWidgets('shared stock mode lets the organizer skip fixed seller assignments', (tester) async {
+    await pump(
+      tester,
+      const PaperSalesScreen(society: 'lms', event: 'winter-gala'),
+      d: data(sharedStock: true),
+    );
+    await scrollTo(tester, find.text('Let every seller sell any ticket'));
+    expect(find.text('Let every seller sell any ticket'), findsOneWidget);
+    await scrollTo(tester, find.text('Update tickets'));
+    await tester.tap(find.text('Update tickets'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give to seller'), findsNothing);
+    expect(find.text('Mark sold'), findsWidgets);
   });
 
   PaperBatchData batchData() => PaperBatchData(

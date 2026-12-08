@@ -150,6 +150,20 @@ export async function settlePrintSeller(orgSlug: string, sellerId: string, close
   return ok(undefined, close ? "Account closed and locked." : "Account reopened.");
 }
 
+export async function setSharedPrintStock(orgSlug: string, eventId: string, form: FormData): Promise<ActionResult> {
+  const access = await staffContext(orgSlug);
+  if (!access || !uuid.safeParse(eventId).success) return { ok: false, error: "Not allowed." };
+  const shared = form.get("shared") === "on";
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_shared_print_stock", {
+    p_event_id: eventId,
+    p_shared: shared,
+  });
+  if (error) return fail(error);
+  refresh(orgSlug);
+  return ok(undefined, shared ? "All active sellers can now sell any unsold ticket." : "Shared selling turned off.");
+}
+
 export async function setPrintBatchOptions(orgSlug: string, batchId: string, form: FormData): Promise<ActionResult> {
   const access = await staffContext(orgSlug);
   if (!access || !uuid.safeParse(batchId).success) return { ok: false, error: "Not allowed." };

@@ -539,6 +539,7 @@ export type Database = {
           reviewed_by: string | null;
           sales_paused_at: string | null;
           sales_paused_reason: string | null;
+          shared_print_stock: boolean;
           slug: string;
           starts_at: string;
           status: Database["public"]["Enums"]["event_status"];
@@ -571,6 +572,7 @@ export type Database = {
           reviewed_by?: string | null;
           sales_paused_at?: string | null;
           sales_paused_reason?: string | null;
+          shared_print_stock?: boolean;
           slug: string;
           starts_at: string;
           status?: Database["public"]["Enums"]["event_status"];
@@ -603,6 +605,7 @@ export type Database = {
           reviewed_by?: string | null;
           sales_paused_at?: string | null;
           sales_paused_reason?: string | null;
+          shared_print_stock?: boolean;
           slug?: string;
           starts_at?: string;
           status?: Database["public"]["Enums"]["event_status"];
@@ -4048,6 +4051,13 @@ export type Database = {
           p_batch_id: string | null;
           p_require_sale: boolean | null;
           p_printing_cost_paisa: number | null;
+        };
+        Returns: undefined;
+      };
+      set_shared_print_stock: {
+        Args: {
+          p_event_id: string | null;
+          p_shared: boolean | null;
         };
         Returns: undefined;
       };

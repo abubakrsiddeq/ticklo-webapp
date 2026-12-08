@@ -40,15 +40,24 @@ export async function getPrintSales(eventId: string) {
     return rows;
   };
 
-  const [tickets, { data: sellers }, { data: cash }, { data: batches }] = await Promise.all([
+  const [tickets, { data: sellers }, { data: cash }, { data: batches }, sharedStockQuery] = await Promise.all([
     loadTickets(),
     supabase.from("print_sellers").select("id, name, phone, user_id, settled_at, created_at").eq("event_id", eventId).order("created_at"),
     supabase.from("print_cash_entries").select("id, seller_id, amount_paisa, method, note, created_at, received_by").eq("event_id", eventId).order("created_at", { ascending: false }),
     supabase.from("print_batches").select("id, printing_cost_paisa").eq("event_id", eventId),
+    supabase.from("events").select("shared_print_stock").eq("id", eventId).maybeSingle(),
   ]);
+  if (sharedStockQuery.error) throw sharedStockQuery.error;
+  if (!sharedStockQuery.data) throw new Error("Event not found while loading printed sales.");
   const printingCost = (batches ?? []).reduce((s, b) => s + Number(b.printing_cost_paisa ?? 0), 0);
   const summary = computeSalesSummary(tickets, (sellers ?? []) as SaleSeller[], (cash ?? []) as CashEntry[], printingCost);
-  return { summary, sellers: sellers ?? [], cash: cash ?? [], hasBatches: (batches ?? []).length > 0 };
+  return {
+    summary,
+    sellers: sellers ?? [],
+    cash: cash ?? [],
+    hasBatches: (batches ?? []).length > 0,
+    sharedStock: sharedStockQuery.data.shared_print_stock,
+  };
 }
 
 export type PrintSales = Awaited<ReturnType<typeof getPrintSales>>;

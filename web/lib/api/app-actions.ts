@@ -89,6 +89,7 @@ export const APP_ACTIONS: Record<string, AnyAction> = {
   "print.addCash": printSales.addPrintCash,
   "print.deleteCash": printSales.deletePrintCash,
   "print.settleSeller": printSales.settlePrintSeller,
+  "print.sharedStock": printSales.setSharedPrintStock,
   "print.batchOptions": printSales.setPrintBatchOptions,
   // TickLO admin (each action checks is_admin itself)
   "admin.reviewOrg": admin.reviewOrganization,

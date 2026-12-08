@@ -13,6 +13,7 @@ import 'package:ticklo/core/widgets/copy_chip.dart';
 import 'package:ticklo/core/widgets/pill.dart';
 import 'package:ticklo/core/widgets/t_card.dart';
 import 'package:ticklo/features/organize/data/event_hub_repository.dart';
+import 'package:ticklo/features/organize/data/org_actions.dart';
 import 'package:ticklo/features/organize/data/print_repository.dart';
 import 'package:ticklo/features/organize/domain/print_logic.dart';
 import 'package:ticklo/features/organize/presentation/screens/paper_tickets_screen.dart';
@@ -64,7 +65,9 @@ class PaperSalesScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                Expanded(child: StatTile(label: 'Free passes', value: '${t.comp}')),
+                Expanded(
+                  child: StatTile(label: 'Free passes', value: '${t.comp}'),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: StatTile(label: 'In stock', value: '${t.inStock}', sub: 'still hold a place'),
@@ -91,7 +94,10 @@ class PaperSalesScreen extends StatelessWidget {
                 if (data.editable)
                   FilledButton.icon(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 42)),
-                    onPressed: () => showFormSheet<void>(context, RangeSheet(data: data, eventKey: key)),
+                    onPressed: () => showFormSheet<void>(
+                      context,
+                      RangeSheet(data: data, eventKey: key, allowAssign: !data.sharedPrintStock),
+                    ),
                     icon: const Icon(Icons.swap_horiz, size: 18),
                     label: const Text('Update tickets'),
                   ),
@@ -104,6 +110,8 @@ class PaperSalesScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
+            _SharedStockSetting(data: data, eventKey: key),
+            const SizedBox(height: 12),
             _SellOnPhone(data: data),
             const SizedBox(height: 22),
             Text('Sellers', style: context.text.titleMedium),
@@ -131,7 +139,10 @@ class PaperSalesScreen extends StatelessWidget {
                   for (final (i, x) in s.byType.indexed) ...[
                     if (i > 0) const Divider(height: 1),
                     ListTile(
-                      title: Text('${x.name} · ${formatPkr(x.price, freeLabel: 'Free')}', style: context.text.titleSmall),
+                      title: Text(
+                        '${x.name} · ${formatPkr(x.price, freeLabel: 'Free')}',
+                        style: context.text.titleSmall,
+                      ),
                       subtitle: Text(
                         '${x.printed} printed · ${x.sold} sold · ${x.comp} free · ${x.inStock} unsold',
                         style: muted,
@@ -242,6 +253,50 @@ class _Hisaab extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SharedStockSetting extends ConsumerStatefulWidget {
+  const _SharedStockSetting({required this.data, required this.eventKey});
+  final PaperData data;
+  final EventKey eventKey;
+
+  @override
+  ConsumerState<_SharedStockSetting> createState() => _SharedStockSettingState();
+}
+
+class _SharedStockSettingState extends ConsumerState<_SharedStockSetting> {
+  bool _busy = false;
+
+  Future<void> _save(bool shared) async {
+    setState(() => _busy = true);
+    try {
+      await runPaperAction(
+        context,
+        ref,
+        widget.eventKey,
+        'print.sharedStock',
+        [widget.data.org.slug, widget.data.event.id, OrgActions.form],
+        form: {'shared': shared ? 'on' : ''},
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => TCard(
+    child: SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      value: widget.data.sharedPrintStock,
+      onChanged: widget.data.editable && !_busy ? _save : null,
+      title: Text('Let every seller sell any ticket', style: context.text.titleSmall),
+      subtitle: Text(
+        widget.data.sharedPrintStock
+            ? 'All active sellers can sell any unsold ticket; each sale is credited to the seller who records it. Turning this off leaves unsold tickets with the organizer, ready to assign again.'
+            : 'Each seller only sells their assigned serials. Turn this on to return unsold tickets to the organizer and let every active seller sell them without fixed ranges.',
+      ),
+    ),
+  );
 }
 
 class _SellOnPhone extends StatelessWidget {
@@ -431,10 +486,8 @@ class _SellerCard extends ConsumerWidget {
                 if (!a.settled)
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
-                    onPressed: () => showFormSheet<void>(
-                      context,
-                      CashSheet(data: data, eventKey: eventKey, account: a),
-                    ),
+                    onPressed: () =>
+                        showFormSheet<void>(context, CashSheet(data: data, eventKey: eventKey, account: a)),
                     child: const Text('Record cash'),
                   ),
                 if (!a.isOrganizer)
