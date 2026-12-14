@@ -167,6 +167,31 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-15: TickLO on its own Supabase project (D-145)
+
+- **Done overnight:** new org **TickLO** and project `gblubkjeligewvmhcvyp` (Mumbai). Schema,
+  all data (users with passwords, sessions, tickets, orders, everything in `public` and `auth`;
+  64 tables checked identical), Vault secrets, cron jobs, auth settings (SMTP, templates, redirect
+  URLs) and the 4 Edge Functions with the same QR secret. Website tested locally against it.
+- **App:** version 1.0.6 (7) built against the new project (`env.json`).
+- **Needs from Abubakar (morning, in this order):**
+  1. **Hostinger** (hPanel > Node.js app > Environment variables): set `NEXT_PUBLIC_SUPABASE_URL`,
+     `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the `NEW_*` values in
+     `env.txt`. Redeploy (the `NEXT_PUBLIC_*` values are baked in at build time), then **restart**.
+     Check `https://ticklo.bkrtechsolutions.com/api/health` says `"supabase":true` and the events load.
+  2. **Then tell Claude:** stop the 3 app cron jobs on the old project (otherwise both projects
+     call `/api/cron/*`), and switch on the app update gate on the old project so phones on
+     build 6 or older are asked to update once it comes back.
+  3. **Google / Apple login** (if used): in the new project, Authentication > Providers, turn on
+     Google and Apple with the same client IDs and secrets as before (Apple Client IDs: the
+     Services ID and `com.bkrtechsolutions.ticklo`). Add
+     `https://gblubkjeligewvmhcvyp.supabase.co/auth/v1/callback` to the Google OAuth client and to
+     the Apple Services ID return URLs (and the domain `gblubkjeligewvmhcvyp.supabase.co`).
+  4. **Stores:** upload `app/build/app/outputs/bundle/release/app-release.aab` (1.0.6, build 7) to
+     Play, and the iOS build to App Store Connect.
+  5. **After 2026-12-24** (old project back): Claude copies the 55 Storage files and rewrites their
+     URLs to the new project.
+
 ## Change 2026-12-15: posters and logos load through the website (D-144)
 
 - **Done:** web and app read public posters, logos and avatars through `/_next/image` (resized, cached

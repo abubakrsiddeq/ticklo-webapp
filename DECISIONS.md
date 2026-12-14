@@ -2805,3 +2805,48 @@ website. No database change.
 - **Trade-off:** images now depend on the website being up; if it is down the app shows its
   placeholder. The app part reaches phones only with the next store build.
 
+## D-145 TickLO moves to its own Supabase organization and project (2026-12-15)
+
+- **Why:** the BKR Tech Solutions organization was restricted for egress on 2026-12-15 because of
+  another project (D-144). Supabase support: no lift before the quota resets on 2026-12-24 (plus up
+  to 24 h), transfers are blocked while restricted, and Pro was not an option. The owner asked to
+  move TickLO to a new project overnight with everything copied.
+- **New project:** organization **TickLO** (`tttxjivxnonmtdqxbwfn`, Free), project **TickLO**
+  (`gblubkjeligewvmhcvyp`, ap-south-1 Mumbai, Postgres 17, ES256 JWT keys like the old one). DB
+  password, URL and legacy anon / service role keys are in `env.txt` (`NEW_*`).
+- **Schema:** all 47 migrations pushed. Schema dump of `public` matches the old project except
+  Supabase's internal `pg_attver` options; RLS policies identical (66, same hash).
+- **Data:** the restriction blocks the API, not direct database connections, so the old database
+  was read with `pg_dump` 18 (session pooler) and loaded in one transaction with
+  `session_replication_role = replica`. Copied: every `public` table and every non-empty `auth`
+  table, including users (password hashes), identities, sessions, refresh tokens, MFA claims, flow
+  state and pending one-time tokens, so users keep their passwords and logged-in clients should
+  refresh into the new project without logging in again. `organization_heads_phone_pk` is
+  recreated `NOT VALID`, as on the old project (one landline row predates it).
+- **Checked:** content checksums of all 64 `public` + `auth` tables (2,109 rows) identical old vs
+  new; storage bucket settings identical (7 buckets).
+- **Outside migrations, recreated:** Vault secrets `ticklo_site_url` and `ticklo_cron_secret`
+  (copied from the old Vault), `public.call_app_cron` and the same 4 cron jobs as the old project
+  (`supabase/ops/app-cron.sql`; the old project never had `ticklo-cleanup-proofs`, so neither does
+  the new one).
+- **Auth settings:** pushed with `supabase config push` from a temporary copy of `config.toml` with
+  the production values switched on: site URL, redirect URLs plus
+  `com.bkrtechsolutions.ticklo://login-callback`, Hostinger SMTP, TickLO confirmation and recovery
+  templates, 8-character passwords. `email_sent` rate limit set to 30 per hour (the repo's 2 is
+  for the built-in mailer; the old value could not be read while restricted). The repo's
+  `config.toml` is unchanged.
+- **Edge Functions:** all 4 deployed; `QR_SIGNING_SECRET` and `CRON_SECRET` set and confirmed equal
+  to the old project's (same secret digests), so every existing QR code stays valid.
+- **Smoke tests on the new project:** anon sees the 7 published events and is refused `tickets`;
+  `ticket-token` answers 401 without login; a temporary user signed up, logged in, read only its
+  own profile, got `not_found` from `ticket-token`, and was deleted. The website built against the
+  new project served `/`, `/events`, `/societies`, an event page, `/login` and `/api/health`
+  (`supabase: true`) locally.
+- **Not copied yet:** the 55 Storage files (posters, logos, avatars, payment proofs, org proofs,
+  about 8 MB). The old Storage API answers 402 until the restriction lifts. Image URLs in the data
+  still point at the old project, so posters return when it comes back; then copy the files and
+  rewrite the URLs. Google and Apple provider settings: their client secrets cannot be read back,
+  so the owner re-enters them and adds the new callback URL.
+- **App:** `env.json` points at the new project; version 1.0.6 (build 7) so installed apps can be
+  told to update.
+
