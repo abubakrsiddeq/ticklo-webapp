@@ -16,6 +16,7 @@ import { getEditorTicketTypes } from "@/lib/queries/ticket-types";
 import { ActionButton } from "@/components/action-button";
 import { moveSessionToEvent } from "@/app/org/_actions/sessions";
 import { sessionTickets, ticketsTabLabel, type EditorTicketType } from "@/lib/ticket-groups";
+import { optimizedImageUrl } from "@/lib/images";
 
 const asSessionTicket = (t: EditorTicketType) => ({
   id: t.id,
@@ -200,7 +201,7 @@ export default async function SchedulePage({
                       <div className="flex flex-wrap items-center gap-2">
                         {s.poster_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={s.poster_url} alt="" className="h-12 w-10 rounded-md object-cover ring-1 ring-border" />
+                          <img src={optimizedImageUrl(s.poster_url, 256)} alt="" className="h-12 w-10 rounded-md object-cover ring-1 ring-border" />
                         ) : (
                           <span className="text-lg" aria-hidden>
                             {kindEmoji(s.kind)}

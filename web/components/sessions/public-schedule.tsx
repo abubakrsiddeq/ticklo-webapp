@@ -8,6 +8,7 @@ import { formatDateTime, formatPKR, formatTime } from "@/lib/format";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { competitionCta, competitionState, groupByDay, kindEmoji, kindLabel, seatsLabel, SESSION_KINDS, teamSizeLabel, competitionFeeText } from "@/lib/sessions";
 import { cn } from "@/lib/utils";
+import { optimizedImageUrl } from "@/lib/images";
 
 export interface PublicSession {
   id: string;
@@ -118,7 +119,7 @@ export function PublicSchedule(props: {
               <div className="flex min-w-0 gap-3">
                 {s.poster_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={s.poster_url} alt={`${s.name} poster`} loading="lazy" className="h-24 w-20 shrink-0 rounded-xl object-cover ring-1 ring-navy/10" />
+                  <img src={optimizedImageUrl(s.poster_url, 256)} alt={`${s.name} poster`} loading="lazy" className="h-24 w-20 shrink-0 rounded-xl object-cover ring-1 ring-navy/10" />
                 ) : null}
                 <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2 font-semibold text-navy">

@@ -22,6 +22,7 @@ import { DEFAULT_FORM, DEFAULT_TICKET_FIELDS, asForm, checkForm, ticketFieldsOf,
 import type { ActionResult } from "@/lib/errors";
 import { addSessionManager, deleteSession, removeSessionManager, saveSession, type OwnTicketValues, type SessionFormValues } from "@/app/org/_actions/sessions";
 import { useActionTransition } from "@/lib/use-action-transition";
+import { optimizedImageUrl } from "@/lib/images";
 
 function useAction() {
   const router = useRouter();
@@ -371,7 +372,7 @@ export function SessionDialog({
               <div className="flex items-center gap-3">
                 {session?.poster_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={session.poster_url} alt="" className="h-16 w-14 shrink-0 rounded-lg object-cover ring-1 ring-border" />
+                  <img src={optimizedImageUrl(session.poster_url, 256)} alt="" className="h-16 w-14 shrink-0 rounded-lg object-cover ring-1 ring-border" />
                 ) : null}
                 <Input id={`${p}-poster`} name="poster" type="file" accept="image/jpeg,image/png,image/webp" className="pt-2" />
               </div>

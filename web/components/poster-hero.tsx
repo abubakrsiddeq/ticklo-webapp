@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Expand, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { optimizedImageUrl } from "@/lib/images";
 
 /**
  * Event page hero poster (D-094).
@@ -51,13 +52,13 @@ export function PosterHero({ src, name }: { src: string; name: string }) {
         <div className="flex items-center justify-between gap-2 pr-8">
           <DialogTitle className="text-base">{name}</DialogTitle>
           <Button size="sm" variant="ghost" asChild>
-            <a href={src} target="_blank" rel="noopener noreferrer">
+            <a href={optimizedImageUrl(src, 2048)} target="_blank" rel="noopener noreferrer">
               <ExternalLink /> Full size
             </a>
           </Button>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt={`${name} poster`} className="mx-auto block max-h-[80vh] w-auto max-w-full rounded-lg" />
+        <img src={optimizedImageUrl(src, 2048)} alt={`${name} poster`} className="mx-auto block max-h-[80vh] w-auto max-w-full rounded-lg" />
       </DialogContent>
     </Dialog>
   );

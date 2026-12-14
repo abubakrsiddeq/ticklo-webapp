@@ -25,6 +25,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
+import { optimizedImageUrl } from "@/lib/images";
 
 export interface NavItem {
   href: string;
@@ -169,7 +170,7 @@ export function MobileMenu({ items, user, loading = false }: { items: NavItem[];
               className="mx-4 flex items-center gap-3 rounded-3xl bg-white/80 p-3 shadow-card ring-1 ring-white backdrop-blur"
             >
               <Avatar className="size-12 ring-2 ring-brand-soft">
-                {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
+                {user.avatarUrl ? <AvatarImage src={optimizedImageUrl(user.avatarUrl, 128)} alt="" /> : null}
                 <AvatarFallback className="bg-navy text-sm font-semibold text-white">{initials(user.name)}</AvatarFallback>
               </Avatar>
               <span className="min-w-0 flex-1">

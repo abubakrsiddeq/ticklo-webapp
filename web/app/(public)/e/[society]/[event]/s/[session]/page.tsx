@@ -10,6 +10,7 @@ import { clip } from "@/lib/seo";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { serverNow } from "@/lib/time";
 import { competitionCta, competitionState, kindEmoji, kindLabel, seatsLabel, teamSizeLabel, ticketSaleEnd, competitionFeeText } from "@/lib/sessions";
+import { optimizedImageUrl } from "@/lib/images";
 
 type Params = { society: string; event: string; session: string };
 
@@ -32,7 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     `${when} at ${s.venue ?? event.venue}. Part of ${event.name} by ${org.name}. ${s.kind === "competition" ? "Register" : "Book your ticket"} online on TickLO.${s.description ? ` ${s.description}` : ""}`,
   );
   const url = absoluteUrl(`${eventPath(org.slug, event.slug)}/s/${s.slug}`);
-  const image = s.poster_url ?? event.poster_url;
+  // D-144: share previews load from the site, not from Supabase
+  const poster = s.poster_url ?? event.poster_url;
+  const image = poster ? optimizedImageUrl(poster, 1200) : null;
   return {
     title: `${s.name} – ${event.name}`,
     description,
@@ -80,7 +83,7 @@ export default async function SessionPage({ params }: { params: Promise<Params> 
       </Link>
       {s.poster_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.poster_url} alt={`${s.name} poster`} className="mt-4 block h-auto max-h-[28rem] w-auto max-w-full rounded-3xl shadow-lift" />
+        <img src={optimizedImageUrl(s.poster_url, 1080)} alt={`${s.name} poster`} className="mt-4 block h-auto max-h-[28rem] w-auto max-w-full rounded-3xl shadow-lift" />
       ) : null}
       <p className="mt-6 text-sm font-semibold tracking-wide text-brand-strong uppercase">
         {kindEmoji(s.kind)} {kindLabel(s.kind)} · {org.name}

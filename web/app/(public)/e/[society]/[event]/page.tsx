@@ -29,6 +29,7 @@ import { RefCapture } from "./ref-capture";
 import { AmbassadorCta } from "./ambassador-cta";
 import { ShareBar } from "./share-bar";
 import { PublicSchedule } from "@/components/sessions/public-schedule";
+import { optimizedImageUrl } from "@/lib/images";
 
 type Params = { society: string; event: string };
 
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   );
   const url = absoluteUrl(eventPath(org.slug, event.slug));
   const image = event.poster_url
-    ? { url: event.poster_url, alt: `${event.name} poster` }
+    ? { url: optimizedImageUrl(event.poster_url, 1200), alt: `${event.name} poster` } // D-144
     : { url: "/brand/ticklo-og.png", width: 1200, height: 630, alt: "TickLO" };
   return {
     title: `${event.name} ${event.format === "competition" ? "Registration" : "Tickets"}`,

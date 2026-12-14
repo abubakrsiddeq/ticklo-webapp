@@ -15,6 +15,7 @@ import { priceNow, competitionState, participationOf, seatsLabel, teamSizeLabel,
 import { TeamForm } from "./team-form";
 import { WaitlistButton, type WaitlistEntry } from "@/components/waitlist-button";
 import { asForm } from "@/lib/registration-form";
+import { optimizedImageUrl } from "@/lib/images";
 
 export const metadata: Metadata = { title: "Register", robots: { index: false } };
 
@@ -51,7 +52,7 @@ export default async function RegisterTeamPage({ params }: { params: Promise<Par
       </Link>
       {s.poster_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.poster_url} alt={`${s.name} poster`} className="mt-3 block h-auto max-h-80 w-auto max-w-full rounded-3xl shadow-card" />
+        <img src={optimizedImageUrl(s.poster_url, 640)} alt={`${s.name} poster`} className="mt-3 block h-auto max-h-80 w-auto max-w-full rounded-3xl shadow-card" />
       ) : null}
       <h1 className="mt-2 flex items-center gap-2 text-3xl font-bold text-navy">
         <Trophy className="size-7 text-brand-strong" aria-hidden /> {s.name}

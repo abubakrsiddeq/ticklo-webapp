@@ -1,8 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import 'package:ticklo/core/images/optimized_image.dart';
 import 'package:ticklo/core/theme/app_colors.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
+
+/// The address [Poster] and the event page's PosterHero load (D-144): the same
+/// one, so the file downloads and decodes once.
+String posterImageUrl(String url, {bool compact = false}) => optimizedImageUrl(url, compact ? 384 : 1080);
 
 /// Event poster with a branded placeholder when there is none (or it fails).
 /// [fit] contain keeps the whole poster visible (event page), cover fills a
@@ -38,7 +43,8 @@ class Poster extends StatelessWidget {
     );
     if (url == null || url!.isEmpty) return placeholder;
     return CachedNetworkImage(
-      imageUrl: url!,
+      imageUrl: posterImageUrl(url!, compact: compact),
+      httpHeaders: optimizedImageHeaders,
       fit: fit,
       fadeInDuration: const Duration(milliseconds: 220),
       fadeOutDuration: const Duration(milliseconds: 120),

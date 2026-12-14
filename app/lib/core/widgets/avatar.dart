@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import 'package:ticklo/core/images/optimized_image.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 
 /// Round photo with initials when there is none.
@@ -43,7 +44,8 @@ class Avatar extends StatelessWidget {
         child: url == null || url!.isEmpty
             ? fallback
             : CachedNetworkImage(
-                imageUrl: url!,
+                imageUrl: optimizedImageUrl(url!, size > 64 ? 256 : 128),
+                httpHeaders: optimizedImageHeaders,
                 fit: square ? BoxFit.contain : BoxFit.cover,
                 errorWidget: (_, _, _) => fallback,
                 placeholder: (_, _) => fallback,

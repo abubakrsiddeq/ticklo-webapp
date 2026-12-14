@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import 'package:ticklo/core/images/optimized_image.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/widgets/poster.dart';
 
@@ -54,7 +55,11 @@ class _PosterHeroState extends State<PosterHero> {
     final url = widget.url;
     if (url == null || url.isEmpty) return;
     // Same provider and size as Poster, so the image decodes only once.
-    final provider = ResizeImage.resizeIfNeeded(1080, null, CachedNetworkImageProvider(url));
+    final provider = ResizeImage.resizeIfNeeded(
+      1080,
+      null,
+      CachedNetworkImageProvider(posterImageUrl(url), headers: optimizedImageHeaders),
+    );
     final stream = provider.resolve(createLocalImageConfiguration(context));
     final listener = ImageStreamListener(
       (info, _) {

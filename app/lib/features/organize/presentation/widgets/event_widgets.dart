@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:ticklo/core/images/optimized_image.dart';
 import 'package:ticklo/core/router/app_routes.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/utils/formatters.dart';
@@ -47,7 +48,8 @@ class EventHero extends StatelessWidget {
                       child: Icon(Icons.event_outlined, color: t.onNight.withValues(alpha: 0.7)),
                     )
                   : CachedNetworkImage(
-                      imageUrl: event.posterUrl!,
+                      imageUrl: optimizedImageUrl(event.posterUrl!, 256),
+                      httpHeaders: optimizedImageHeaders,
                       fit: BoxFit.cover,
                       memCacheWidth: 200,
                       errorWidget: (_, _, _) => ColoredBox(color: t.onNight.withValues(alpha: 0.1)),

@@ -43,6 +43,10 @@ const nextConfig = {
   images: {
     remotePatterns,
     formats: ["image/webp"],
+    // D-144: keep resized posters/logos on this server for 30 days instead of the
+    // default 4 hours, so Supabase is asked for an image rarely (egress quota).
+    // Safe because an uploaded file never changes: every upload gets a new name.
+    minimumCacheTTL: 2592000,
   },
   experimental: {
     // Reuse a page the browser already loaded for 30 s (back/forward and tab

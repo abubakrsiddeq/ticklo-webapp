@@ -167,6 +167,15 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-15: posters and logos load through the website (D-144)
+
+- **Done:** web and app read public posters, logos and avatars through `/_next/image` (resized, cached
+  30 days on the web server) instead of straight from Supabase Storage; share previews too.
+- **Tests:** `web/tests/unit/images.test.ts`, `app/test/core/images/optimized_image_test.dart`.
+- **Needs from Abubakar:** deploy the website (no migration). The app part ships with the next store
+  build. Supabase itself: move `bo_trygt_hjemme` out of the organization (or pause it); it used most
+  of the egress, logs and realtime that got every project restricted on 2026-12-15.
+
 ## Change 2026-12-08: organizer, admin and invite links open app screens (D-143)
 
 - Now that the organizer and admin screens are in the app (D-133 to D-142), every `/org/...` and

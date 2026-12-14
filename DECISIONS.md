@@ -2777,3 +2777,31 @@ website. No database change.
 - **Live site, 2026-12-08:** `assetlinks.json` is correct, and `apple-app-site-association` serves the
   D-134 version (every page except the login, email and file paths). Phones still need the new app
   build: Android reads the claimed paths from the app's intent filter, and the invite screen is new.
+
+## D-144 Posters, logos and avatars load through the website, not Supabase (2026-12-15)
+
+- **Why:** on 2026-12-15 Supabase restricted the whole organization (`exceed_egress_quota`, Free plan,
+  cycle 24 Nov to 24 Dec). Most of the uncached egress (13.88 of 14.06 GB), log ingestion and all
+  realtime messages came from another project in the same organization (`bo_trygt_hjemme`), but
+  TickLO Production alone used 5.16 GB of *cached* egress (the 5 GB limit): posters, logos and
+  avatars read straight from Supabase Storage.
+- **Web:** `lib/images.ts` `optimizedImageUrl(src, width)` turns a public Supabase Storage URL into
+  `/_next/image?url=...&w=...&q=75`; anything else (local files, data URLs, signed private URLs) is
+  left alone. Used for the raw `<img>` posters (session page, competition register page, public
+  schedule, organizer schedule and session form), the poster pop-up and its "Full size" link, the
+  share preview (`og:image` / Twitter) of event and session pages, and the header avatar. The rest
+  already used `next/image`.
+- **Cache:** `images.minimumCacheTTL` is 30 days (was the 4 hour default), so the web server keeps
+  each resized copy and asks Supabase again rarely. Safe because uploads never change in place:
+  web uploads get a random UUID name, app avatars a timestamped name.
+- **App:** `core/images/optimized_image.dart` does the same with the site address from `Env`, only for
+  our own project's public files (never signed private URLs or other hosts) and only for widths the
+  site accepts. Posters (384 thumbnail, 1080 full; `Poster` and `PosterHero` share one URL so it
+  downloads once), avatars and logos (128 / 256), organizer event cards (256) and the form previews
+  (640). Asks for WebP (`Accept: image/webp`). Payment proofs and student cards stay on signed URLs.
+- **Checked live:** the site's optimizer works on Hostinger (64 KB PNG became a 6.7 KB WebP, second
+  request `x-nextjs-cache: HIT`).
+- **Not changed:** `/api/print-image` (ticket editor, organizers only, browser-cached for a day).
+- **Trade-off:** images now depend on the website being up; if it is down the app shows its
+  placeholder. The app part reaches phones only with the next store build.
+

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import 'package:ticklo/core/images/optimized_image.dart';
 import 'package:ticklo/core/theme/app_theme.dart';
 import 'package:ticklo/core/widgets/field_label.dart';
 
@@ -202,7 +203,12 @@ class ImagePickTile extends StatelessWidget {
         builder: (_, s) => s.hasData ? Image.memory(s.data!, fit: BoxFit.cover) : const SizedBox.shrink(),
       );
     } else if (url?.isNotEmpty ?? false) {
-      preview = Image.network(url!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.image_outlined));
+      preview = Image.network(
+        optimizedImageUrl(url!, 640),
+        headers: optimizedImageHeaders,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const Icon(Icons.image_outlined),
+      );
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -287,7 +293,8 @@ class PosterPickTile extends StatelessWidget {
       );
     } else if (url?.isNotEmpty ?? false) {
       image = Image.network(
-        url!,
+        optimizedImageUrl(url!, 640),
+        headers: optimizedImageHeaders,
         fit: BoxFit.contain,
         errorBuilder: (_, _, _) => Icon(Icons.image_outlined, color: context.colors.onSurfaceVariant),
       );
