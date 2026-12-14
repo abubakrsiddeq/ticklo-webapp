@@ -175,9 +175,8 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   URLs) and the 4 Edge Functions with the same QR secret. Website tested locally against it.
 - **App:** version 1.0.6 (7) built against the new project (`env.json`).
 - **Needs from Abubakar (morning, in this order):**
-  1. **Hostinger** (hPanel > Node.js app > Environment variables): set `NEXT_PUBLIC_SUPABASE_URL`,
-     `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the `NEW_*` values in
-     `env.txt`. Redeploy (the `NEXT_PUBLIC_*` values are baked in at build time), then **restart**.
+  1. **Hostinger** (hPanel > Node.js app > Environment variables): import `env.txt` (its
+     Supabase values are now the new project's). Redeploy (the `NEXT_PUBLIC_*` values are baked in at build time), then **restart**.
      Check `https://ticklo.bkrtechsolutions.com/api/health` says `"supabase":true` and the events load.
   2. **Then tell Claude:** stop the 3 app cron jobs on the old project (otherwise both projects
      call `/api/cron/*`), and switch on the app update gate on the old project so phones on

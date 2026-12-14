@@ -2813,7 +2813,9 @@ website. No database change.
   move TickLO to a new project overnight with everything copied.
 - **New project:** organization **TickLO** (`tttxjivxnonmtdqxbwfn`, Free), project **TickLO**
   (`gblubkjeligewvmhcvyp`, ap-south-1 Mumbai, Postgres 17, ES256 JWT keys like the old one). DB
-  password, URL and legacy anon / service role keys are in `env.txt` (`NEW_*`).
+  password, URL and legacy anon / service role keys are in `env.txt` under the usual names
+  (ready to import on Hostinger); the old project's values are in `.env.supabase-old-project`
+  (git-ignored).
 - **Schema:** all 47 migrations pushed. Schema dump of `public` matches the old project except
   Supabase's internal `pg_attver` options; RLS policies identical (66, same hash).
 - **Data:** the restriction blocks the API, not direct database connections, so the old database
