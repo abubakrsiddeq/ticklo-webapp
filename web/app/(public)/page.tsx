@@ -20,7 +20,8 @@ import { EmptyState } from "@/components/empty-state";
 import { LogoMark } from "@/components/logo";
 import { listPublicEvents, listPublicSessions, listUniversities } from "@/lib/queries/public";
 import { SessionGrid } from "@/components/session-card";
-import { TAGLINE } from "@/lib/site";
+import { COMPANY, TAGLINE } from "@/lib/site";
+import { PLAY_STORE_URL } from "@/lib/app-links";
 import { cn } from "@/lib/utils";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, pageMetadata } from "@/lib/seo";
 
@@ -131,6 +132,26 @@ const STEPS = [
   { icon: CreditCard, title: "Pay the society", text: "Send the amount by bank or JazzCash/Easypaisa with your reference code." },
   { icon: Upload, title: "Upload the screenshot", text: "The organizer verifies it – your tickets appear in My tickets." },
   { icon: ScanLine, title: "Walk right in", text: "Show your QR at the gate – even offline. Each ticket enters only once." },
+];
+
+// D-149: the plain answer for people (and search engines) who look up the name
+const ABOUT_TICKLO = [
+  {
+    q: "What is TickLO?",
+    a: "TickLO (also written Ticklo) is a free event ticketing website and app in Pakistan. University societies use it to sell tickets, check payments and scan QR tickets at the gate.",
+  },
+  {
+    q: "Is TickLO free?",
+    a: "Yes. There is no setup cost, no fee per ticket and no commission. Buyers pay the organizer directly by bank transfer, JazzCash or Easypaisa.",
+  },
+  {
+    q: "How do I get my ticket?",
+    a: "Book on TickLO, pay the organizer and upload your payment screenshot. Once it is approved, your QR ticket is in My tickets, and it opens even without internet.",
+  },
+  {
+    q: "Who is behind TickLO?",
+    a: `TickLO is designed, built and run by ${COMPANY.name} in Islamabad, Pakistan.`,
+  },
 ];
 
 // EVT-01: upcoming published events, soonest first
@@ -272,6 +293,36 @@ export default async function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* D-149 */}
+      <section className="mx-auto max-w-6xl px-4 pt-20" aria-labelledby="about-ticklo">
+        <div className="text-center">
+          <p className="text-sm font-semibold tracking-widest text-brand-strong uppercase">Good to know</p>
+          <h2 id="about-ticklo" className="mt-1 text-3xl font-bold text-navy">
+            About TickLO
+          </h2>
+        </div>
+        <dl className="mt-10 grid gap-5 sm:grid-cols-2">
+          {ABOUT_TICKLO.map(({ q, a }) => (
+            <div key={q} className="rounded-3xl bg-white p-6 shadow-card ring-1 ring-navy/[0.06]">
+              <dt className="font-heading text-lg font-semibold text-navy">{q}</dt>
+              <dd className="mt-1.5 text-sm leading-relaxed text-slate-600">{a}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button asChild variant="outline" className="rounded-full">
+            <Link href="/about">
+              More about TickLO <ArrowRight />
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="rounded-full">
+            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
+              TickLO on Google Play
+            </a>
+          </Button>
+        </div>
       </section>
     </>
   );

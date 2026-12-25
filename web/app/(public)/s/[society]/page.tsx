@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { getSocietyPage } from "@/lib/queries/public";
 import { orgPath } from "@/lib/site";
 import { universityLabel } from "@/lib/university-label";
-import { pageMetadata } from "@/lib/seo";
+import { isDemoOrg, pageMetadata } from "@/lib/seo";
 
 type Params = { society: string };
 
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     description: about ? `${lead}${about}` : `${org.name}${at} on TickLO. See upcoming events and book tickets online.`,
     path: orgPath(org.slug),
     image: org.logo_url ? { url: org.logo_url, alt: `${org.name} logo` } : null,
+    noindex: isDemoOrg(org.slug), // D-149
   });
 }
 

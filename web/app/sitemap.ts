@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { eventPath, orgPath } from "@/lib/site";
+import { isDemoOrg } from "@/lib/seo";
 
 const DAY = 24 * 3600 * 1000;
 
@@ -11,15 +12,16 @@ export const dynamic = "force-dynamic";
 /**
  * D-092: every page search engines should know about. Static pages, approved
  * societies, public events (upcoming and the last year) and their listed
- * session pages. Link-only events, drafts and cancelled events stay out.
+ * session pages. Link-only events, drafts, cancelled events and the reviewers'
+ * test society (D-149) stay out.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = publicEnv.siteUrl;
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [
-    { url: `${site}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: `${site}/events`, lastModified: now, changeFrequency: "hourly", priority: 0.9 },
-    { url: `${site}/societies`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
+    { url: `${site}/`, changeFrequency: "daily", priority: 1 },
+    { url: `${site}/events`, changeFrequency: "hourly", priority: 0.9 },
+    { url: `${site}/societies`, changeFrequency: "daily", priority: 0.7 },
     { url: `${site}/about`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${site}/contact`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${site}/signup`, changeFrequency: "monthly", priority: 0.4 },
@@ -55,10 +57,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .limit(5000),
     ]);
 
-    for (const o of orgs ?? []) {
+    // D-149: real change dates. Google ignores lastmod on a site where it always says "now".
+    const latest = (rows: { updated_at: string }[]) =>
+      rows.length ? new Date(Math.max(...rows.map((r) => new Date(r.updated_at).getTime()))) : undefined;
+    const realOrgs = (orgs ?? []).filter((o) => !isDemoOrg(o.slug));
+    const realEvents = (events ?? []).filter((e) => !isDemoOrg(e.organizations.slug));
+    const realSessions = (sessions ?? []).filter((s) => !isDemoOrg(s.events.organizations.slug));
+    const [home, eventList, orgList] = entries;
+    home.lastModified = eventList.lastModified = latest([...realEvents, ...realSessions]);
+    orgList.lastModified = latest(realOrgs);
+
+    for (const o of realOrgs) {
       entries.push({ url: `${site}${orgPath(o.slug)}`, lastModified: new Date(o.updated_at), changeFrequency: "weekly", priority: 0.6 });
     }
-    for (const e of events ?? []) {
+    for (const e of realEvents) {
       const upcoming = new Date(e.ends_at) >= now;
       entries.push({
         url: `${site}${eventPath(e.organizations.slug, e.slug)}`,
@@ -67,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: upcoming ? 0.8 : 0.3,
       });
     }
-    for (const s of sessions ?? []) {
+    for (const s of realSessions) {
       entries.push({
         url: `${site}${eventPath(s.events.organizations.slug, s.events.slug)}/s/${s.slug}`,
         lastModified: new Date(s.updated_at),

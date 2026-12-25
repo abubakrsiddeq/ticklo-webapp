@@ -5,8 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { OpenInAppBar } from "@/components/open-in-app";
 import { isSupabaseConfigured, publicEnv } from "@/lib/env";
-import { COMPANY, CONTACT, SITE_NAME, SOCIAL } from "@/lib/site";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, OG_IMAGE } from "@/lib/seo";
+import { COMPANY, SITE_NAME } from "@/lib/site";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, jsonLd, KEYWORDS, OG_IMAGE, siteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -47,42 +47,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Organization structured data: lets search engines link the site to TickLO's social pages.
-// WebSite + SearchAction (D-092): the site name in results and a search box that opens Events.
-const ORG_JSON_LD = JSON.stringify({
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${publicEnv.siteUrl}/#organization`,
-      name: SITE_NAME,
-      url: publicEnv.siteUrl,
-      logo: `${publicEnv.siteUrl}/icon.png`,
-      email: CONTACT.supportEmail,
-      sameAs: SOCIAL.map((s) => s.href),
-      parentOrganization: { "@type": "Organization", name: COMPANY.legalName, url: COMPANY.website },
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${publicEnv.siteUrl}/#website`,
-      name: SITE_NAME,
-      url: publicEnv.siteUrl,
-      inLanguage: "en-PK",
-      publisher: { "@id": `${publicEnv.siteUrl}/#organization` },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: { "@type": "EntryPoint", urlTemplate: `${publicEnv.siteUrl}/events?q={search_term_string}` },
-        "query-input": "required name=search_term_string",
-      },
-    },
-  ],
-}).replace(/</g, "\\u003c");
+// Organization, website and Android app structured data (D-092, D-149)
+const SITE_JSON_LD = jsonLd(siteJsonLd(publicEnv.siteUrl));
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ORG_JSON_LD }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
         {/* D-134: Android phones that opened the website instead of the app */}
         <OpenInAppBar />
         <TooltipProvider>{isSupabaseConfigured ? children : <SetupNotice />}</TooltipProvider>

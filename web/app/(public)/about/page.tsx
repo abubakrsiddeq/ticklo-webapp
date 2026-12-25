@@ -26,7 +26,8 @@ import { SocialLinks } from "@/components/social-links";
 import { COMPANY, CONTACT, TAGLINE } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "About us",
+  title: "About TickLO: Free Event Ticketing in Pakistan", // D-149: the name first
+  absolute: true,
   description: "TickLO is the free, verified ticketing platform for university society events in Pakistan, built by BKR Tech Solutions in Islamabad.",
   path: "/about",
 });

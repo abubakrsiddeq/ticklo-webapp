@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getEventPage } from "@/lib/queries/public";
 import { formatDate, formatEventRange, formatPKR, formatTime } from "@/lib/format";
 import { absoluteUrl, eventPath } from "@/lib/site";
-import { clip } from "@/lib/seo";
+import { clip, isDemoOrg } from "@/lib/seo";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { serverNow } from "@/lib/time";
 import { competitionCta, competitionState, kindEmoji, kindLabel, seatsLabel, teamSizeLabel, ticketSaleEnd, competitionFeeText } from "@/lib/sessions";
@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${s.name} – ${event.name}`,
     description,
     alternates: { canonical: url },
-    robots: event.visibility === "link_only" ? { index: false, follow: false } : undefined,
+    robots: event.visibility === "link_only" || isDemoOrg(org.slug) ? { index: false, follow: false } : undefined, // D-149: demo
     openGraph: {
       title: `${s.name} – ${when}`,
       description,

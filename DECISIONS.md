@@ -2901,3 +2901,24 @@ website. No database change.
   always pass `--project-ref`.
 - **Rollback:** the old sender values are in `.env.smtp-old` (git-ignored). Keep the old mailbox and its
   mail DNS until the new sender is confirmed in real inboxes.
+
+## D-149 A search for "Ticklo" should show tickloapp.site first (owner request, 2026-12-25)
+
+- **Audit of the live site:** redirects, canonical links, robots.txt and the sitemap were already right after
+  D-147. Missing: Search Console for the new domain (no verification in DNS or in the page), the "Ticklo"
+  spelling, any link between the site and its app or company page, and the test event was open to Google.
+- **One brand graph** (`siteJsonLd` in `lib/seo.ts`, every page): Organization, WebSite and
+  MobileApplication point at each other by `@id`. Organization and WebSite share the same `alternateName`
+  list (Ticklo, TickLO Pakistan, TickLO App, tickloapp.site), as Google's site name guide asks. `sameAs`
+  adds Google Play and the page on bkrtechsolutions.com. No ratings or user counts. The iPhone app is
+  added once Apple has approved it.
+- **Facebook link** is the page's own address, not a share link, on the site and in emails.
+- **"About TickLO" on the home page:** four short questions with visible answers. No FAQPage data: Google
+  shows that only for government and health sites. The About page title now starts with the name.
+- **Demo society `ticklo-demo-society` is noindex** (its page, events and sessions) and not in the sitemap,
+  so the brand search never shows "test event". The pages stay open: Apple's reviewers use them.
+- **Sitemap dates are real:** home, events and societies use the latest change in the database, not "now",
+  because Google ignores dates that are always "now".
+- **BKR website** (other repo): all TickLO links point to tickloapp.site.
+- **Not promised:** Google decides the ranking. "Ticklo" is close to "tickle", so Google may correct the
+  spelling until people search for the name and other sites link to it.

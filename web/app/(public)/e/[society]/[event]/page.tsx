@@ -12,7 +12,7 @@ import { getEventPage } from "@/lib/queries/public";
 import { getCurrentUser } from "@/lib/auth";
 import { dateParts, daysUntilLabel, formatDate, formatDateTime, formatPKR, formatTime } from "@/lib/format";
 import { absoluteUrl, eventPath, orgPath } from "@/lib/site";
-import { clip, eventJsonLd, jsonLd, type EventSeo } from "@/lib/seo";
+import { clip, eventJsonLd, isDemoOrg, jsonLd, type EventSeo } from "@/lib/seo";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { serverNow } from "@/lib/time";
 import { formatPhone } from "@/lib/phone";
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     title: `${event.name} ${event.format === "competition" ? "Registration" : "Tickets"}`,
     description,
     alternates: { canonical: url },
-    robots: event.visibility === "link_only" ? { index: false, follow: false } : undefined,
+    robots: event.visibility === "link_only" || isDemoOrg(org.slug) ? { index: false, follow: false } : undefined, // D-149: demo
     openGraph: {
       title: `${event.name} – ${when}`,
       description,
@@ -269,7 +269,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
     <article className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:pt-10 lg:pb-10">
       {fromUrl && referral ? <RefCapture eventId={event.id} code={referral.code} /> : null}
       {/* D-092: Event rich result (public events only, not previews or link-only) */}
-      {event.visibility === "public" && !isPreview ? (
+      {event.visibility === "public" && !isPreview && !isDemoOrg(org.slug) ? (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(eventJsonLd(seo)) }} />
       ) : null}
       {cancelled ? (

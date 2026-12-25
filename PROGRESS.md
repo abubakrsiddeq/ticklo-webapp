@@ -167,6 +167,24 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-25: SEO for the name "Ticklo" (D-149)
+
+- **Done in the repo:** brand structured data, "About TickLO" on the home page, About title, demo society
+  out of search, real dates in the sitemap, Facebook page address. No migration, no environment variable.
+- **Checks:** typecheck, lint, 217 unit tests and `npm run build` pass; the built pages were checked locally.
+- **Needs from Abubakar (in this order):**
+  1. **Google Search Console, new domain:** Add property > Domain > `tickloapp.site`, put the TXT record in
+     Cloudflare, Verify. Then Sitemaps > `https://tickloapp.site/sitemap.xml`, and URL Inspection >
+     `https://tickloapp.site/` > Request indexing. This works before the deploy.
+  2. **Search Console, old domain:** with the same Google account add `ticklo.bkrtechsolutions.com` (also by
+     DNS; the HTML file method fails because everything there redirects), then Settings > Change of
+     address > tickloapp.site. Keep the redirects for at least a year.
+  3. **Play Console:** website and privacy links still show the old domain; change them to tickloapp.site.
+  4. **Instagram, Facebook, LinkedIn:** set the website field to `https://tickloapp.site`.
+  5. **Deploy** the website, and the BKR website (`bkrtechsolutions-website`).
+- **How to test:** Google's Rich Results Test on `https://tickloapp.site/`; search `site:tickloapp.site`
+  after a few days, then `ticklo` and `ticklo pakistan`.
+
 ## Change 2026-12-25: emails come from noreply@tickloapp.site (D-148)
 
 - **Done:** mail DNS for tickloapp.site checked on public resolvers (MX, SPF, DKIM, DMARC); Supabase Auth
@@ -205,7 +223,7 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
      jobs had failed since 13:15 UTC that day; the waitlist job answers 200 again on the new domain.
   4. **Stores:** build and upload the app 1.0.8 (9), and change the website, support, privacy and account
      deletion URLs in Play Console and App Store Connect (`app/store/listing.md`).
-  5. **Google Search Console:** add tickloapp.site and submit `/sitemap.xml`.
+  5. **Google Search Console:** see D-149 above.
 - **How to test:** `https://tickloapp.site/auth/callback` ends on `tickloapp.site/login`;
   `https://tickloapp.site/robots.txt` names the new sitemap; `https://ticklo.bkrtechsolutions.com/events`
   opens tickloapp.site; log in with Google; book a ticket in app 1.0.6 and in 1.0.8.

@@ -32,7 +32,7 @@ export const CONTACT = {
 /** TickLO's own social pages (footer, Contact, About, emails, Organization structured data). */
 export const SOCIAL = [
   { name: "Instagram", label: "@tickloapp", href: "https://www.instagram.com/tickloapp" },
-  { name: "Facebook", label: "TickLO", href: "https://www.facebook.com/share/154DZyTkr1n/" },
+  { name: "Facebook", label: "TickLO", href: "https://www.facebook.com/profile.php?id=61596746622645" },
   { name: "LinkedIn", label: "TickLO", href: "https://www.linkedin.com/company/ticklo-app/" },
 ] as const;
 

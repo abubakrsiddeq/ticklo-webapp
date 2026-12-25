@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clip, DEFAULT_DESCRIPTION, DEFAULT_TITLE, eventJsonLd, jsonLd, pageMetadata, PRIVATE_PATHS } from "@/lib/seo";
+import { clip, DEFAULT_DESCRIPTION, DEFAULT_TITLE, eventJsonLd, isDemoOrg, jsonLd, pageMetadata, PRIVATE_PATHS, siteJsonLd } from "@/lib/seo";
 
 describe("basic SEO (D-092)", () => {
   it("default title and description fit search results", () => {
@@ -70,5 +70,36 @@ describe("basic SEO (D-092)", () => {
 
   it("inline JSON-LD cannot close the script tag", () => {
     expect(jsonLd({ a: "</script><b>" })).not.toContain("</script>");
+  });
+});
+
+describe("brand search (D-149)", () => {
+  const graph = siteJsonLd("https://tickloapp.site")["@graph"] as Record<string, unknown>[];
+  const node = (type: string) => graph.find((n) => n["@type"] === type)!;
+
+  it("gives Google one name and the same other spellings for the site and the organization", () => {
+    for (const type of ["Organization", "WebSite"]) {
+      expect(node(type)).toMatchObject({ name: "TickLO", url: "https://tickloapp.site" });
+      expect(node(type).alternateName).toContain("Ticklo");
+    }
+    expect(node("Organization").alternateName).toEqual(node("WebSite").alternateName);
+  });
+
+  it("ties the website and the app to the organization, with full links only", () => {
+    const org = { "@id": "https://tickloapp.site/#organization" };
+    expect(node("Organization")).toMatchObject(org);
+    expect(node("WebSite").publisher).toEqual(org);
+    expect(node("MobileApplication").publisher).toEqual(org);
+    const sameAs = node("Organization").sameAs as string[];
+    expect(sameAs.some((u) => u.startsWith("https://play.google.com/"))).toBe(true);
+    for (const u of sameAs) {
+      expect(u).toMatch(/^https:\/\//);
+      expect(u).not.toContain("/share/"); // a share link is not the page's own address
+    }
+  });
+
+  it("keeps the reviewers' test society out of search, and only that one", () => {
+    expect(isDemoOrg("ticklo-demo-society")).toBe(true);
+    expect(isDemoOrg("bkrtech")).toBe(false);
   });
 });
