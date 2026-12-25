@@ -194,9 +194,9 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
      logging in: links keep path and query; bookings, 3 MB payment proofs and all organizer forms reach
      the new website. **Left:** a real booking and proof upload in app 1.0.6. Do not remove the domain's
      mail DNS records. Until Apple has approved 1.0.6, leave the app update gate (`app_min_build`) off.
-  2. **Hostinger:** ~~set `NEXT_PUBLIC_SITE_URL` and redeploy~~ (done). **Left:** redirect
-     `www.tickloapp.site` to `tickloapp.site`; both answer now, and a login started on www returns
-     to the address without www.
+  2. ~~**Hostinger and www**~~ **Done on 2026-12-25:** `NEXT_PUBLIC_SITE_URL` set and redeployed;
+     `www.tickloapp.site` redirects (301, path and query kept) to `tickloapp.site` with a Cloudflare
+     redirect rule. Only the `www` DNS record is proxied by Cloudflare.
   3. ~~**Supabase**~~ **Done by Claude on 2026-12-25** (`gblubkjeligewvmhcvyp`): Site URL, redirect URLs
      (new domain added; old domain, localhost and the app login callback kept), both email templates and
      the Vault `ticklo_site_url` for the cron jobs. SMTP, Google and Apple settings not touched. The cron
