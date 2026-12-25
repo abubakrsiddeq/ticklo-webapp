@@ -174,7 +174,8 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   login tested. No migration, no app build.
 - **Not tested yet:** a real email in an inbox, from Supabase or from the live website.
 - **Needs from Abubakar:**
-  1. **Hostinger:** `EMAIL_FROM`, `SMTP_USER` and `SMTP_PASS` all on the new mailbox, then restart.
+  1. ~~**Hostinger:** `EMAIL_FROM`, `SMTP_USER` and `SMTP_PASS` on the new mailbox~~ Done: the live website
+     sent two emails from tickloapp.site on 2026-12-25 (email log "sent"). Inbox or spam not confirmed yet.
   2. **Apple Developer:** add `noreply@tickloapp.site` under "Sign in with Apple for Email Communication".
 - **How to test:** "Forgot password" (Supabase) and a free ticket booking (website). Both must arrive from
   `noreply@tickloapp.site`, not in spam; Admin > Logs shows the ticket email as "sent".
@@ -192,8 +193,9 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   1. ~~**Old domain**~~ **Done on 2026-12-25:** the files from `scripts/old-domain/` are in its
      `public_html`, with SSL, and `/ticklo-app-api.php` shows `"forms":"full"`. Checked live without
      logging in: links keep path and query; bookings, 3 MB payment proofs and all organizer forms reach
-     the new website. **Left:** a real booking and proof upload in app 1.0.6. Do not remove the domain's
-     mail DNS records. Until Apple has approved 1.0.6, leave the app update gate (`app_min_build`) off.
+     the new website. The owner then booked
+     a paid ticket and uploaded a 780 KB screenshot in app 1.0.6: order under review, file stored. Do not
+     remove the domain's mail DNS records. Until Apple has approved 1.0.6, leave the app update gate (`app_min_build`) off.
   2. ~~**Hostinger and www**~~ **Done on 2026-12-25:** `NEXT_PUBLIC_SITE_URL` set and redeployed;
      `www.tickloapp.site` redirects (301, path and query kept) to `tickloapp.site` with a Cloudflare
      redirect rule. Only the `www` DNS record is proxied by Cloudflare.
