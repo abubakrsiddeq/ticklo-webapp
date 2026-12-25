@@ -2852,3 +2852,19 @@ website. No database change.
 - **App:** `env.json` points at the new project; version 1.0.6 (build 7) so installed apps can be
   told to update.
 
+## D-148 Emails come from noreply@tickloapp.site (owner request, 2026-12-25)
+
+- **New sender:** `TickLO <noreply@tickloapp.site>`, a Hostinger mailbox (same host and port as D-051). It
+  replaces `noreply@ticklo.bkrtechsolutions.com` and completes the sender step left open in D-147.
+- **The password lives in two places:** `SMTP_PASS` on Hostinger (tickets, payments, reminders, admin
+  emails) and Supabase Auth SMTP (signup confirmation, password reset). Change both together, plus the
+  local `env.txt` and `web/.env.local`.
+- **DNS first, then the switch:** the domain is on Cloudflare, so MX, SPF, DKIM (3 CNAMEs, "DNS only") and
+  DMARC were added there by hand. Supabase was switched only after public resolvers returned them;
+  without them signup emails would land in spam or be refused.
+- **How Supabase was changed:** `supabase config push --project-ref gblubkjeligewvmhcvyp` from a temporary
+  `config.toml` holding only `[auth.email.smtp]`. The CLI leaves settings that are not in the file alone;
+  only the sender, user and password changed. The CLI in this repo is linked to the old project, so
+  always pass `--project-ref`.
+- **Rollback:** the old sender values are in `.env.smtp-old` (git-ignored). Keep the old mailbox and its
+  mail DNS until the new sender is confirmed in real inboxes.

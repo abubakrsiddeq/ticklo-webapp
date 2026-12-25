@@ -135,7 +135,7 @@ See `supabase/functions/README.md` for the function API (also used by the Flutte
   `supabase/templates/recovery.html` into "Reset password" (links work on any device).
 - **SMTP:** the built-in Supabase mailer only sends a few emails per hour. Use the Hostinger
   mailbox (Project Settings → Auth → SMTP): host `smtp.hostinger.com`, port 465,
-  user/sender `noreply@ticklo.bkrtechsolutions.com`, password = the mailbox password,
+  user/sender `noreply@tickloapp.site`, password = the mailbox password,
   sender name `TickLO`.
 - **Google (AUTH-02):** create an OAuth client in Google Cloud (Authorized redirect URI:
   `https://<project-ref>.supabase.co/auth/v1/callback`) and paste the client ID/secret in
@@ -146,7 +146,7 @@ See `supabase/functions/README.md` for the function API (also used by the Flutte
   the `.p8`, note Key ID and Team ID). Make the secret with
   `cd web && node scripts/apple-client-secret.mjs <TEAM_ID> <KEY_ID> <SERVICES_ID> <AuthKey.p8>`
   and paste Client ID + secret in Providers → Apple. **The secret expires after 6 months** – run the
-  script again before then. Also register `noreply@ticklo.bkrtechsolutions.com` under "Sign in with
+  script again before then. Also register `noreply@tickloapp.site` under "Sign in with
   Apple for Email Communication" so "Hide my email" users get ticket emails.
 
 ### 2.4 Realtime and cron
@@ -176,7 +176,7 @@ Never commit real values.
 | `SUPABASE_SERVICE_ROLE_KEY` | **server only** | service role / secret key – never exposed to the browser |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` | server only | Hostinger: `smtp.hostinger.com`, `465`, the mailbox + its password. When `SMTP_HOST` is set, SMTP is used |
 | `RESEND_API_KEY` | server only | used only when `SMTP_HOST` is empty; both empty → emails are printed to the server console |
-| `EMAIL_FROM` | server only | `TickLO <noreply@ticklo.bkrtechsolutions.com>` (must be the SMTP mailbox) |
+| `EMAIL_FROM` | server only | `TickLO <noreply@tickloapp.site>` (must be the SMTP mailbox) |
 | `QR_SIGNING_SECRET` | server only | signs ticket QR codes – same value as the Edge Function secret |
 | `CRON_SECRET` | server only | long random string for `/api/cron/*` |
 | `PROOF_RETENTION_DAYS` | server only (optional) | delete payment screenshots N days after the event; unset = keep |

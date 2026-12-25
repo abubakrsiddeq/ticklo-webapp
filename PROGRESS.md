@@ -167,6 +167,18 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-25: emails come from noreply@tickloapp.site (D-148)
+
+- **Done:** mail DNS for tickloapp.site checked on public resolvers (MX, SPF, DKIM, DMARC); Supabase Auth
+  SMTP (`gblubkjeligewvmhcvyp`) uses the new mailbox; `env.txt` and `web/.env.local` updated and their
+  login tested. No migration, no app build.
+- **Not tested yet:** a real email in an inbox, from Supabase or from the live website.
+- **Needs from Abubakar:**
+  1. **Hostinger:** `EMAIL_FROM`, `SMTP_USER` and `SMTP_PASS` all on the new mailbox, then restart.
+  2. **Apple Developer:** add `noreply@tickloapp.site` under "Sign in with Apple for Email Communication".
+- **How to test:** "Forgot password" (Supabase) and a free ticket booking (website). Both must arrive from
+  `noreply@tickloapp.site`, not in spam; Admin > Logs shows the ticket email as "sent".
+
 ## Change 2026-12-15: TickLO on its own Supabase project (D-145)
 
 - **Done overnight:** new org **TickLO** and project `gblubkjeligewvmhcvyp` (Mumbai). Schema,
