@@ -2865,11 +2865,19 @@ website. No database change.
   SPF or DKIM yet, so mail from it would not be delivered. Only the website part of the old domain moved;
   its mail DNS must stay. Moving the sender is a separate step (mailbox, DNS, `EMAIL_FROM`, `SMTP_USER`,
   `SMTP_PASS`, Supabase SMTP, Apple "Email Communication").
-- **The old address must keep serving the website, without a redirect, for now:** app 1.0.6 (live on
-  Google Play) has it built in for booking, payment proof upload, posters and email links. A redirect is
-  not enough: the app's POST requests do not follow one, and phones refuse redirects for `/.well-known/`.
-  It also keeps links already shared on WhatsApp and printed QR codes of event pages working. Once most
-  phones have 1.0.8, it can become a plain redirect to tickloapp.site.
+- **The old address redirects, plus a small forwarding file for the old app:** the owner cannot run the
+  website on `ticklo.bkrtechsolutions.com` any more, so its folder on Hostinger gets the three files in
+  `scripts/old-domain/`. `.htaccess` sends every link to the same path on tickloapp.site (301), so shared
+  links, QR codes, email links and the app's posters keep working. App 1.0.6 (live on Google Play) sends
+  bookings and payment proofs as POST, and Dart does not follow a redirect for POST, so
+  `ticklo-app-api.php` passes `POST /api/app/...` on to the new website and returns its answer.
+  - It talks only to tickloapp.site, only for `/api/app/`, tries once (a repeat could book twice), and
+    stores or logs nothing. The website still checks the login token and every permission.
+  - `.user.ini` turns off PHP's own form reading: PHP keeps only the last of several fields with one name
+    (promo code ticket types, ambassador settings), so the form is passed on byte for byte. If the setting
+    is not active, only payment proofs are rebuilt; other upload forms are refused, never sent half.
+  - `https://ticklo.bkrtechsolutions.com/ticklo-app-api.php` in a browser shows `"forms":"full"` when it
+    is installed correctly. Delete the files once nobody uses app 1.0.6 or older.
 - **The app claims only the new domain:** Android 11 and older verify a host list all or nothing, so an
   old host that stops answering would switch off app links for the new one too. Old links open in the
   browser.

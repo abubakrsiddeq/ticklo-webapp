@@ -178,9 +178,11 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
 - **Checks:** typecheck, lint, 230 unit tests, `npm run build` with the new address, Flutter analyze and 259
   tests all pass. The app 1.0.8 store build is not made yet.
 - **Needs from Abubakar (in this order):**
-  1. **Old domain back:** in hPanel make `ticklo.bkrtechsolutions.com` serve the same website again with
-     SSL, not as a redirect (as a second domain of the app, or a second Node.js app with the same code and
-     `env.txt`). Do not remove its mail DNS records.
+  1. **Old domain:** the website cannot run there any more, so put the three files from
+     `scripts/old-domain/` in the `public_html` of `ticklo.bkrtechsolutions.com` (never in the
+     tickloapp.site folder) and install SSL for it in hPanel. Check that
+     `https://ticklo.bkrtechsolutions.com/ticklo-app-api.php` shows `"forms":"full"`. Do not remove
+     its mail DNS records. Tested on local Apache + PHP, not yet on Hostinger.
   2. **Hostinger:** set `NEXT_PUBLIC_SITE_URL=https://tickloapp.site` (or import `env.txt`), redeploy
      (it is baked in at build time), restart. Redirect `www.tickloapp.site` to `tickloapp.site`.
   3. ~~**Supabase**~~ **Done by Claude on 2026-12-25** (`gblubkjeligewvmhcvyp`): Site URL, redirect URLs
@@ -192,8 +194,8 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
      deletion URLs in Play Console and App Store Connect (`app/store/listing.md`).
   5. **Google Search Console:** add tickloapp.site and submit `/sitemap.xml`.
 - **How to test:** `https://tickloapp.site/auth/callback` ends on `tickloapp.site/login`;
-  `https://tickloapp.site/robots.txt` names the new sitemap; `https://ticklo.bkrtechsolutions.com/api/health`
-  answers; log in with Google; book a ticket in app 1.0.6 and in 1.0.8.
+  `https://tickloapp.site/robots.txt` names the new sitemap; `https://ticklo.bkrtechsolutions.com/events`
+  opens tickloapp.site; log in with Google; book a ticket in app 1.0.6 and in 1.0.8.
 
 ## Change 2026-12-15: TickLO on its own Supabase project (D-145)
 

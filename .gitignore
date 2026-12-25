@@ -29,3 +29,6 @@ hostinger-cron.txt
 design/*
 !design/DESIGN.md
 !design/stitch-prompts.md
+
+# Upload copy of scripts/old-domain (made from the files next to it)
+scripts/old-domain/*.zip
