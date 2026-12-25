@@ -184,28 +184,23 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
 - **Done in the repo:** new address in the website, app (App Links, Universal Links, `SITE_URL`),
   Supabase config, email templates, store texts, and the local `env.txt`, `app/env.json` and
   `hostinger-cron.txt`. The email sender moved the same day (D-148). App 1.0.8 (9).
-- **Found on the live site (2026-12-25):** tickloapp.site answers, but it was built with the old
-  `NEXT_PUBLIC_SITE_URL`, so login returns, canonical links and the sitemap point to the old domain. The
-  old domain has no valid SSL any more, so app 1.0.6 cannot reach the website.
+- **Live since 2026-12-25 (checked):** website redeployed with the new address (login return, robots.txt,
+  sitemap and pages name only tickloapp.site), cron jobs answer 200, old links redirect.
 - **Checks:** typecheck, lint, 230 unit tests, `npm run build` with the new address, Flutter analyze and 259
   tests all pass. The app 1.0.8 store build is not made yet.
 - **Needs from Abubakar (in this order):**
-  1. **Old domain:** the website cannot run there any more. **Live since 2026-12-25:** the files from
-     `scripts/old-domain/` in its `public_html`, with SSL. Checked live without logging in: every link
-     redirects with its path and query, `POST /api/app/...` reaches the new website with the login token,
-     a 3 MB proof form too. **Left:**
-     upload the newer `ticklo-app-api.php` (the first one refuses creating events and registering societies
-     from app 1.0.6 and says "Google Play", bad for Apple's review of 1.0.6). `"forms":"basic"` is fine
-     with it, except promo codes and ambassador settings, which need `"full"` (the `php_flag` lines in
-     `.htaccess`). Do not remove the domain's mail DNS records. A real booking in app 1.0.6 is not
-     tested yet. Until Apple has approved 1.0.6, leave the app update gate (`app_min_build`) off.
-  2. **Hostinger:** set `NEXT_PUBLIC_SITE_URL=https://tickloapp.site` (or import `env.txt`), redeploy
-     (it is baked in at build time), restart. Redirect `www.tickloapp.site` to `tickloapp.site`.
+  1. ~~**Old domain**~~ **Done on 2026-12-25:** the files from `scripts/old-domain/` are in its
+     `public_html`, with SSL, and `/ticklo-app-api.php` shows `"forms":"full"`. Checked live without
+     logging in: links keep path and query; bookings, 3 MB payment proofs and all organizer forms reach
+     the new website. **Left:** a real booking and proof upload in app 1.0.6. Do not remove the domain's
+     mail DNS records. Until Apple has approved 1.0.6, leave the app update gate (`app_min_build`) off.
+  2. **Hostinger:** ~~set `NEXT_PUBLIC_SITE_URL` and redeploy~~ (done). **Left:** redirect
+     `www.tickloapp.site` to `tickloapp.site`; both answer now, and a login started on www returns
+     to the address without www.
   3. ~~**Supabase**~~ **Done by Claude on 2026-12-25** (`gblubkjeligewvmhcvyp`): Site URL, redirect URLs
      (new domain added; old domain, localhost and the app login callback kept), both email templates and
      the Vault `ticklo_site_url` for the cron jobs. SMTP, Google and Apple settings not touched. The cron
      jobs had failed since 13:15 UTC that day; the waitlist job answers 200 again on the new domain.
-     Until step 2 is done, links inside website emails still point to the old domain.
   4. **Stores:** build and upload the app 1.0.8 (9), and change the website, support, privacy and account
      deletion URLs in Play Console and App Store Connect (`app/store/listing.md`).
   5. **Google Search Console:** add tickloapp.site and submit `/sitemap.xml`.
