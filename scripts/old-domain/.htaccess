@@ -11,3 +11,8 @@ RewriteRule ^api/app/ ticklo-app-api.php [L,E=HTTP_AUTHORIZATION:%{HTTP:Authoriz
 # check is left alone, or the certificate cannot be issued or renewed.
 RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
 RewriteRule ^ https://tickloapp.site%{REQUEST_URI} [R=301,L,NE]
+
+# Same setting as .user.ini, for servers that do not read that file (Hostinger's LiteSpeed)
+<IfModule LiteSpeed>
+php_flag enable_post_data_reading off
+</IfModule>
