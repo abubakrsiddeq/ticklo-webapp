@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 /// A test checks they match, so change both together. The build number is
 /// what "Update required" compares with site_settings.app_min_build.
 abstract final class AppInfo {
-  static const version = '1.0.6';
-  static const build = 7;
+  static const version = '1.0.8';
+  static const build = 9;
 
   static const _playStore = 'https://play.google.com/store/apps/details?id=com.bkrtechsolutions.ticklo';
 

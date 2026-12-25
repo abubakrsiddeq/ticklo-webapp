@@ -33,7 +33,7 @@ const SECTIONS: LegalSection[] = [
           Securities and Exchange Commission of Pakistan (CUIN {COMPANY.secpCuin}), based in Islamabad.
         </p>
         <p>
-          This policy explains what personal information we collect when you use ticklo.bkrtechsolutions.com and the TickLO
+          This policy explains what personal information we collect when you use tickloapp.site and the TickLO
           app, why we collect it, who can see it and the choices you have. It applies to students, society members, gate
           volunteers, ambassadors and anyone else who uses TickLO.
         </p>

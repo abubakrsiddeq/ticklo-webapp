@@ -2852,3 +2852,25 @@ website. No database change.
 - **App:** `env.json` points at the new project; version 1.0.6 (build 7) so installed apps can be
   told to update.
 
+
+## D-147 The website moves to tickloapp.site (owner request, 2026-12-25)
+
+- **New address:** `https://tickloapp.site` replaces `https://ticklo.bkrtechsolutions.com` everywhere:
+  app default `SITE_URL`, Android App Links host, iOS Associated Domains, Supabase Site URL and
+  redirect URLs (`supabase/config.toml`), cron site URL, auth email templates, Privacy policy, store
+  texts. Older entries in this file and in PROGRESS.md keep the old address as history.
+- **App IDs do not change:** `com.bkrtechsolutions.ticklo` (and its login callback) is fixed after the
+  first store upload.
+- **Emails still come from `noreply@ticklo.bkrtechsolutions.com`:** tickloapp.site has no mailbox, MX,
+  SPF or DKIM yet, so mail from it would not be delivered. Only the website part of the old domain moved;
+  its mail DNS must stay. Moving the sender is a separate step (mailbox, DNS, `EMAIL_FROM`, `SMTP_USER`,
+  `SMTP_PASS`, Supabase SMTP, Apple "Email Communication").
+- **The old address must keep serving the website, without a redirect, for now:** app 1.0.6 (live on
+  Google Play) has it built in for booking, payment proof upload, posters and email links. A redirect is
+  not enough: the app's POST requests do not follow one, and phones refuse redirects for `/.well-known/`.
+  It also keeps links already shared on WhatsApp and printed QR codes of event pages working. Once most
+  phones have 1.0.8, it can become a plain redirect to tickloapp.site.
+- **The app claims only the new domain:** Android 11 and older verify a host list all or nothing, so an
+  old host that stops answering would switch off app links for the new one too. Old links open in the
+  browser.
+- **App 1.0.8 (9)** carries the new address.

@@ -4,7 +4,7 @@
 -- Not a migration (the local test database has no pg_net / Vault / pg_cron).
 -- Run once per project in the SQL editor. First store the secrets in Vault:
 --   select vault.create_secret('<CRON_SECRET>', 'ticklo_cron_secret', 'TickLO CRON_SECRET for /api/cron/*');
---   select vault.create_secret('https://ticklo.bkrtechsolutions.com', 'ticklo_site_url', 'TickLO site URL');
+--   select vault.create_secret('https://tickloapp.site', 'ticklo_site_url', 'TickLO site URL');
 -- =============================================================================
 
 create extension if not exists pg_net;

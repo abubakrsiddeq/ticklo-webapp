@@ -8,10 +8,10 @@
 		<string>Default</string>
 	</array>
 	<!-- D-132: event and society pages of the website open in the app (Universal Links).
-	     iOS checks https://ticklo.bkrtechsolutions.com/.well-known/apple-app-site-association -->
+	     iOS checks https://tickloapp.site/.well-known/apple-app-site-association -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:ticklo.bkrtechsolutions.com</string>
+		<string>applinks:tickloapp.site</string>
 	</array>
 </dict>
 </plist>

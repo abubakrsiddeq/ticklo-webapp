@@ -167,6 +167,34 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-25: website address is now tickloapp.site (D-147)
+
+- **Done in the repo:** new address in the website, app (App Links, Universal Links, `SITE_URL`),
+  Supabase config, email templates, store texts, and the local `env.txt`, `app/env.json` and
+  `hostinger-cron.txt`. Emails are still sent from `noreply@ticklo.bkrtechsolutions.com`. App 1.0.8 (9).
+- **Found on the live site (2026-12-25):** tickloapp.site answers, but it was built with the old
+  `NEXT_PUBLIC_SITE_URL`, so login returns, canonical links and the sitemap point to the old domain. The
+  old domain has no valid SSL any more, so app 1.0.6 cannot reach the website.
+- **Checks:** typecheck, lint, 230 unit tests, `npm run build` with the new address, Flutter analyze and 259
+  tests all pass. The app 1.0.8 store build is not made yet.
+- **Needs from Abubakar (in this order):**
+  1. **Old domain back:** in hPanel make `ticklo.bkrtechsolutions.com` serve the same website again with
+     SSL, not as a redirect (as a second domain of the app, or a second Node.js app with the same code and
+     `env.txt`). Do not remove its mail DNS records.
+  2. **Hostinger:** set `NEXT_PUBLIC_SITE_URL=https://tickloapp.site` (or import `env.txt`), redeploy
+     (it is baked in at build time), restart. Redirect `www.tickloapp.site` to `tickloapp.site`.
+  3. **Supabase** (`gblubkjeligewvmhcvyp`): Authentication > URL Configuration: Site URL
+     `https://tickloapp.site`, add Redirect URL `https://tickloapp.site/**`, keep the old one and
+     `com.bkrtechsolutions.ticklo://login-callback`. Paste the two email templates again. SQL editor, for
+     the cron jobs:
+     `select vault.update_secret((select id from vault.secrets where name = 'ticklo_site_url'), 'https://tickloapp.site');`
+  4. **Stores:** build and upload the app 1.0.8 (9), and change the website, support, privacy and account
+     deletion URLs in Play Console and App Store Connect (`app/store/listing.md`).
+  5. **Google Search Console:** add tickloapp.site and submit `/sitemap.xml`.
+- **How to test:** `https://tickloapp.site/auth/callback` ends on `tickloapp.site/login`;
+  `https://tickloapp.site/robots.txt` names the new sitemap; `https://ticklo.bkrtechsolutions.com/api/health`
+  answers; log in with Google; book a ticket in app 1.0.6 and in 1.0.8.
+
 ## Change 2026-12-15: TickLO on its own Supabase project (D-145)
 
 - **Done overnight:** new org **TickLO** and project `gblubkjeligewvmhcvyp` (Mumbai). Schema,

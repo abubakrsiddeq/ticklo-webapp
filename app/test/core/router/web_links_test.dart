@@ -4,8 +4,8 @@ import 'package:ticklo/core/router/web_links.dart';
 
 // D-132, D-134: every link to the website opens in the app
 void main() {
-  final site = Uri.parse('https://ticklo.bkrtechsolutions.com');
-  const host = 'https://ticklo.bkrtechsolutions.com';
+  final site = Uri.parse('https://tickloapp.site');
+  const host = 'https://tickloapp.site';
   const id = '0b6f4a3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
   WebLink? parse(String url) => parseWebLink(Uri.parse(url), site: site);
 
@@ -31,7 +31,7 @@ void main() {
     for (final url in [
       host,
       '$host/',
-      'http://ticklo.bkrtechsolutions.com',
+      'http://tickloapp.site',
       '$host/events?q=qawwali',
       '$host/offline',
     ]) {
@@ -113,7 +113,7 @@ void main() {
     for (final path in ['/privacy', '/terms', '/about', '/contact', '/account-deletion']) {
       expect(parse('$host$path'), WebPageLink(Uri.parse('$host$path')), reason: path);
     }
-    expect(parse('http://ticklo.bkrtechsolutions.com/privacy'), WebPageLink(Uri.parse('$host/privacy')));
+    expect(parse('http://tickloapp.site/privacy'), WebPageLink(Uri.parse('$host/privacy')));
     // never claimed, but if one arrives it is finished in the browser, not in the app
     expect(parse('$host/auth/confirm?token_hash=x'), WebPageLink(Uri.parse('$host/auth/confirm?token_hash=x')));
   });
@@ -127,9 +127,9 @@ void main() {
   test('other sites and login callbacks are not ours', () {
     for (final url in [
       'https://evil.example.com/e/a/b',
-      'https://ticklo.bkrtechsolutions.com.evil.com/e/a/b',
-      'https://ticklo.bkrtechsolutions.com:8443/e/a/b',
-      'ftp://ticklo.bkrtechsolutions.com/e/a/b',
+      'https://tickloapp.site.evil.com/e/a/b',
+      'https://tickloapp.site:8443/e/a/b',
+      'ftp://tickloapp.site/e/a/b',
       'com.bkrtechsolutions.ticklo://login-callback?code=x',
     ]) {
       expect(parse(url), isNull, reason: url);

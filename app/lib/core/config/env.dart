@@ -13,7 +13,7 @@ abstract final class Env {
 
   /// The TickLO website: the /api/app routes (booking, D-105), pages the app links
   /// to (password reset, organizer dashboard) and the email confirmation redirect.
-  static const _siteUrl = String.fromEnvironment('SITE_URL', defaultValue: 'https://ticklo.bkrtechsolutions.com');
+  static const _siteUrl = String.fromEnvironment('SITE_URL', defaultValue: 'https://tickloapp.site');
 
   /// Without a trailing slash, so `site('/api/app/orders')` never becomes `//api`.
   static String get siteUrl => _siteUrl.endsWith('/') ? _siteUrl.substring(0, _siteUrl.length - 1) : _siteUrl;

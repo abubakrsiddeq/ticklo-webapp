@@ -47,7 +47,7 @@ SAFE BY DESIGN
 • Your login is stored in your phone's secure storage
 • TickLO is completely free for societies
 
-Organizers create and manage events on the TickLO website: ticklo.bkrtechsolutions.com
+Organizers create and manage events on the TickLO website: tickloapp.site
 
 TickLO is made by BKR Tech Solutions in Islamabad.
 ```
@@ -69,13 +69,13 @@ tickets,events,university,concert,qawwali,festival,QR,society,Pakistan,campus,bo
 | Price | Free, no in-app purchases, no ads |
 | Countries | Pakistan first (add more later if societies abroad join) |
 | Languages | English (store text); the app uses English with some Roman Urdu |
-| Website | https://ticklo.bkrtechsolutions.com |
-| Support URL (Apple) | https://ticklo.bkrtechsolutions.com/contact |
+| Website | https://tickloapp.site |
+| Support URL (Apple) | https://tickloapp.site/contact |
 | Marketing URL (Apple) | https://bkrtechsolutions.com/products/ticklo |
-| Privacy policy URL (both) | https://ticklo.bkrtechsolutions.com/privacy |
+| Privacy policy URL (both) | https://tickloapp.site/privacy |
 | Support email | ticklopakistan@gmail.com |
 | Copyright (Apple) | 2026 BKR Tech Solutions (SMC-Private) Limited |
-| Account deletion URL (Play) | https://ticklo.bkrtechsolutions.com/account-deletion (public page: app, website and email steps; in the app: Account > Settings and help > Delete my account) |
+| Account deletion URL (Play) | https://tickloapp.site/account-deletion (public page: app, website and email steps; in the app: Account > Settings and help > Delete my account) |
 
 ## Content rating questionnaire (IARC and Apple)
 

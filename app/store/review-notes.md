@@ -8,11 +8,11 @@ Both stores need a working login to review the app. Prepare this **before** subm
 Society (test)" and "TickLO Demo Night (test event)" (14 January 2027, Free pass and Rs 500
 Standard, fake "do not pay" account), put the gate account on the team and the event, and booked
 the student's Free pass. **Run it again before every submission**: it moves the date 6 weeks ahead.
-Event: https://ticklo.bkrtechsolutions.com/e/ticklo-demo-society/ticklo-demo-night
+Event: https://tickloapp.site/e/ticklo-demo-society/ticklo-demo-night
 
 The steps below are what the script does, kept for reference.
 
-Create on https://ticklo.bkrtechsolutions.com (not in code, never commit the passwords):
+Create on https://tickloapp.site (not in code, never commit the passwords):
 
 1. A student account, e.g. `appreview.student@…` (a mailbox you control), confirmed.
 2. A gate volunteer account, e.g. `appreview.gate@…`, added to the demo society's team as **scanner**.
@@ -109,7 +109,7 @@ There is no chat, comments or user-to-user content. Events are published by soci
 
 5. EXTERNAL SERVICES
 - Supabase: database, login (email, Apple, Google) and private file storage
-- TickLO website (ticklo.bkrtechsolutions.com, hosted on Hostinger): booking and upload API, emails
+- TickLO website (tickloapp.site, hosted on Hostinger): booking and upload API, emails
 - Sign in with Apple and Google Sign-In: login
 - Google Fonts: app typography
 No payment processor, no AI services, no ads, analytics or tracking SDKs.

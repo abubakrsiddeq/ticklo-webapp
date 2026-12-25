@@ -316,7 +316,7 @@ console.log(`
 Review demo ready:
   society  ${ORG_SLUG}  (${org.id})
   event    ${EVENT_SLUG}  ${startsAt.toISOString()}  (${event.id})
-  link     https://ticklo.bkrtechsolutions.com/e/${ORG_SLUG}/${EVENT_SLUG}
+  link     https://tickloapp.site/e/${ORG_SLUG}/${EVENT_SLUG}
   gate     ${GATE_EMAIL} on the team and the event
   student  ${STUDENT_EMAIL}: ${booked}
 `);

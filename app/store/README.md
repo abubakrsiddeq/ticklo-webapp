@@ -71,7 +71,7 @@ testers for 14 days before the app can go to production.
 
 - [ ] `flutter analyze` clean, `flutter test` passing
 - [ ] Build number raised in `pubspec.yaml`
-- [ ] `env.json` points at **TickLO Production** and `SITE_URL=https://ticklo.bkrtechsolutions.com`
+- [ ] `env.json` points at **TickLO Production** and `SITE_URL=https://tickloapp.site`
 - [ ] Website deployed **and the Node.js app restarted** if the release needs new `/api/app` routes
 - [ ] Edge Functions deployed if the release needs them (`supabase/functions/README.md`)
 - [ ] Demo event date still in the future (review-notes.md)

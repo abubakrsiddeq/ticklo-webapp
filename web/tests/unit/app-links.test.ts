@@ -40,6 +40,10 @@ describe("app links", () => {
     const inManifest = [...manifest.matchAll(/android:pathPrefix="([^"]+)"/g)].map((m) => m[1]);
     expect(inManifest).toEqual([...ANDROID_PATH_PREFIXES]);
     expect(manifest).toContain('android:path="/"');
+    // D-147: the app claims links of the live domain, on both phones
+    expect(manifest).toContain('android:host="tickloapp.site"');
+    const entitlements = readFileSync(join(__dirname, "../../../app/ios/Runner/Runner.entitlements"), "utf8");
+    expect(entitlements).toContain("<string>applinks:tickloapp.site</string>");
   });
 
   it("covers every top-level page of the website on Android", () => {
@@ -57,8 +61,8 @@ describe("app links", () => {
   });
 
   it("builds an Android intent link with a Google Play fallback", () => {
-    expect(androidIntentUrl("ticklo.bkrtechsolutions.com", "/e/a/b?ref=ALI")).toBe(
-      "intent://ticklo.bkrtechsolutions.com/e/a/b?ref=ALI#Intent;scheme=https;package=com.bkrtechsolutions.ticklo;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.bkrtechsolutions.ticklo;end",
+    expect(androidIntentUrl("tickloapp.site", "/e/a/b?ref=ALI")).toBe(
+      "intent://tickloapp.site/e/a/b?ref=ALI#Intent;scheme=https;package=com.bkrtechsolutions.ticklo;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.bkrtechsolutions.ticklo;end",
     );
   });
 });

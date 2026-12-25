@@ -42,7 +42,7 @@
                 <data android:scheme="com.bkrtechsolutions.ticklo" android:host="login-callback"/>
             </intent-filter>
             <!-- D-132, D-134: links to the website open in the app (App Links). Android checks
-                 https://ticklo.bkrtechsolutions.com/.well-known/assetlinks.json.
+                 https://tickloapp.site/.well-known/assetlinks.json.
                  Every page is listed (Android cannot leave paths out) except /auth/,
                  /reset-password and /confirm-email, which finish logins and email links in the
                  browser. Keep in step with ANDROID_PATH_PREFIXES in web/lib/app-links.ts
@@ -51,10 +51,10 @@
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
-                <!-- http too: WhatsApp turns a typed "ticklo.bkrtechsolutions.com" into an http link -->
+                <!-- http too: WhatsApp turns a typed "tickloapp.site" into an http link -->
                 <data android:scheme="https"/>
                 <data android:scheme="http"/>
-                <data android:host="ticklo.bkrtechsolutions.com"/>
+                <data android:host="tickloapp.site"/>
                 <!-- the home page, with and without the slash after the domain -->
                 <data android:path="/"/>
                 <data android:path=""/>
