@@ -193,10 +193,12 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   1. **Old domain:** the website cannot run there any more. **Live since 2026-12-25:** the files from
      `scripts/old-domain/` in its `public_html`, with SSL. Checked live without logging in: every link
      redirects with its path and query, `POST /api/app/...` reaches the new website with the login token,
-     a 3 MB proof form too. **Left:** `/ticklo-app-api.php` still shows `"forms":"basic"` (Hostinger does
-     not apply `.user.ini`), so organizer forms with uploads or several ticket types are refused in app
-     1.0.6. Upload the newer `.htaccess` (`php_flag` at the end) and check for `"forms":"full"`. Do not
-     remove the domain's mail DNS records. A real booking in app 1.0.6 is not tested yet.
+     a 3 MB proof form too. **Left:**
+     upload the newer `ticklo-app-api.php` (the first one refuses creating events and registering societies
+     from app 1.0.6 and says "Google Play", bad for Apple's review of 1.0.6). `"forms":"basic"` is fine
+     with it, except promo codes and ambassador settings, which need `"full"` (the `php_flag` lines in
+     `.htaccess`). Do not remove the domain's mail DNS records. A real booking in app 1.0.6 is not
+     tested yet. Until Apple has approved 1.0.6, leave the app update gate (`app_min_build`) off.
   2. **Hostinger:** set `NEXT_PUBLIC_SITE_URL=https://tickloapp.site` (or import `env.txt`), redeploy
      (it is baked in at build time), restart. Redirect `www.tickloapp.site` to `tickloapp.site`.
   3. ~~**Supabase**~~ **Done by Claude on 2026-12-25** (`gblubkjeligewvmhcvyp`): Site URL, redirect URLs

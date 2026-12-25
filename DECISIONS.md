@@ -2875,7 +2875,9 @@ website. No database change.
     stores or logs nothing. The website still checks the login token and every permission.
   - `.user.ini` turns off PHP's own form reading: PHP keeps only the last of several fields with one name
     (promo code ticket types, ambassador settings), so the form is passed on byte for byte. If the setting
-    is not active, only payment proofs are rebuilt; other upload forms are refused, never sent half.
+    is not active (Hostinger), payment proofs and the 14 forms of app 1.0.6 without such fields (create
+    event, register society and so on) are rebuilt; promo codes and ambassador settings are refused and
+    point to the website, never sent half. The message names no app store: 1.0.6 is also in Apple's review.
   - `https://ticklo.bkrtechsolutions.com/ticklo-app-api.php` in a browser shows `"forms":"full"` when it
     is installed correctly. Delete the files once nobody uses app 1.0.6 or older.
 - **The app claims only the new domain:** Android 11 and older verify a host list all or nothing, so an

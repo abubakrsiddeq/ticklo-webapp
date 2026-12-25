@@ -9,6 +9,14 @@
 const UPSTREAM = 'https://tickloapp.site';
 const MAX_BODY_BYTES = 12 * 1024 * 1024; // the website allows 11 MB
 
+// The forms of app 1.0.6 that never send two fields with one name, so PHP's own reading of
+// them loses nothing. Not here: promo.save and ambassadors.saveSettings, which do.
+const SIMPLE_FORMS = [
+    'events.create', 'events.update', 'org.create', 'org.update', 'org.updateHead', 'sessions.save',
+    'print.batchOptions', 'print.void', 'print.sharedStock', 'print.saveSeller', 'print.range',
+    'print.addCash', 'print.setBuyer', 'ambassadors.addPayout',
+];
+
 function answer(int $status, string $error): void
 {
     http_response_code($status);
@@ -49,10 +57,12 @@ if (filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP)) {
 
 $body = (string) file_get_contents('php://input');
 if ($body === '' && $length > 0 && stripos($type, 'multipart/form-data') === 0) {
-    // .user.ini is not active, so PHP already took the form apart and kept only the last of
-    // several fields with one name. Safe for payment proofs (no such fields), nothing else.
-    if (!preg_match('#^/api/app/orders/[0-9a-fA-F-]{36}/proof$#', $path)) {
-        answer(503, 'Please update TickLO from Google Play to do this.');
+    // PHP already took the form apart (.user.ini is not active) and kept only the last of
+    // several fields with one name: rebuild the forms without such fields, refuse the others.
+    $proof = preg_match('#^/api/app/orders/[0-9a-fA-F-]{36}/proof$#', $path) === 1;
+    $simple = $path === '/api/app/action' && in_array($_POST['$name'] ?? '', SIMPLE_FORMS, true);
+    if (!$proof && !$simple) {
+        answer(503, 'Please do this on the TickLO website for now: tickloapp.site');
     }
     $body = $_POST;
     foreach ($_FILES as $field => $file) {
