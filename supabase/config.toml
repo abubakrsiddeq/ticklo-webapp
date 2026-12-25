@@ -243,9 +243,9 @@ otp_expiry = 3600
 # enabled = true
 # host = "smtp.hostinger.com"
 # port = 465
-# user = "noreply@ticklo.bkrtechsolutions.com"
+# user = "noreply@tickloapp.site"
 # pass = "env(SMTP_PASS)"
-# admin_email = "noreply@ticklo.bkrtechsolutions.com"
+# admin_email = "noreply@tickloapp.site"
 # sender_name = "TickLO"
 
 # TickLO auth emails (EML-01). Links use token_hash so they work on any device.

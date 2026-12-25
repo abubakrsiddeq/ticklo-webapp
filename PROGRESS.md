@@ -167,11 +167,23 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
   RPC functions, which check permissions themselves; leaked-password protection is an
   account setting).
 
+## Change 2026-12-25: emails come from noreply@tickloapp.site (D-148)
+
+- **Done:** mail DNS for tickloapp.site checked on public resolvers (MX, SPF, DKIM, DMARC); Supabase Auth
+  SMTP (`gblubkjeligewvmhcvyp`) uses the new mailbox; `env.txt` and `web/.env.local` updated and their
+  login tested. No migration, no app build.
+- **Not tested yet:** a real email in an inbox, from Supabase or from the live website.
+- **Needs from Abubakar:**
+  1. **Hostinger:** `EMAIL_FROM`, `SMTP_USER` and `SMTP_PASS` all on the new mailbox, then restart.
+  2. **Apple Developer:** add `noreply@tickloapp.site` under "Sign in with Apple for Email Communication".
+- **How to test:** "Forgot password" (Supabase) and a free ticket booking (website). Both must arrive from
+  `noreply@tickloapp.site`, not in spam; Admin > Logs shows the ticket email as "sent".
+
 ## Change 2026-12-25: website address is now tickloapp.site (D-147)
 
 - **Done in the repo:** new address in the website, app (App Links, Universal Links, `SITE_URL`),
   Supabase config, email templates, store texts, and the local `env.txt`, `app/env.json` and
-  `hostinger-cron.txt`. Emails are still sent from `noreply@ticklo.bkrtechsolutions.com`. App 1.0.8 (9).
+  `hostinger-cron.txt`. The email sender moved the same day (D-148). App 1.0.8 (9).
 - **Found on the live site (2026-12-25):** tickloapp.site answers, but it was built with the old
   `NEXT_PUBLIC_SITE_URL`, so login returns, canonical links and the sitemap point to the old domain. The
   old domain has no valid SSL any more, so app 1.0.6 cannot reach the website.
