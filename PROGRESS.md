@@ -183,11 +183,11 @@ Project **TICkLO** (`jquhutbruqevnilbthkb`, ap-northeast-2):
      `env.txt`). Do not remove its mail DNS records.
   2. **Hostinger:** set `NEXT_PUBLIC_SITE_URL=https://tickloapp.site` (or import `env.txt`), redeploy
      (it is baked in at build time), restart. Redirect `www.tickloapp.site` to `tickloapp.site`.
-  3. **Supabase** (`gblubkjeligewvmhcvyp`): Authentication > URL Configuration: Site URL
-     `https://tickloapp.site`, add Redirect URL `https://tickloapp.site/**`, keep the old one and
-     `com.bkrtechsolutions.ticklo://login-callback`. Paste the two email templates again. SQL editor, for
-     the cron jobs:
-     `select vault.update_secret((select id from vault.secrets where name = 'ticklo_site_url'), 'https://tickloapp.site');`
+  3. ~~**Supabase**~~ **Done by Claude on 2026-12-25** (`gblubkjeligewvmhcvyp`): Site URL, redirect URLs
+     (new domain added; old domain, localhost and the app login callback kept), both email templates and
+     the Vault `ticklo_site_url` for the cron jobs. SMTP, Google and Apple settings not touched. The cron
+     jobs had failed since 13:15 UTC that day; the waitlist job answers 200 again on the new domain.
+     Until step 2 is done, links inside website emails still point to the old domain.
   4. **Stores:** build and upload the app 1.0.8 (9), and change the website, support, privacy and account
      deletion URLs in Play Console and App Store Connect (`app/store/listing.md`).
   5. **Google Search Console:** add tickloapp.site and submit `/sitemap.xml`.
